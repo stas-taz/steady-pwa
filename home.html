@@ -324,19 +324,140 @@
       opacity: 0.85;
     }
 
-    /* ============ 3D IPHONE DUO STAGE (v3 SEAMLESS BOOK-FOLD) ============ */
+    /* ============ HERO DEVICE CAROUSEL (IPHONE DUO ↔ IPHONE PRO) ============ */
     .duo-section {
-      margin-top: 34px;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    .device-carousel {
+      width: 100%;
+      max-width: 740px;
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
+    .carousel-stage {
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-viewport {
+      width: 100%;
+      overflow: hidden;
+      padding: 12px 0 32px;
+    }
+    .carousel-track {
+      display: flex;
+      width: 200%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .carousel-slide {
+      width: 50%;
+      flex: 0 0 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--stage-h, 444px);
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: calc(50% - 10px);
+      transform: translateY(-50%);
+      z-index: 12;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 180ms ease, transform 160ms ease, box-shadow 180ms ease, color 180ms ease;
+    }
+    :root[data-theme="dark"] .carousel-arrow {
+      background: rgba(34, 36, 44, 0.70);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+    }
+    .carousel-arrow.is-prev { left: 4px; }
+    .carousel-arrow.is-next { right: 4px; }
+    @media (max-width: 680px) {
+      .carousel-arrow.is-prev { left: -10px; }
+      .carousel-arrow.is-next { right: -10px; }
+    }
+    .carousel-arrow:hover {
+      background: var(--surface);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.13);
+      transform: translateY(-50%) scale(1.05);
+    }
+    :root[data-theme="dark"] .carousel-arrow:hover {
+      background: rgba(54, 58, 70, 0.88);
+    }
+    .carousel-arrow:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+    .carousel-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .carousel-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease;
+    }
+    .carousel-dot.is-active {
+      width: 22px;
+      background: var(--accent);
+    }
+    .carousel-nav-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border-strong);
+    }
+    .carousel-device-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      min-width: 72px;
+      text-align: left;
+    }
+
+    /* ============ 3D IPHONE DUO STAGE (v3 SEAMLESS BOOK-FOLD) ============ */
     .duo-viewport {
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: calc(432px * var(--duo-scale));
+      height: var(--stage-h, 444px);
       position: relative;
       overflow: visible;
     }
@@ -412,6 +533,7 @@
         inset -1px 0 0 rgba(255, 255, 255, 0.12);
       transform: translateZ(var(--right-z));
       transform-style: preserve-3d;
+      will-change: transform;
       opacity: 1;
       z-index: 1;
     }
@@ -814,12 +936,223 @@
     .pdf-a4-ln { height: 2px; border-radius: 2px; background: #CBD5E1; width: 100%; }
     .pdf-a4-ln.short { width: 65%; }
 
+    /* ============ SLIDE 2: TITANIUM IPHONE PRO ============ */
+    .pro-viewport {
+      width: 100%;
+      height: var(--stage-h, 444px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .pro-scale-wrap {
+      width: 222px;
+      height: 444px;
+      transform: scale(var(--pro-scale, 1));
+      transform-origin: center center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .pro-floor-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -20px;
+      width: 210px;
+      height: 36px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(13px);
+      pointer-events: none;
+    }
+    :root[data-theme="dark"] .pro-floor-shadow {
+      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
+    }
+    .pro-device {
+      width: 222px;
+      height: 444px;
+      padding: 3px;
+      border-radius: 46px;
+      background: linear-gradient(155deg, #8B8882 0%, #575551 24%, #3D3C39 54%, #6E6B66 82%, #928F89 100%);
+      box-shadow:
+        inset 0 0 0 0.9px rgba(255, 255, 255, 0.30),
+        0 24px 52px rgba(0, 0, 0, 0.22);
+      position: relative;
+      box-sizing: border-box;
+    }
+    :root[data-theme="dark"] .pro-device {
+      background: linear-gradient(155deg, #747884 0%, #444852 28%, #2E3139 58%, #5D616C 86%, #7C808C 100%);
+      box-shadow:
+        inset 0 0 0 0.9px rgba(255, 255, 255, 0.22),
+        0 26px 56px rgba(0, 0, 0, 0.56);
+    }
+    .pro-btn {
+      position: absolute;
+      width: 2.4px;
+      background: linear-gradient(180deg, #98948E 0%, #5A5854 50%, #7C7973 100%);
+      pointer-events: none;
+    }
+    :root[data-theme="dark"] .pro-btn {
+      background: linear-gradient(180deg, #7C808C 0%, #3E424B 50%, #646874 100%);
+    }
+    .pro-btn.is-left { left: -2.4px; border-radius: 2px 0 0 2px; }
+    .pro-btn.is-right { right: -2.4px; border-radius: 0 2px 2px 0; }
+    .pro-btn.b-act { top: 82px; height: 18px; }
+    .pro-btn.b-vol1 { top: 112px; height: 34px; }
+    .pro-btn.b-vol2 { top: 154px; height: 34px; }
+    .pro-btn.b-pwr { top: 126px; height: 50px; }
+    .pro-btn.b-cam { top: 286px; height: 34px; opacity: 0.75; }
+
+    .pro-bezel {
+      width: 100%;
+      height: 100%;
+      padding: 6.5px;
+      border-radius: 43px;
+      background: #07080B;
+      box-sizing: border-box;
+    }
+    .pro-oled {
+      width: 100%;
+      height: 100%;
+      border-radius: 36.5px;
+      background: #F6F7FA;
+      color: #1D1D1F;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+    :root[data-theme="dark"] .pro-oled {
+      background: #0D0F14;
+      color: #F5F5F7;
+    }
+    .pro-island {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 19px;
+      border-radius: 999px;
+      background: #050608;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.08);
+    }
+    .pro-island-lens {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 34%, rgba(124, 146, 255, 0.62) 0%, rgba(92, 68, 214, 0.28) 32%, #0C0E16 68%, #040507 100%);
+    }
+    .pro-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      opacity: 0.82;
+      flex-shrink: 0;
+    }
+    .pro-body {
+      flex: 1;
+      min-height: 0;
+      padding: 4px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pro-hdr {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .pro-hdr-t {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .pro-hdr-k {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .pro-card {
+      background: #FFFFFF;
+      border-radius: 13px;
+      padding: 7.5px 9px;
+      border: 1px solid rgba(29, 29, 31, 0.055);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+    }
+    :root[data-theme="dark"] .pro-card {
+      background: #171A22;
+      border-color: rgba(255, 255, 255, 0.075);
+      box-shadow: none;
+    }
+    .pro-cta {
+      margin-top: 6px;
+      width: 100%;
+      padding: 5.5px 6px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pro-cta.is-done {
+      background: var(--med-green-soft);
+      color: var(--med-green);
+    }
+    .pro-chart-svg svg {
+      height: 76px;
+      width: 100%;
+      display: block;
+    }
+    .pro-pdf-row {
+      margin-top: auto;
+      background: #FFFFFF;
+      border: 1px solid rgba(29, 29, 31, 0.08);
+      border-radius: 11px;
+      padding: 6.5px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    :root[data-theme="dark"] .pro-pdf-row {
+      background: #1B1F29;
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .pro-home-bar {
+      width: 78px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(29, 29, 31, 0.24);
+      margin: 4px auto 6px;
+      flex-shrink: 0;
+    }
+    :root[data-theme="dark"] .pro-home-bar {
+      background: rgba(255, 255, 255, 0.30);
+    }
+
     /* ============ SCENARIO SWITCHER ============ */
     .duo-controls {
-      margin-top: 24px;
+      margin-top: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 12px;
       width: 100%;
       max-width: 640px;
     }
@@ -1358,13 +1691,13 @@
           <button type="button" data-set-lang="ru">RU</button>
         </div>
         <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="Toggle theme">🌙</button>
-        <a class="nav-cta" href="./" data-i18n="nav_open">Open Steady</a>
+        <a class="nav-cta" href="./" target="_blank" rel="noopener noreferrer" data-i18n="nav_open">Open Steady</a>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- HERO + 3D IPHONE DUO -->
+    <!-- HERO + APPLE DEVICE CAROUSEL -->
     <section class="hero">
       <div class="container">
         <div class="hero-kicker">
@@ -1375,8 +1708,8 @@
         <p class="hero-lead" data-i18n="hero_lead"></p>
 
         <div class="hero-ctas">
-          <a class="btn-primary" href="./" data-i18n="cta_web">Open Free Web App →</a>
-          <a class="btn-secondary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener">
+          <a class="btn-primary" href="./" target="_blank" rel="noopener noreferrer" data-i18n="cta_web">Open Free Web App →</a>
+          <a class="btn-secondary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener noreferrer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 4.6c.3-1.2-.8-2.1-1.9-1.6L2.9 10.1c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.2c.3 1 1.6 1.2 2.3.5l2.5-2.6 4.7 3.5c.9.7 2.2.2 2.4-.9l2.8-15.2ZM9.4 13.7l8.3-5.2c.3-.2.6.2.3.4l-6.8 6.4-.3 3.1-1.5-4.7Z"/></svg>
             <span data-i18n="cta_tg">Open in Telegram</span>
           </a>
@@ -1387,59 +1720,116 @@
         </div>
         <div class="hero-ios-note" data-i18n="appstore_note">Native iOS app in active development — your local backup transfers seamlessly.</div>
 
-        <!-- 3D HINGED IPHONE DUO -->
+        <!-- DEVICE CAROUSEL: SLIDE 1 (3D IPHONE DUO) ↔ SLIDE 2 (TITANIUM IPHONE PRO) -->
         <div class="duo-section">
-          <div class="duo-viewport" id="duoViewport">
-            <div class="duo-scale-wrap">
-              <div class="duo-rig" id="duoRig" role="button" tabindex="0" aria-label="Toggle 3D iPhone Duo fold">
-                <div class="duo-floor-shadow" id="duoShadow"></div>
+          <div class="device-carousel" id="deviceCarousel">
+            <div class="carousel-stage">
+              <button type="button" class="carousel-arrow is-prev" id="carouselPrev" aria-label="Previous device">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
 
-                <!-- Right Wing (Fixed Base: always opacity 1 at translateZ(-2px), directly behind cover at 0°) -->
-                <div class="duo-wing-right face-right" id="duoRightWing">
-                  <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
-                  <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
-                  <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
-                  <div class="bezel">
-                    <div class="oled" id="duoRightPanel">
-                      <div class="duo-crease-shadow-right" id="creaseRight"></div>
-                      <div class="duo-crease-glint" id="creaseGlint"></div>
-                      <div class="app-pane" id="duoRightContent"></div>
-                    </div>
-                  </div>
-                </div>
+              <div class="carousel-viewport" id="carouselViewport">
+                <div class="carousel-track" id="carouselTrack">
+                  <!-- SLIDE 1: SEAMLESS 3D IPHONE DUO -->
+                  <div class="carousel-slide" data-slide-idx="0" aria-hidden="false">
+                    <div class="duo-viewport" id="duoViewport">
+                      <div class="duo-scale-wrap">
+                        <div class="duo-rig" id="duoRig" role="button" tabindex="0" aria-label="Toggle 3D iPhone Duo fold">
+                          <div class="duo-floor-shadow" id="duoShadow"></div>
 
-                <!-- Left Wing (Rotating Flap: Book Cover on front + Seamless Left Inner Panel on back) -->
-                <div class="duo-wing-left" id="duoLeftWing">
-                  <div class="duo-face face-cover">
-                    <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
-                    <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
-                    <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
-                    <div class="bezel">
-                      <div class="oled cover-screen">
-                        <span class="cover-camera" aria-hidden="true"></span>
-                        <div id="duoCoverContent" style="display:flex;flex-direction:column;justify-content:space-between;height:100%"></div>
+                          <!-- Right Wing (Fixed Base: always opacity 1 at translateZ(-2px), directly behind cover at 0°) -->
+                          <div class="duo-wing-right face-right" id="duoRightWing">
+                            <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
+                            <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
+                            <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
+                            <div class="bezel">
+                              <div class="oled" id="duoRightPanel">
+                                <div class="duo-crease-shadow-right" id="creaseRight"></div>
+                                <div class="duo-crease-glint" id="creaseGlint"></div>
+                                <div class="app-pane" id="duoRightContent"></div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Left Wing (Rotating Flap: Book Cover on front + Seamless Left Inner Panel on back) -->
+                          <div class="duo-wing-left" id="duoLeftWing">
+                            <div class="duo-face face-cover">
+                              <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
+                              <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
+                              <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
+                              <div class="bezel">
+                                <div class="oled cover-screen">
+                                  <span class="cover-camera" aria-hidden="true"></span>
+                                  <div id="duoCoverContent" style="display:flex;flex-direction:column;justify-content:space-between;height:100%"></div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="duo-face face-left-inner">
+                              <div class="bezel">
+                                <div class="oled">
+                                  <div class="duo-crease-shadow-left" id="creaseLeft"></div>
+                                  <div class="app-pane" id="duoLeftContent"></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div class="duo-face face-left-inner">
-                    <div class="bezel">
-                      <div class="oled">
-                        <div class="duo-crease-shadow-left" id="creaseLeft"></div>
-                        <div class="app-pane" id="duoLeftContent"></div>
+
+                  <!-- SLIDE 2: TITANIUM IPHONE PRO -->
+                  <div class="carousel-slide" data-slide-idx="1" aria-hidden="true">
+                    <div class="pro-viewport">
+                      <div class="pro-scale-wrap">
+                        <div class="pro-floor-shadow" aria-hidden="true"></div>
+                        <div class="pro-device" id="proDevice" aria-label="iPhone Pro Steady preview">
+                          <span class="pro-btn is-left b-act" aria-hidden="true"></span>
+                          <span class="pro-btn is-left b-vol1" aria-hidden="true"></span>
+                          <span class="pro-btn is-left b-vol2" aria-hidden="true"></span>
+                          <span class="pro-btn is-right b-pwr" aria-hidden="true"></span>
+                          <span class="pro-btn is-right b-cam" aria-hidden="true"></span>
+                          <div class="pro-bezel">
+                            <div class="pro-oled">
+                              <div class="pro-island" aria-hidden="true">
+                                <span class="pro-island-lens"></span>
+                              </div>
+                              <div class="pro-status" aria-hidden="true">
+                                <span>9:41</span>
+                                <span>5G · 98%</span>
+                              </div>
+                              <div class="pro-body" id="proScreenContent"></div>
+                              <div class="pro-home-bar" aria-hidden="true"></div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <!-- Scenario Switcher -->
-          <div class="duo-controls">
-            <div class="scenario-seg" role="tablist" aria-label="Preview scenario">
-              <button type="button" class="is-active" data-scenario="glp1" role="tab" aria-selected="true" data-i18n="sc_glp1">Ozempic · Diabetes</button>
-              <button type="button" data-scenario="bp" role="tab" aria-selected="false" data-i18n="sc_bp">Blood pressure</button>
-              <button type="button" data-scenario="course" role="tab" aria-selected="false" data-i18n="sc_course">5-day course</button>
+              <button type="button" class="carousel-arrow is-next" id="carouselNext" aria-label="Next device">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+
+            <!-- Dot Indicators + Active Device Label + Scenario Switcher -->
+            <div class="duo-controls">
+              <div class="carousel-nav" role="group" aria-label="Device preview selector">
+                <div class="carousel-dots">
+                  <button type="button" class="carousel-dot is-active" data-slide="0" aria-label="iPhone Duo" aria-pressed="true"></button>
+                  <button type="button" class="carousel-dot" data-slide="1" aria-label="iPhone Pro" aria-pressed="false"></button>
+                </div>
+                <span class="carousel-nav-sep" aria-hidden="true"></span>
+                <span class="carousel-device-lbl" id="carouselDeviceLbl">iPhone Duo</span>
+              </div>
+
+              <div class="scenario-seg" role="tablist" aria-label="Preview scenario">
+                <button type="button" class="is-active" data-scenario="glp1" role="tab" aria-selected="true" data-i18n="sc_glp1">Ozempic · Diabetes</button>
+                <button type="button" data-scenario="bp" role="tab" aria-selected="false" data-i18n="sc_bp">Blood pressure</button>
+                <button type="button" data-scenario="course" role="tab" aria-selected="false" data-i18n="sc_course">5-day course</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1595,8 +1985,8 @@
           <h2 data-i18n="final_title">Your next dose is a good time to start.</h2>
           <p data-i18n="final_sub">Open Steady right now — private, offline-ready, and tailored to your exact therapy.</p>
           <div class="hero-ctas" style="margin-top:26px">
-            <a class="btn-primary" href="./" data-i18n="cta_web">Open Free Web App →</a>
-            <a class="btn-secondary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener" data-i18n="cta_tg">Open in Telegram</a>
+            <a class="btn-primary" href="./" target="_blank" rel="noopener noreferrer" data-i18n="cta_web">Open Free Web App →</a>
+            <a class="btn-secondary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener noreferrer" data-i18n="cta_tg">Open in Telegram</a>
             <span class="appstore-badge" role="note">
               <svg width="15" height="18" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M13.54 10.62c-.02-2.16 1.76-3.2 1.84-3.25-1-1.47-2.57-1.67-3.13-1.69-1.33-.14-2.6.79-3.28.79-.67 0-1.72-.77-2.83-.75-1.45.02-2.79.85-3.54 2.15-1.51 2.62-.39 6.51 1.09 8.64.72 1.04 1.58 2.21 2.71 2.17 1.09-.04 1.5-.7 2.82-.7 1.31 0 1.68.7 2.83.68 1.17-.02 1.91-1.06 2.63-2.11.83-1.21 1.17-2.38 1.19-2.44-.03-.01-2.31-.89-2.33-3.49ZM11.39 4.24c.6-.73 1-1.74.89-2.74-.86.03-1.91.57-2.53 1.3-.55.64-1.03 1.67-.9 2.65.96.08 1.94-.49 2.54-1.21Z"/></svg>
               <span data-i18n="appstore_badge">App Store · Coming Soon</span>
@@ -1612,10 +2002,10 @@
     <div class="container footer-inner">
       <div>© 2026 Olshany Lab · Steady</div>
       <div class="footer-links">
-        <a href="./" data-i18n="ft_app">Web App</a>
-        <a href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener">Telegram</a>
-        <a href="privacy.html" data-i18n="ft_privacy">Privacy</a>
-        <a href="support.html" data-i18n="ft_support">Support</a>
+        <a href="./" target="_blank" rel="noopener noreferrer" data-i18n="ft_app">Web App</a>
+        <a href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="privacy.html" target="_blank" rel="noopener noreferrer" data-i18n="ft_privacy">Privacy</a>
+        <a href="support.html" target="_blank" rel="noopener noreferrer" data-i18n="ft_support">Support</a>
       </div>
     </div>
   </footer>
@@ -2223,14 +2613,63 @@
             </div>
             ${renderGlassIcon("pdf", 28)}
           </div>`;
+
+        // 4. Slide 2: Titanium iPhone Pro Live Steady Screen (synced with active scenario)
+        const proEl = document.getElementById("proScreenContent");
+        if (proEl) {
+          const proCtaLabel = s.slots
+            ? `${s.slots[1].lbl} · ${s.slots[1].pill}`
+            : s.cta;
+          const proCtaDone = !s.slots && !!s.ctaDone;
+          proEl.innerHTML = `
+            <div class="pro-hdr">
+              <span class="pro-hdr-t">${s.leftTitle}</span>
+              <span class="pro-hdr-k">${s.leftKicker}</span>
+            </div>
+            <div class="pro-card">
+              <div style="display:flex;align-items:center;gap:7px">
+                ${renderGlassIcon(s.drugIco, 26)}
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugTitle}</div>
+                  <div style="font-size:9px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugSub}</div>
+                </div>
+              </div>
+              <div class="pro-cta${proCtaDone ? " is-done" : ""}">${proCtaLabel}</div>
+            </div>
+            <div class="pro-card" style="padding:7px 9px 6px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px">
+                <span style="font-size:9px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.chartTitle}</span>
+                <strong style="font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap">${s.chartVal}</strong>
+              </div>
+              <div class="pro-chart-svg">${buildRightChartSvg(scenario)}</div>
+            </div>
+            <div class="pro-card" style="padding:6px 8.5px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <div style="display:flex;align-items:center;gap:6.5px;min-width:0">
+                ${renderGlassIcon(s.s2Ico, 22)}
+                <div style="min-width:0">
+                  <div style="font-size:8.5px;color:var(--muted);line-height:1.15">${s.s2L}</div>
+                  <div style="font-size:9.8px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
+                </div>
+              </div>
+              ${s.s2Badge ? `<span class="app-badge" style="font-size:8.5px;padding:2px 6px;background:var(--med-green-soft);color:var(--med-green)">${s.s2Badge}</span>` : ""}
+            </div>
+            <div class="pro-pdf-row">
+              ${renderGlassIcon("pdf", 24)}
+              <div style="min-width:0;flex:1">
+                <div style="font-size:9.8px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfTitle}</div>
+                <div style="font-size:8.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
+              </div>
+            </div>`;
+        }
       }
 
-      /* ============ 3D HINGE RENDERER (SEAMLESS BOOK-FOLD PHYSICS) ============ */
+      /* ============ 3D HINGE RENDERER (SILKY EASE-IN-OUT-QUART PHYSICS) ============ */
       const rigEl = document.getElementById("duoRig");
       const shadowEl = document.getElementById("duoShadow");
+      let animTarget = 0;
 
-      function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      function easeInOutQuart(t) {
+        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
       }
 
       function applyAngle(deg) {
@@ -2261,17 +2700,19 @@
 
       function animateToAngle(target, duration) {
         if (animRaf) cancelAnimationFrame(animRaf);
+        animTarget = target;
         const start = angle;
         const delta = target - start;
         if (Math.abs(delta) < 0.01) {
           applyAngle(target);
+          animRaf = null;
           return;
         }
         const t0 = performance.now();
-        const dur = duration || 900;
+        const dur = duration || 1150;
         function step(now) {
           const p = Math.min(1, (now - t0) / dur);
-          const ease = easeInOutCubic(p);
+          const ease = easeInOutQuart(p);
           applyAngle(start + delta * ease);
           if (p < 1) animRaf = requestAnimationFrame(step);
           else animRaf = null;
@@ -2279,10 +2720,48 @@
         animRaf = requestAnimationFrame(step);
       }
 
+      function toggleDuoFold() {
+        userInteracted = true;
+        const nextTarget = animRaf ? (animTarget >= 90 ? 0 : 180) : (angle >= 90 ? 0 : 180);
+        const dist = Math.abs(nextTarget - angle);
+        const dur = Math.max(460, Math.round(1150 * (dist / 180)));
+        animateToAngle(nextTarget, dur);
+      }
+
+      /* ============ APPLE DEVICE CAROUSEL CONTROLLER ============ */
+      let activeSlide = 0;
+      const SLIDE_NAMES = ["iPhone Duo", "iPhone Pro"];
+      const carouselTrackEl = document.getElementById("carouselTrack");
+      const carouselDeviceLblEl = document.getElementById("carouselDeviceLbl");
+      const carouselViewportEl = document.getElementById("carouselViewport");
+
+      function setSlide(idx) {
+        activeSlide = ((idx % SLIDE_NAMES.length) + SLIDE_NAMES.length) % SLIDE_NAMES.length;
+        if (carouselTrackEl) {
+          carouselTrackEl.style.transform = `translateX(${-activeSlide * 50}%)`;
+        }
+        document.querySelectorAll(".carousel-dot").forEach((dot) => {
+          const on = Number(dot.dataset.slide) === activeSlide;
+          dot.classList.toggle("is-active", on);
+          dot.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll(".carousel-slide").forEach((sl) => {
+          const on = Number(sl.dataset.slideIdx) === activeSlide;
+          sl.setAttribute("aria-hidden", on ? "false" : "true");
+        });
+        if (carouselDeviceLblEl) {
+          carouselDeviceLblEl.textContent = SLIDE_NAMES[activeSlide];
+        }
+      }
+
       function updateDuoScale() {
         const vw = window.innerWidth;
-        const scale = vw >= 630 ? 1 : Math.max(0.52, Math.min(1, (vw - 24) / 596));
-        document.documentElement.style.setProperty("--duo-scale", scale.toFixed(3));
+        const duoScale = vw >= 680 ? 1 : Math.max(0.50, Math.min(1, (vw - 44) / 596));
+        const proScale = vw >= 680 ? 1 : Math.max(0.68, Math.min(1, (vw - 80) / 360));
+        const stageH = Math.round(Math.max(410 * duoScale, 444 * proScale));
+        document.documentElement.style.setProperty("--duo-scale", duoScale.toFixed(3));
+        document.documentElement.style.setProperty("--pro-scale", proScale.toFixed(3));
+        document.documentElement.style.setProperty("--stage-h", `${stageH}px`);
       }
 
       /* ============ PAGE CONTENT RENDERERS ============ */
@@ -2346,7 +2825,7 @@
             <ul class="price-list">
               ${pl.items.map((it) => `<li><span class="price-chk">✓</span><span>${it}</span></li>`).join("")}
             </ul>
-            <a class="price-cta" href="./">${pl.cta}</a>
+            <a class="price-cta" href="./" target="_blank" rel="noopener noreferrer">${pl.cta}</a>
           </article>`).join("");
 
         renderInstallTab();
@@ -2381,7 +2860,7 @@
           <ol class="install-steps">
             ${info.steps.map((st, i) => `<li><span class="step-num">${i + 1}</span><span>${st}</span></li>`).join("")}
           </ol>
-          ${info.tgBtn ? `<div style="margin-top:18px"><a class="btn-primary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener" style="height:42px;font-size:14px">${info.tgBtn}</a></div>` : ""}
+          ${info.tgBtn ? `<div style="margin-top:18px"><a class="btn-primary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener noreferrer" style="height:42px;font-size:14px">${info.tgBtn}</a></div>` : ""}
           <div class="install-note">
             <span style="font-size:15px;line-height:1.2">ⓘ</span>
             <span>${info.note}</span>
@@ -2403,9 +2882,21 @@
           renderAll();
           return;
         }
+        if (e.target.closest("#carouselPrev")) {
+          setSlide(activeSlide - 1);
+          return;
+        }
+        if (e.target.closest("#carouselNext")) {
+          setSlide(activeSlide + 1);
+          return;
+        }
+        const dotBtn = e.target.closest(".carousel-dot");
+        if (dotBtn) {
+          setSlide(Number(dotBtn.dataset.slide) || 0);
+          return;
+        }
         if (e.target.closest("#duoRig")) {
-          userInteracted = true;
-          animateToAngle(angle >= 90 ? 0 : 180, 900);
+          toggleDuoFold();
           return;
         }
         const scBtn = e.target.closest("[data-scenario]");
@@ -2437,18 +2928,41 @@
       rigEl.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          userInteracted = true;
-          animateToAngle(angle >= 90 ? 0 : 180, 900);
+          toggleDuoFold();
         }
       });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+        if (e.key === "ArrowLeft") {
+          setSlide(activeSlide - 1);
+        } else if (e.key === "ArrowRight") {
+          setSlide(activeSlide + 1);
+        }
+      });
+
+      // Touch horizontal swipe on carousel viewport
+      if (carouselViewportEl) {
+        let touchX0 = null;
+        carouselViewportEl.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches.length === 1) touchX0 = e.touches[0].clientX;
+        }, { passive: true });
+        carouselViewportEl.addEventListener("touchend", (e) => {
+          if (touchX0 == null || !e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchX0;
+          touchX0 = null;
+          if (Math.abs(dx) > 48) setSlide(activeSlide + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+      }
 
       window.addEventListener("resize", updateDuoScale);
 
       // Init
       updateDuoScale();
+      setSlide(0);
       renderAll();
       setTimeout(() => {
-        if (!userInteracted) animateToAngle(180, 900);
+        if (!userInteracted) animateToAngle(180, 1150);
       }, 450);
     })();
   </script>
