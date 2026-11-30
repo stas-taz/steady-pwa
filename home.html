@@ -814,64 +814,14 @@
     .pdf-a4-ln { height: 2px; border-radius: 2px; background: #CBD5E1; width: 100%; }
     .pdf-a4-ln.short { width: 65%; }
 
-    /* ============ 3D CONTROL CAPSULE ============ */
+    /* ============ SCENARIO SWITCHER ============ */
     .duo-controls {
-      margin-top: 26px;
+      margin-top: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
       width: 100%;
       max-width: 640px;
-    }
-    .duo-capsule {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-sm);
-    }
-    .duo-fold-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 0;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 150ms ease, transform 120ms ease;
-    }
-    .duo-fold-btn:active { transform: scale(0.96); }
-    .duo-slider-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .duo-slider {
-      width: 140px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .duo-deg {
-      min-width: 34px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      font-weight: 700;
     }
     .scenario-seg {
       display: inline-flex;
@@ -1381,8 +1331,6 @@
       .nav-cta { padding: 0 11px; font-size: 12.5px; }
       .hero { padding: 36px 0 52px; }
       .section { padding: 58px 0; }
-      .duo-capsule { border-radius: 20px; padding: 10px 14px; gap: 10px; }
-      .duo-slider { width: 112px; }
       .cmp-table th, .cmp-table td { padding: 12px 12px; font-size: 13px; }
       .install-box { padding: 20px 18px; }
       .mod-card { padding: 20px; gap: 14px; }
@@ -1486,21 +1434,8 @@
             </div>
           </div>
 
-          <!-- Interactive Control Capsule -->
+          <!-- Scenario Switcher -->
           <div class="duo-controls">
-            <div class="duo-capsule">
-              <button type="button" class="duo-fold-btn" id="duoToggleBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="m8 7-4 5 4 5"/><path d="m16 7 4 5-4 5"/></svg>
-                <span id="duoToggleLbl">Fold</span>
-              </button>
-              <div class="duo-slider-wrap">
-                <span data-i18n="slider_folded">Folded</span>
-                <input class="duo-slider" id="duoAngleSlider" type="range" min="0" max="180" step="0.5" value="0" aria-label="Unfold angle" />
-                <span data-i18n="slider_unfolded">Unfolded</span>
-                <span class="duo-deg" id="duoDegLbl">0°</span>
-              </div>
-            </div>
-
             <div class="scenario-seg" role="tablist" aria-label="Preview scenario">
               <button type="button" class="is-active" data-scenario="glp1" role="tab" aria-selected="true" data-i18n="sc_glp1">Ozempic · Diabetes</button>
               <button type="button" data-scenario="bp" role="tab" aria-selected="false" data-i18n="sc_bp">Blood pressure</button>
@@ -2293,9 +2228,6 @@
       /* ============ 3D HINGE RENDERER (SEAMLESS BOOK-FOLD PHYSICS) ============ */
       const rigEl = document.getElementById("duoRig");
       const shadowEl = document.getElementById("duoShadow");
-      const sliderEl = document.getElementById("duoAngleSlider");
-      const degEl = document.getElementById("duoDegLbl");
-      const toggleLblEl = document.getElementById("duoToggleLbl");
 
       function easeInOutCubic(t) {
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -2324,12 +2256,7 @@
         rigEl.style.setProperty("--right-seam-bezel", `${(4 * seamT).toFixed(2)}px`);
         rigEl.style.setProperty("--right-seam-oled", `${(2 * seamT).toFixed(2)}px`);
 
-        shadowEl.style.width = `${Math.round(250 + 300 * (angle / 180))}px`;
-
-        sliderEl.value = String(Number(angle.toFixed(1)));
-        degEl.textContent = `${Math.round(angle)}°`;
-        const c = COPY[lang];
-        toggleLblEl.textContent = angle >= 90 ? c.fold : c.unfold;
+        if (shadowEl) shadowEl.style.width = `${Math.round(250 + 300 * (angle / 180))}px`;
       }
 
       function animateToAngle(target, duration) {
@@ -2476,7 +2403,7 @@
           renderAll();
           return;
         }
-        if (e.target.closest("#duoToggleBtn") || e.target.closest("#duoRig")) {
+        if (e.target.closest("#duoRig")) {
           userInteracted = true;
           animateToAngle(angle >= 90 ? 0 : 180, 900);
           return;
@@ -2513,12 +2440,6 @@
           userInteracted = true;
           animateToAngle(angle >= 90 ? 0 : 180, 900);
         }
-      });
-
-      sliderEl.addEventListener("input", (e) => {
-        userInteracted = true;
-        if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
-        applyAngle(Number(e.target.value));
       });
 
       window.addEventListener("resize", updateDuoScale);
