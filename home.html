@@ -324,9 +324,9 @@
       opacity: 0.85;
     }
 
-    /* ============ 3D IPHONE DUO STAGE ============ */
+    /* ============ 3D IPHONE DUO STAGE (v2 PURE SILHOUETTE) ============ */
     .duo-section {
-      margin-top: 38px;
+      margin-top: 34px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -336,22 +336,22 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: calc(520px * var(--duo-scale));
+      height: calc(432px * var(--duo-scale));
       position: relative;
       overflow: visible;
     }
     .duo-scale-wrap {
-      width: 588px;
-      height: 510px;
+      width: 590px;
+      height: 410px;
       transform: scale(var(--duo-scale));
       transform-origin: center center;
-      perspective: 2000px;
-      perspective-origin: 50% 45%;
+      perspective: 2100px;
+      perspective-origin: 50% 46%;
       flex-shrink: 0;
     }
     .duo-rig {
-      width: 588px;
-      height: 510px;
+      width: 590px;
+      height: 410px;
       position: relative;
       transform-style: preserve-3d;
       cursor: pointer;
@@ -360,57 +360,74 @@
     .duo-floor-shadow {
       position: absolute;
       left: 50%;
-      bottom: -26px;
-      width: 540px;
-      height: 46px;
+      bottom: -24px;
+      width: 280px;
+      height: 40px;
       transform: translateX(-50%);
       border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
       filter: blur(12px);
       pointer-events: none;
-      transition: width 100ms linear;
     }
     :root[data-theme="dark"] .duo-floor-shadow {
-      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
+      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.20) 0%, rgba(0, 0, 0, 0) 72%);
     }
 
-    /* Shared titanium chassis styling */
-    .duo-hinge {
+    /* Ultra-subtle 1px rim micro-notches at top/bottom center seam (unfolded only) */
+    .duo-seam-notch {
       position: absolute;
-      left: 290px;
-      top: 7px;
-      width: 8px;
-      height: 496px;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #3A3D45 0%, #8E94A0 38%, #D0D5DE 52%, #686D78 78%, #2C2F36 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
-      transform: translateZ(-1px);
-      z-index: 2;
+      left: 294.5px;
+      width: 1px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
     }
+    .duo-seam-notch.is-top { top: 0; }
+    .duo-seam-notch.is-bot { bottom: 0; }
 
+    /* Flush titanium side buttons (volume & power) */
+    .duo-side-btn {
+      position: absolute;
+      right: -3.5px;
+      width: 2px;
+      border-radius: 0 2px 2px 0;
+      background: linear-gradient(180deg, #6A6F7A 0%, #3E424B 50%, #5C616C 100%);
+      pointer-events: none;
+    }
+    .duo-side-btn.btn-pwr { top: 102px; height: 48px; }
+    .duo-side-btn.btn-vol1 { top: 168px; height: 28px; }
+    .duo-side-btn.btn-vol2 { top: 204px; height: 28px; }
+
+    /* Right Wing (Fixed Base: Right Inner Panel — fades out below 8 deg so 0 square corners ever peek) */
     .duo-wing-right {
       position: absolute;
-      left: 298px;
+      left: 295px;
       top: 0;
-      width: 290px;
-      height: 510px;
-      border-radius: 6px 36px 36px 6px;
-      padding: 8px 8px 8px 3px;
-      background: linear-gradient(145deg, #4B4F59 0%, #262930 48%, #3B3F49 100%);
+      width: 295px;
+      height: 410px;
+      border-radius: 0 40px 40px 0;
+      border: 2.5px solid #4A4E58;
+      border-left: 0;
+      padding: 6.5px 6.5px 6.5px 0;
+      background: #08090C;
       box-shadow:
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.20),
-        0 20px 50px rgba(0, 0, 0, 0.22);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 20px 46px rgba(0, 0, 0, 0.20);
       transform-style: preserve-3d;
       z-index: 1;
+      opacity: 0;
     }
 
+    /* Left Hinged Wing (rotates around exact center seam x = 295px) */
     .duo-wing-left {
       position: absolute;
-      left: 298px;
+      left: 295px;
       top: 0;
-      width: 290px;
-      height: 510px;
-      transform-origin: -4px 50%;
+      width: 295px;
+      height: 410px;
+      transform-origin: 0px 50%;
       transform-style: preserve-3d;
       will-change: transform;
       z-index: 3;
@@ -421,27 +438,35 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 6px 36px 36px 6px;
-      padding: 8px 8px 8px 3px;
-      background: linear-gradient(145deg, #525763 0%, #282B33 50%, #3E424D 100%);
-      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
-      overflow: hidden;
+      background: #08090C;
+      box-sizing: border-box;
     }
+    /* Closed Cover Face: 4 perfectly symmetrical 40px corners, uniform 2.5px titanium rim + 6.5px black bezel */
     .duo-face-cover {
-      border-radius: 34px 36px 36px 34px;
-      padding: 8px;
-      transform: translateZ(1.5px);
+      border-radius: 40px;
+      border: 2.5px solid #4C505B;
+      padding: 6.5px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+        0 24px 52px rgba(0, 0, 0, 0.24);
+      transform: translateZ(0.8px);
     }
+    /* Left Inner Face: seamlessly joins Right Wing at x=295 with 0px seam bezel */
     .duo-face-inner-left {
-      border-radius: 36px 6px 6px 36px;
-      padding: 8px 3px 8px 8px;
-      transform: rotateY(180deg) translateZ(1.5px);
+      border-radius: 40px 0 0 40px;
+      border: 2.5px solid #4A4E58;
+      border-right: 0;
+      padding: 6.5px 0 6.5px 6.5px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        -12px 20px 44px rgba(0, 0, 0, 0.16);
+      transform: rotateY(180deg) translateZ(0.8px);
     }
 
     .duo-screen {
       width: 100%;
       height: 100%;
-      border-radius: 28px;
+      border-radius: 31px;
       background: #F6F7FA;
       color: #1D1D1F;
       overflow: hidden;
@@ -455,50 +480,66 @@
       color: #F5F5F7;
     }
     .duo-face-inner-left .duo-screen {
-      border-radius: 28px 3px 3px 28px;
+      border-radius: 31px 0 0 31px;
     }
     .duo-wing-right .duo-screen {
-      border-radius: 3px 28px 28px 3px;
+      border-radius: 0 31px 31px 0;
     }
 
-    /* Dynamic crease shadow & specular highlight across both inner halves */
+    /* Subtle optical crease shadow (only during fold 10°–170°) & delicate glass glint */
     .duo-crease-shadow-left,
     .duo-crease-shadow-right {
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 48px;
+      width: 44px;
       pointer-events: none;
       z-index: 6;
+      opacity: 0;
     }
     .duo-crease-shadow-left {
       right: 0;
-      background: linear-gradient(270deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
-      opacity: 0;
+      background: linear-gradient(270deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0));
     }
     .duo-crease-shadow-right {
       left: 0;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
-      opacity: 0;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0));
     }
     .duo-crease-glint {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 0;
-      width: 14px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+      width: 10px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0));
       pointer-events: none;
       z-index: 7;
       opacity: 0;
     }
+    .duo-seam-hairline {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 1px;
+      background: rgba(15, 23, 42, 0.06);
+      pointer-events: none;
+      z-index: 8;
+    }
+    :root[data-theme="dark"] .duo-seam-hairline {
+      background: rgba(255, 255, 255, 0.06);
+    }
 
-    /* Cover Screen OLED Styling */
+    /* Cover Screen (Clean Edge-to-Edge — NO Dynamic Island!) */
     .cover-screen {
-      background: linear-gradient(165deg, #0D111A 0%, #141B29 55%, #0B0E14 100%) !important;
-      color: #F5F5F7 !important;
-      padding: 12px 16px 16px;
+      background: linear-gradient(165deg, #F8FAFE 0%, #EDF2FA 56%, #E5ECF7 100%);
+      color: #1D1D1F;
+      padding: 13px 16px 10px;
       justify-content: space-between;
+    }
+    :root[data-theme="dark"] .cover-screen {
+      background: linear-gradient(165deg, #0D111A 0%, #141B29 55%, #0B0E14 100%);
+      color: #F5F5F7;
     }
     .status-bar {
       display: flex;
@@ -507,114 +548,116 @@
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      padding: 0 2px;
-      position: relative;
-      height: 22px;
-    }
-    .dynamic-island {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      transform: translateX(-50%);
-      width: 80px;
-      height: 21px;
-      border-radius: 999px;
-      background: #000000;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 7px;
-    }
-    .di-cam {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #2D4A7C, #0A0F1A 70%);
+      padding: 0 6px;
+      height: 16px;
+      opacity: 0.78;
     }
     .cover-clock {
       text-align: center;
-      margin-top: 12px;
+      margin-top: 8px;
     }
     .cover-date {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.65);
-      font-weight: 500;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
     }
     .cover-time {
-      font-size: 46px;
+      font-size: 42px;
       font-weight: 700;
       letter-spacing: -0.04em;
-      line-height: 1.04;
+      line-height: 1.02;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
     .cover-widget {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(29, 29, 31, 0.08);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(14px);
+      border-radius: 19px;
+      padding: 12px 13px;
+    }
+    :root[data-theme="dark"] .cover-widget {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      backdrop-filter: blur(14px);
-      border-radius: 20px;
-      padding: 14px;
+      box-shadow: none;
     }
     .cover-widget-head {
       display: flex;
       align-items: center;
       gap: 9px;
     }
-    .cover-widget-title { font-size: 13.5px; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
-    .cover-widget-sub { font-size: 11px; color: rgba(255, 255, 255, 0.65); margin-top: 2px; }
+    .cover-widget-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .cover-widget-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
     .cover-kpis {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 11px;
+      gap: 7px;
+      margin-top: 10px;
     }
     .cover-kpi {
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 8px 10px;
+      background: rgba(29, 29, 31, 0.04);
+      border-radius: 11px;
+      padding: 7px 9px;
     }
-    .cover-kpi-v { font-size: 15px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-    .cover-kpi-l { font-size: 10px; color: rgba(255, 255, 255, 0.60); margin-top: 1px; }
+    :root[data-theme="dark"] .cover-kpi {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .cover-kpi-v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cover-kpi-l { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+    .cover-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
     .cover-hint {
       text-align: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.65);
+      color: var(--muted);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding-bottom: 2px;
+    }
+    .home-indicator {
+      width: 104px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(29, 29, 31, 0.24);
+    }
+    :root[data-theme="dark"] .home-indicator {
+      background: rgba(255, 255, 255, 0.32);
     }
 
-    /* Inner Screens UI (Steady v78 faithful preview) */
+    /* Inner Screens UI (Compact & Crisp for 590x410 Duo) */
     .app-pane {
-      padding: 12px 13px 13px;
+      padding: 11px 13px 11px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
       height: 100%;
     }
     .app-pane-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--muted);
     }
     .app-pane-h {
-      font-size: 18px;
+      font-size: 16.5px;
       font-weight: 800;
       letter-spacing: -0.025em;
-      line-height: 1.15;
+      line-height: 1.1;
     }
     .app-card {
       background: #FFFFFF;
-      border-radius: 16px;
-      padding: 11px 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border-radius: 14px;
+      padding: 9px 11px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
       border: 1px solid rgba(29, 29, 31, 0.05);
     }
     :root[data-theme="dark"] .app-card {
@@ -632,19 +675,19 @@
     .app-rhythm {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      margin: 9px 0 8px;
+      gap: 3px;
+      margin: 7px 0 6px;
     }
     .app-day {
       text-align: center;
-      padding: 5px 0;
-      border-radius: 10px;
-      font-size: 9.5px;
+      padding: 4px 0;
+      border-radius: 8px;
+      font-size: 9px;
       background: rgba(120, 120, 128, 0.08);
       color: var(--muted);
-      line-height: 1.25;
+      line-height: 1.2;
     }
-    .app-day b { display: block; font-size: 11px; color: var(--ink); }
+    .app-day b { display: block; font-size: 10.5px; color: var(--ink); }
     .app-day.is-on {
       background: var(--accent);
       color: rgba(255, 255, 255, 0.85);
@@ -653,15 +696,15 @@
     .app-hairline {
       height: 1px;
       background: var(--border);
-      margin: 8px 0;
+      margin: 6px 0;
     }
     .app-cta-btn {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 6.5px 9px;
+      border-radius: 9px;
       background: var(--accent);
       color: #FFFFFF;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       text-align: center;
     }
@@ -673,15 +716,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 0;
+      padding: 5px 0;
       border-top: 1px solid var(--border);
-      font-size: 11px;
+      font-size: 10.5px;
     }
-    .app-slot-row:first-child { border-top: 0; padding-top: 2px; }
+    .app-slot-row:first-child { border-top: 0; padding-top: 1px; }
     .app-slot-pill {
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       background: var(--accent);
       color: #FFFFFF;
@@ -694,8 +737,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 7px 0;
+      gap: 7px;
+      padding: 5px 0;
     }
     .app-summary-row + .app-summary-row {
       border-top: 1px solid var(--border);
@@ -1375,21 +1418,29 @@
               <div class="duo-rig" id="duoRig" role="button" tabindex="0" aria-label="Toggle 3D iPhone Duo fold">
                 <div class="duo-floor-shadow" id="duoShadow"></div>
 
-                <!-- Central Metallic Hinge -->
-                <div class="duo-hinge" id="duoHinge" aria-hidden="true"></div>
+                <!-- Subtle 1px Top/Bottom Rim Seam Micro-Notches (visible only when unfolded) -->
+                <div class="duo-seam-notch is-top" id="seamNotchTop" aria-hidden="true"></div>
+                <div class="duo-seam-notch is-bot" id="seamNotchBot" aria-hidden="true"></div>
 
-                <!-- Right Wing (Fixed Base: Right Inner Panel) -->
-                <div class="duo-wing-right">
+                <!-- Right Wing (Fixed Base: Right Inner Panel — hidden when folded < 8 deg) -->
+                <div class="duo-wing-right" id="duoRightWing">
+                  <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
+                  <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
+                  <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
                   <div class="duo-screen" id="duoRightPanel">
+                    <div class="duo-seam-hairline" aria-hidden="true"></div>
                     <div class="duo-crease-shadow-right" id="creaseRight"></div>
                     <div class="duo-crease-glint" id="creaseGlint"></div>
                     <div class="app-pane" id="duoRightContent"></div>
                   </div>
                 </div>
 
-                <!-- Left Wing (Rotating Flap: Cover on front, Left Inner Panel on back) -->
+                <!-- Left Wing (Rotating Flap: Symmetrical Cover on front, Seamless Left Inner Panel on back) -->
                 <div class="duo-wing-left" id="duoLeftWing">
                   <div class="duo-face duo-face-cover">
+                    <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
+                    <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
+                    <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
                     <div class="duo-screen cover-screen" id="duoCoverContent"></div>
                   </div>
                   <div class="duo-face duo-face-inner-left">
@@ -2057,12 +2108,11 @@
         const s = SCENARIOS[scenario][lang];
         const c = COPY[lang];
 
-        // 1. Cover Screen (closed front face)
+        // 1. Cover Screen (closed front face — clean edge-to-edge, NO Dynamic Island, thin Home Indicator)
         document.getElementById("duoCoverContent").innerHTML = `
           <div>
             <div class="status-bar">
               <span>9:41</span>
-              <div class="dynamic-island"><span class="di-cam"></span></div>
               <span>5G · 98%</span>
             </div>
             <div class="cover-clock">
@@ -2072,7 +2122,7 @@
           </div>
           <div class="cover-widget">
             <div class="cover-widget-head">
-              ${renderGlassIcon(s.coverIco, 36, true)}
+              ${renderGlassIcon(s.coverIco, 34)}
               <div style="min-width:0">
                 <div class="cover-widget-title">${s.coverTitle}</div>
                 <div class="cover-widget-sub">${s.coverSub}</div>
@@ -2089,9 +2139,12 @@
               </div>
             </div>
           </div>
-          <div class="cover-hint">
-            <span>⇄</span>
-            <span>${c.tap_unfold}</span>
+          <div class="cover-bottom">
+            <div class="cover-hint">
+              <span>⇄</span>
+              <span>${c.tap_unfold}</span>
+            </div>
+            <div class="home-indicator" aria-hidden="true"></div>
           </div>`;
 
         // 2. Left Inner Screen (Today)
@@ -2208,6 +2261,9 @@
       /* ============ 3D HINGE RENDERER ============ */
       const rigEl = document.getElementById("duoRig");
       const leftWingEl = document.getElementById("duoLeftWing");
+      const rightWingEl = document.getElementById("duoRightWing");
+      const notchTopEl = document.getElementById("seamNotchTop");
+      const notchBotEl = document.getElementById("seamNotchBot");
       const creaseLeftEl = document.getElementById("creaseLeft");
       const creaseRightEl = document.getElementById("creaseRight");
       const creaseGlintEl = document.getElementById("creaseGlint");
@@ -2219,19 +2275,31 @@
       function applyAngle(deg) {
         angle = Math.max(0, Math.min(180, Number(deg) || 0));
         const rad = (angle * Math.PI) / 180;
-        const shiftX = -147 * Math.pow(Math.cos(rad / 2), 1.35);
-        const tiltX = 8 * Math.sin(rad);
-        const tiltY = -5 * Math.sin(rad);
+        const shiftX = -147.5 * Math.pow(Math.cos(rad / 2), 1.35);
+        const tiltX = 7 * Math.sin(rad);
+        const tiltY = -4.5 * Math.sin(rad);
 
         rigEl.style.transform = `translateX(${shiftX.toFixed(1)}px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
         leftWingEl.style.transform = `rotateY(${(-angle).toFixed(2)}deg)`;
 
+        // Hide right wing completely when folded (< 8 deg) so zero inner corners ever peek
+        const rightOp = angle < 8 ? 0 : Math.min(1, (angle - 8) / 14);
+        rightWingEl.style.opacity = rightOp.toFixed(3);
+
+        // Micro rim notches appear gently only when unfolded
+        const notchOp = angle > 140 ? ((angle - 140) / 40) * 0.85 : 0;
+        notchTopEl.style.opacity = notchOp.toFixed(3);
+        notchBotEl.style.opacity = notchOp.toFixed(3);
+
+        // Crease shadow peaks at 90 deg, fades cleanly to 0 at 180 deg; subtle glint 10–170 deg
         const creasePeak = Math.sin(rad);
-        const shadowOp = (0.42 * creasePeak).toFixed(3);
-        creaseLeftEl.style.opacity = shadowOp;
-        creaseRightEl.style.opacity = shadowOp;
-        creaseGlintEl.style.opacity = (angle > 140 ? ((angle - 140) / 40) * 0.65 : 0).toFixed(3);
-        shadowEl.style.width = `${Math.round(280 + 270 * (angle / 180))}px`;
+        const shadowOp = (angle >= 10 && angle <= 170) ? (0.36 * creasePeak) : 0;
+        const glintOp = (angle >= 10 && angle <= 170) ? (0.28 * creasePeak) : 0;
+        creaseLeftEl.style.opacity = shadowOp.toFixed(3);
+        creaseRightEl.style.opacity = shadowOp.toFixed(3);
+        creaseGlintEl.style.opacity = glintOp.toFixed(3);
+
+        shadowEl.style.width = `${Math.round(250 + 300 * (angle / 180))}px`;
 
         sliderEl.value = String(Math.round(angle));
         degEl.textContent = `${Math.round(angle)}°`;
@@ -2257,7 +2325,7 @@
 
       function updateDuoScale() {
         const vw = window.innerWidth;
-        const scale = vw >= 640 ? 1 : Math.max(0.48, Math.min(1, (vw - 28) / 596));
+        const scale = vw >= 630 ? 1 : Math.max(0.52, Math.min(1, (vw - 24) / 596));
         document.documentElement.style.setProperty("--duo-scale", scale.toFixed(3));
       }
 
