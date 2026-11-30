@@ -3170,6 +3170,7 @@
       color: var(--ink); font: inherit; font-size: 14px; font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
+    :root[data-theme="dark"] .cslot-inp { color-scheme: dark; }
     .drug-rx-summary {
       margin: 12px 0 10px; padding: 10px 13px; border-radius: 13px;
       background: rgba(0, 122, 255, 0.08);
@@ -8262,8 +8263,11 @@
       function getMedSlots(dr, langCode) {
         const tpd = getMedTimesPerDay(dr);
         const defList = (!dr || !dr.isPill) && tpd === 2 ? ["09:00", "21:00"] : defaultSlotTimes(tpd);
-        const rawTimes = (dr && Array.isArray(dr.slotTimes) && dr.slotTimes.length)
-          ? dr.slotTimes.slice(0, Math.max(tpd, dr.slotTimes.length))
+        const srcTimes = (dr && Array.isArray(dr.slotTimes) && dr.slotTimes.length)
+          ? dr.slotTimes
+          : ((dr && Array.isArray(dr.timeSlots) && dr.timeSlots.length) ? dr.timeSlots : null);
+        const rawTimes = srcTimes
+          ? srcTimes.slice(0, Math.max(tpd, srcTimes.length))
           : defList;
         const total = Math.max(tpd, rawTimes.length);
         const fallback = (!dr || !dr.isPill) && total === 2 ? ["09:00", "21:00"] : defaultSlotTimes(total);
@@ -9665,7 +9669,7 @@
           const entries = getPillEntriesForYmd(dayYmd, dr);
           const hasEntries = entries.length > 0;
           const targetTimes = getPillTimesPerDay(dr);
-          const hasMultiSlots = targetTimes >= 2 || (Array.isArray(dr.slotTimes) && dr.slotTimes.length >= 2);
+          const hasMultiSlots = targetTimes >= 2 || (Array.isArray(dr.slotTimes) && dr.slotTimes.length >= 2) || (Array.isArray(dr.timeSlots) && dr.timeSlots.length >= 2);
 
           if (hasMultiSlots) {
             const slots = getPillSlots(dr);
@@ -12554,6 +12558,19 @@
 
       function reminderTimeUI() {
         if (!state.remindEnabled) return "";
+        const dr = state.drugs[state.drugIdx];
+        const tpd = dr ? getMedTimesPerDay(dr) : 1;
+        if (dr && tpd >= 2) {
+          const slots = getMedSlots(dr);
+          return `
+            <div class="cslot-list" id="remindSlotsList" style="margin:4px 0 0">
+              ${slots.map((sl, idx) => `
+                <div class="cslot-row" data-remind-slot-row="${idx}">
+                  <span class="cslot-lbl">${escHtml(sl.label)}</span>
+                  <input class="cslot-inp remind-slot-inp" type="time" data-remind-slot-idx="${idx}" value="${escHtml(sl.time)}" aria-label="${escHtml(sl.label)}"/>
+                </div>`).join("")}
+            </div>`;
+        }
         const cur = state.reminderTime || "09:00";
         const presets = [
           { key: "preset_morning", time: "08:00" },
@@ -13482,10 +13499,11 @@
                 <span class="set-row-lead">${renderGlassIcon("sliders", 30)}<span>${t("settings_mode_lbl")}</span></span>
                 <span class="set-val" id="setModeVal">${escHtml(modeSummary)} ${rightChev}</span>
               </button>
+              ${!isPillSet ? `
               <button class="set-row" data-set-sub="silhouette" type="button">
                 <span class="set-row-lead">${renderGlassIcon("shot", 30)}<span>${t("silLbl")}</span></span>
                 <span class="set-val">${silName} ${rightChev}</span>
-              </button>
+              </button>` : ""}
               ${showWeightSet ? `
               <button class="set-row" id="setHeightBtn" type="button">
                 <span class="set-row-lead">${renderGlassIcon("ruler", 30)}<span>${t("settings_height_lbl")}</span></span>
@@ -13712,7 +13730,8 @@
 
         if (dr && dr.isPill) {
           const tpd = getPillTimesPerDay(dr);
-          const rawSlots = (Array.isArray(dr.slotTimes) && dr.slotTimes.length)
+          const hasExplicitSlots = (Array.isArray(dr.slotTimes) && dr.slotTimes.length) || (Array.isArray(dr.timeSlots) && dr.timeSlots.length);
+          const rawSlots = hasExplicitSlots
             ? getPillSlots(dr)
             : [{ idx: 0, time: state.reminderTime || "09:00", label: getSlotLabel(0, 1, state.reminderTime || "09:00") }];
           const slots = tpd >= 2 ? getPillSlots(dr) : rawSlots.slice(0, 1);
@@ -15833,6 +15852,7 @@
               intervalDays: days,
               timesPerDay: timesPerDay > 1 ? timesPerDay : (state.customIsPill ? 1 : undefined),
               slotTimes,
+              timeSlots: slotTimes,
               courseDays: courseDays > 0 ? courseDays : 0,
               courseStartYmd: courseDays > 0 ? (prevCourseDays > 0 && prevStart ? prevStart : courseStartYmd) : undefined,
               courseCompleted: courseDays > 0 ? false : undefined,
@@ -15861,6 +15881,7 @@
               intervalDays: days,
               timesPerDay: timesPerDay > 1 ? timesPerDay : (state.customIsPill ? 1 : undefined),
               slotTimes,
+              timeSlots: slotTimes,
               courseDays: courseDays > 0 ? courseDays : 0,
               courseStartYmd,
               packSize: packSz,
@@ -16759,6 +16780,27 @@
           saveState();
           syncReminderPresetUI(e.target.closest(".preset-grid"), val, true);
         }
+        if (e.target && e.target.classList && e.target.classList.contains("remind-slot-inp")) {
+          const idx = Number(e.target.dataset.remindSlotIdx);
+          const val = e.target.value;
+          const dr = state.drugs[state.drugIdx];
+          if (dr && !isNaN(idx) && idx >= 0 && /^\d{2}:\d{2}$/.test(val)) {
+            const nextTimes = getMedSlots(dr).map((s) => s.time);
+            nextTimes[idx] = val;
+            dr.slotTimes = nextTimes.slice();
+            dr.timeSlots = nextTimes.slice();
+            state.reminderTime = nextTimes[0] || state.reminderTime;
+            const row = e.target.closest("[data-remind-slot-row]");
+            const lblEl = row ? row.querySelector(".cslot-lbl") : null;
+            if (lblEl) lblEl.textContent = getSlotLabel(idx, nextTimes.length, val);
+            saveState();
+            const viewEl = $("#view");
+            if (viewEl) {
+              if (state.tab === "today") viewEl.innerHTML = renderToday();
+              else if (state.tab === "care") viewEl.innerHTML = renderCare();
+            }
+          }
+        }
         if (e.target.id === "obCurW") { state.obStartWeight = e.target.value; saveState(); updateObBmiUi(); }
         if (e.target.id === "obTarW") { state.obTargetWeight = e.target.value; saveState(); updateObBmiUi(); }
         if (e.target.id === "obHeight") { state.heightCm = e.target.value; saveState(); updateObBmiUi(); }
@@ -16833,6 +16875,28 @@
           state.reminderTime = val;
           saveState();
           syncReminderPresetUI(e.target.closest(".preset-grid"), val, true);
+          return;
+        }
+        if (e.target && e.target.classList && e.target.classList.contains("remind-slot-inp")) {
+          const idx = Number(e.target.dataset.remindSlotIdx);
+          const val = e.target.value;
+          const dr = state.drugs[state.drugIdx];
+          if (dr && !isNaN(idx) && idx >= 0 && /^\d{2}:\d{2}$/.test(val)) {
+            const nextTimes = getMedSlots(dr).map((s) => s.time);
+            nextTimes[idx] = val;
+            dr.slotTimes = nextTimes.slice();
+            dr.timeSlots = nextTimes.slice();
+            state.reminderTime = nextTimes[0] || state.reminderTime;
+            const row = e.target.closest("[data-remind-slot-row]");
+            const lblEl = row ? row.querySelector(".cslot-lbl") : null;
+            if (lblEl) lblEl.textContent = getSlotLabel(idx, nextTimes.length, val);
+            saveState();
+            const viewEl = $("#view");
+            if (viewEl) {
+              if (state.tab === "today") viewEl.innerHTML = renderToday();
+              else if (state.tab === "care") viewEl.innerHTML = renderCare();
+            }
+          }
           return;
         }
         if (e.target && e.target.id === "obLastShotDateInp") {
