@@ -324,7 +324,7 @@
       opacity: 0.85;
     }
 
-    /* ============ 3D IPHONE DUO STAGE (v2 PURE SILHOUETTE) ============ */
+    /* ============ 3D IPHONE DUO STAGE (v3 SEAMLESS BOOK-FOLD) ============ */
     .duo-section {
       margin-top: 34px;
       display: flex;
@@ -345,82 +345,78 @@
       height: 410px;
       transform: scale(var(--duo-scale));
       transform-origin: center center;
-      perspective: 2100px;
+      perspective: 2200px;
       perspective-origin: 50% 46%;
       flex-shrink: 0;
     }
     .duo-rig {
+      --angle: 0deg;
+      --shift: -147.5px;
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --crease: 0;
+      --right-z: -2px;
+      --right-seam-outer: 6px;
+      --right-seam-bezel: 4px;
+      --right-seam-oled: 2px;
       width: 590px;
       height: 410px;
       position: relative;
       transform-style: preserve-3d;
+      transform: translateX(var(--shift)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
       cursor: pointer;
       will-change: transform;
     }
     .duo-floor-shadow {
       position: absolute;
-      left: 50%;
+      left: calc(50% - var(--shift));
       bottom: -24px;
       width: 280px;
-      height: 40px;
-      transform: translateX(-50%);
+      height: 42px;
+      transform: translateX(-50%) translateZ(-10px);
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
-      filter: blur(12px);
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(14px);
       pointer-events: none;
     }
     :root[data-theme="dark"] .duo-floor-shadow {
-      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.20) 0%, rgba(0, 0, 0, 0) 72%);
+      background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
     }
 
-    /* Ultra-subtle 1px rim micro-notches at top/bottom center seam (unfolded only) */
-    .duo-seam-notch {
-      position: absolute;
-      left: 294.5px;
-      width: 1px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.34);
-      pointer-events: none;
-      z-index: 8;
-      opacity: 0;
-    }
-    .duo-seam-notch.is-top { top: 0; }
-    .duo-seam-notch.is-bot { bottom: 0; }
-
-    /* Flush titanium side buttons (volume & power) */
+    /* Flush titanium side buttons (power & volume) */
     .duo-side-btn {
       position: absolute;
-      right: -3.5px;
-      width: 2px;
+      right: -2.2px;
+      width: 2.2px;
       border-radius: 0 2px 2px 0;
-      background: linear-gradient(180deg, #6A6F7A 0%, #3E424B 50%, #5C616C 100%);
+      background: linear-gradient(180deg, #6E7380 0%, #3E424B 50%, #5E636F 100%);
       pointer-events: none;
     }
     .duo-side-btn.btn-pwr { top: 102px; height: 48px; }
     .duo-side-btn.btn-vol1 { top: 168px; height: 28px; }
     .duo-side-btn.btn-vol2 { top: 204px; height: 28px; }
 
-    /* Right Wing (Fixed Base: Right Inner Panel — fades out below 8 deg so 0 square corners ever peek) */
-    .duo-wing-right {
+    /* Right Wing (Fixed Base: always opacity: 1, sits at translateZ(-2px) behind cover at 0°, meets left inner plane at 180°) */
+    .duo-wing-right,
+    .face-right {
       position: absolute;
       left: 295px;
       top: 0;
       width: 295px;
       height: 410px;
-      border-radius: 0 40px 40px 0;
-      border: 2.5px solid #4A4E58;
-      border-left: 0;
-      padding: 6.5px 6.5px 6.5px 0;
-      background: #08090C;
+      padding: 2.5px 2.5px 2.5px 0;
+      border-radius: var(--right-seam-outer) 42px 42px var(--right-seam-outer);
+      background: linear-gradient(180deg, #5F6470 0%, #3C4049 50%, #555A65 100%);
       box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-        0 20px 46px rgba(0, 0, 0, 0.20);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset -1px 0 0 rgba(255, 255, 255, 0.12);
+      transform: translateZ(var(--right-z));
       transform-style: preserve-3d;
+      opacity: 1;
       z-index: 1;
-      opacity: 0;
     }
 
-    /* Left Hinged Wing (rotates around exact center seam x = 295px) */
+    /* Left Hinged Wing (rotates smoothly around exact center seam x = 295px) */
     .duo-wing-left {
       position: absolute;
       left: 295px;
@@ -429,44 +425,72 @@
       height: 410px;
       transform-origin: 0px 50%;
       transform-style: preserve-3d;
+      transform: rotateY(calc(var(--angle) * -1));
       will-change: transform;
       z-index: 3;
     }
 
     .duo-face {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
+      width: 295px;
+      height: 410px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      box-sizing: border-box;
+    }
+
+    /* Closed Cover Face: asymmetric book silhouette — straight titanium spine left (6px), large 42px curves right */
+    .face-cover {
+      padding: 2.5px;
+      border-radius: 6px 42px 42px 6px;
+      background: linear-gradient(180deg, #646976 0%, #3F434D 50%, #595E6A 100%);
+      box-shadow:
+        inset 1.5px 0 1px rgba(255, 255, 255, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset -1px 0 0 rgba(255, 255, 255, 0.12),
+        0 20px 44px rgba(0, 0, 0, 0.20);
+      transform: translateZ(2px);
+    }
+
+    /* Left Inner Face: 0px center titanium/bezel + 0.6px micro-overlap across seam; NO outer box-shadow so zero bleed over right OLED */
+    .face-left-inner {
+      width: 295.6px;
+      padding: 2.5px 0 2.5px 2.5px;
+      border-radius: 42px 0 0 42px;
+      background: linear-gradient(180deg, #5F6470 0%, #3C4049 50%, #555A65 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 1px 0 0 rgba(255, 255, 255, 0.12);
+      transform-origin: 147.5px 50%;
+      transform: rotateY(180deg) translateZ(2px);
+    }
+
+    /* Matte Black OLED Bezel Layer */
+    .bezel {
+      width: 100%;
+      height: 100%;
       background: #08090C;
       box-sizing: border-box;
     }
-    /* Closed Cover Face: 4 perfectly symmetrical 40px corners, uniform 2.5px titanium rim + 6.5px black bezel */
-    .duo-face-cover {
-      border-radius: 40px;
-      border: 2.5px solid #4C505B;
+    .face-cover > .bezel {
       padding: 6.5px;
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.10),
-        0 24px 52px rgba(0, 0, 0, 0.24);
-      transform: translateZ(0.8px);
+      border-radius: 4px 39px 39px 4px;
     }
-    /* Left Inner Face: seamlessly joins Right Wing at x=295 with 0px seam bezel */
-    .duo-face-inner-left {
-      border-radius: 40px 0 0 40px;
-      border: 2.5px solid #4A4E58;
-      border-right: 0;
+    .face-left-inner > .bezel {
       padding: 6.5px 0 6.5px 6.5px;
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-        -12px 20px 44px rgba(0, 0, 0, 0.16);
-      transform: rotateY(180deg) translateZ(0.8px);
+      border-radius: 39px 0 0 39px;
+    }
+    .face-right > .bezel {
+      padding: 6.5px 6.5px 6.5px 0;
+      border-radius: var(--right-seam-bezel) 39px 39px var(--right-seam-bezel);
     }
 
-    .duo-screen {
+    /* OLED Display Surface */
+    .oled {
       width: 100%;
       height: 100%;
-      border-radius: 31px;
       background: #F6F7FA;
       color: #1D1D1F;
       overflow: hidden;
@@ -475,18 +499,21 @@
       flex-direction: column;
       text-align: left;
     }
-    :root[data-theme="dark"] .duo-screen {
+    :root[data-theme="dark"] .oled {
       background: #0D0F14;
       color: #F5F5F7;
     }
-    .duo-face-inner-left .duo-screen {
-      border-radius: 31px 0 0 31px;
+    .face-cover .oled {
+      border-radius: 2px 33px 33px 2px;
     }
-    .duo-wing-right .duo-screen {
-      border-radius: 0 31px 31px 0;
+    .face-left-inner .oled {
+      border-radius: 33px 0 0 33px;
+    }
+    .face-right .oled {
+      border-radius: var(--right-seam-oled) 33px 33px var(--right-seam-oled);
     }
 
-    /* Subtle optical crease shadow (only during fold 10°–170°) & delicate glass glint */
+    /* Dynamic Fold Crease Shadow & Glint (strictly 0 at 0° and 180°, driven by --crease) */
     .duo-crease-shadow-left,
     .duo-crease-shadow-right {
       position: absolute;
@@ -495,42 +522,29 @@
       width: 44px;
       pointer-events: none;
       z-index: 6;
-      opacity: 0;
+      opacity: calc(var(--crease, 0) * 0.45);
     }
     .duo-crease-shadow-left {
       right: 0;
-      background: linear-gradient(270deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0));
+      background: linear-gradient(270deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
     }
     .duo-crease-shadow-right {
       left: 0;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0));
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
     }
     .duo-crease-glint {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 0;
-      width: 10px;
+      width: 12px;
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0));
       pointer-events: none;
       z-index: 7;
-      opacity: 0;
-    }
-    .duo-seam-hairline {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 1px;
-      background: rgba(15, 23, 42, 0.06);
-      pointer-events: none;
-      z-index: 8;
-    }
-    :root[data-theme="dark"] .duo-seam-hairline {
-      background: rgba(255, 255, 255, 0.06);
+      opacity: calc(var(--crease, 0) * 0.32);
     }
 
-    /* Cover Screen (Clean Edge-to-Edge — NO Dynamic Island!) */
+    /* Cover Screen (Clean Book Cover + Top-Right Circular Punch-Hole Camera, NO Dynamic Island) */
     .cover-screen {
       background: linear-gradient(165deg, #F8FAFE 0%, #EDF2FA 56%, #E5ECF7 100%);
       color: #1D1D1F;
@@ -541,6 +555,20 @@
       background: linear-gradient(165deg, #0D111A 0%, #141B29 55%, #0B0E14 100%);
       color: #F5F5F7;
     }
+    .cover-camera {
+      position: absolute;
+      top: 14px;
+      right: 17px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 34%, rgba(124, 146, 255, 0.58) 0%, rgba(92, 68, 214, 0.28) 28%, rgba(12, 14, 22, 0.96) 56%, #050608 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 0 0 0.5px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 4;
+    }
     .status-bar {
       display: flex;
       align-items: center;
@@ -548,7 +576,7 @@
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      padding: 0 6px;
+      padding: 0 26px 0 4px;
       height: 16px;
       opacity: 0.78;
     }
@@ -1418,35 +1446,39 @@
               <div class="duo-rig" id="duoRig" role="button" tabindex="0" aria-label="Toggle 3D iPhone Duo fold">
                 <div class="duo-floor-shadow" id="duoShadow"></div>
 
-                <!-- Subtle 1px Top/Bottom Rim Seam Micro-Notches (visible only when unfolded) -->
-                <div class="duo-seam-notch is-top" id="seamNotchTop" aria-hidden="true"></div>
-                <div class="duo-seam-notch is-bot" id="seamNotchBot" aria-hidden="true"></div>
-
-                <!-- Right Wing (Fixed Base: Right Inner Panel — hidden when folded < 8 deg) -->
-                <div class="duo-wing-right" id="duoRightWing">
+                <!-- Right Wing (Fixed Base: always opacity 1 at translateZ(-2px), directly behind cover at 0°) -->
+                <div class="duo-wing-right face-right" id="duoRightWing">
                   <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
                   <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
                   <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
-                  <div class="duo-screen" id="duoRightPanel">
-                    <div class="duo-seam-hairline" aria-hidden="true"></div>
-                    <div class="duo-crease-shadow-right" id="creaseRight"></div>
-                    <div class="duo-crease-glint" id="creaseGlint"></div>
-                    <div class="app-pane" id="duoRightContent"></div>
+                  <div class="bezel">
+                    <div class="oled" id="duoRightPanel">
+                      <div class="duo-crease-shadow-right" id="creaseRight"></div>
+                      <div class="duo-crease-glint" id="creaseGlint"></div>
+                      <div class="app-pane" id="duoRightContent"></div>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Left Wing (Rotating Flap: Symmetrical Cover on front, Seamless Left Inner Panel on back) -->
+                <!-- Left Wing (Rotating Flap: Book Cover on front + Seamless Left Inner Panel on back) -->
                 <div class="duo-wing-left" id="duoLeftWing">
-                  <div class="duo-face duo-face-cover">
+                  <div class="duo-face face-cover">
                     <span class="duo-side-btn btn-pwr" aria-hidden="true"></span>
                     <span class="duo-side-btn btn-vol1" aria-hidden="true"></span>
                     <span class="duo-side-btn btn-vol2" aria-hidden="true"></span>
-                    <div class="duo-screen cover-screen" id="duoCoverContent"></div>
+                    <div class="bezel">
+                      <div class="oled cover-screen">
+                        <span class="cover-camera" aria-hidden="true"></span>
+                        <div id="duoCoverContent" style="display:flex;flex-direction:column;justify-content:space-between;height:100%"></div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="duo-face duo-face-inner-left">
-                    <div class="duo-screen">
-                      <div class="duo-crease-shadow-left" id="creaseLeft"></div>
-                      <div class="app-pane" id="duoLeftContent"></div>
+                  <div class="duo-face face-left-inner">
+                    <div class="bezel">
+                      <div class="oled">
+                        <div class="duo-crease-shadow-left" id="creaseLeft"></div>
+                        <div class="app-pane" id="duoLeftContent"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1463,7 +1495,7 @@
               </button>
               <div class="duo-slider-wrap">
                 <span data-i18n="slider_folded">Folded</span>
-                <input class="duo-slider" id="duoAngleSlider" type="range" min="0" max="180" value="0" aria-label="Unfold angle" />
+                <input class="duo-slider" id="duoAngleSlider" type="range" min="0" max="180" step="0.5" value="0" aria-label="Unfold angle" />
                 <span data-i18n="slider_unfolded">Unfolded</span>
                 <span class="duo-deg" id="duoDegLbl">0°</span>
               </div>
@@ -2258,50 +2290,43 @@
           </div>`;
       }
 
-      /* ============ 3D HINGE RENDERER ============ */
+      /* ============ 3D HINGE RENDERER (SEAMLESS BOOK-FOLD PHYSICS) ============ */
       const rigEl = document.getElementById("duoRig");
-      const leftWingEl = document.getElementById("duoLeftWing");
-      const rightWingEl = document.getElementById("duoRightWing");
-      const notchTopEl = document.getElementById("seamNotchTop");
-      const notchBotEl = document.getElementById("seamNotchBot");
-      const creaseLeftEl = document.getElementById("creaseLeft");
-      const creaseRightEl = document.getElementById("creaseRight");
-      const creaseGlintEl = document.getElementById("creaseGlint");
       const shadowEl = document.getElementById("duoShadow");
       const sliderEl = document.getElementById("duoAngleSlider");
       const degEl = document.getElementById("duoDegLbl");
       const toggleLblEl = document.getElementById("duoToggleLbl");
 
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
       function applyAngle(deg) {
         angle = Math.max(0, Math.min(180, Number(deg) || 0));
         const rad = (angle * Math.PI) / 180;
-        const shiftX = -147.5 * Math.pow(Math.cos(rad / 2), 1.35);
-        const tiltX = 7 * Math.sin(rad);
-        const tiltY = -4.5 * Math.sin(rad);
+        const shiftX = -147.5 * Math.cos(rad / 2);
+        const tiltX = 6.5 * Math.sin(rad);
+        const tiltY = -4 * Math.sin(rad);
+        const crease = (angle <= 0 || angle >= 180) ? 0 : Math.sin(rad) * 0.8;
 
-        rigEl.style.transform = `translateX(${shiftX.toFixed(1)}px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
-        leftWingEl.style.transform = `rotateY(${(-angle).toFixed(2)}deg)`;
+        // Match right wing's left spine corners to cover (6px/4px/2px) at 0°, seamlessly morphing to 0px by 15° while opacity stays strictly 1
+        const seamT = Math.max(0, 1 - angle / 15);
+        // Right wing stays at translateZ(-2px) behind cover for 0°..90°, then smoothly rises to +1.9px at 180° for zero top/bottom rim step
+        const rightZ = angle <= 90 ? -2 : -2 + 3.9 * ((angle - 90) / 90);
 
-        // Hide right wing completely when folded (< 8 deg) so zero inner corners ever peek
-        const rightOp = angle < 8 ? 0 : Math.min(1, (angle - 8) / 14);
-        rightWingEl.style.opacity = rightOp.toFixed(3);
-
-        // Micro rim notches appear gently only when unfolded
-        const notchOp = angle > 140 ? ((angle - 140) / 40) * 0.85 : 0;
-        notchTopEl.style.opacity = notchOp.toFixed(3);
-        notchBotEl.style.opacity = notchOp.toFixed(3);
-
-        // Crease shadow peaks at 90 deg, fades cleanly to 0 at 180 deg; subtle glint 10–170 deg
-        const creasePeak = Math.sin(rad);
-        const shadowOp = (angle >= 10 && angle <= 170) ? (0.36 * creasePeak) : 0;
-        const glintOp = (angle >= 10 && angle <= 170) ? (0.28 * creasePeak) : 0;
-        creaseLeftEl.style.opacity = shadowOp.toFixed(3);
-        creaseRightEl.style.opacity = shadowOp.toFixed(3);
-        creaseGlintEl.style.opacity = glintOp.toFixed(3);
+        rigEl.style.setProperty("--angle", `${angle.toFixed(2)}deg`);
+        rigEl.style.setProperty("--shift", `${shiftX.toFixed(2)}px`);
+        rigEl.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+        rigEl.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+        rigEl.style.setProperty("--crease", crease.toFixed(4));
+        rigEl.style.setProperty("--right-z", `${rightZ.toFixed(2)}px`);
+        rigEl.style.setProperty("--right-seam-outer", `${(6 * seamT).toFixed(2)}px`);
+        rigEl.style.setProperty("--right-seam-bezel", `${(4 * seamT).toFixed(2)}px`);
+        rigEl.style.setProperty("--right-seam-oled", `${(2 * seamT).toFixed(2)}px`);
 
         shadowEl.style.width = `${Math.round(250 + 300 * (angle / 180))}px`;
 
-        sliderEl.value = String(Math.round(angle));
+        sliderEl.value = String(Number(angle.toFixed(1)));
         degEl.textContent = `${Math.round(angle)}°`;
         const c = COPY[lang];
         toggleLblEl.textContent = angle >= 90 ? c.fold : c.unfold;
@@ -2311,11 +2336,15 @@
         if (animRaf) cancelAnimationFrame(animRaf);
         const start = angle;
         const delta = target - start;
+        if (Math.abs(delta) < 0.01) {
+          applyAngle(target);
+          return;
+        }
         const t0 = performance.now();
         const dur = duration || 900;
         function step(now) {
           const p = Math.min(1, (now - t0) / dur);
-          const ease = 1 - Math.pow(1 - p, 3);
+          const ease = easeInOutCubic(p);
           applyAngle(start + delta * ease);
           if (p < 1) animRaf = requestAnimationFrame(step);
           else animRaf = null;
@@ -2449,7 +2478,7 @@
         }
         if (e.target.closest("#duoToggleBtn") || e.target.closest("#duoRig")) {
           userInteracted = true;
-          animateToAngle(angle >= 90 ? 0 : 180, 780);
+          animateToAngle(angle >= 90 ? 0 : 180, 900);
           return;
         }
         const scBtn = e.target.closest("[data-scenario]");
@@ -2482,7 +2511,7 @@
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           userInteracted = true;
-          animateToAngle(angle >= 90 ? 0 : 180, 780);
+          animateToAngle(angle >= 90 ? 0 : 180, 900);
         }
       });
 
@@ -2498,7 +2527,7 @@
       updateDuoScale();
       renderAll();
       setTimeout(() => {
-        if (!userInteracted) animateToAngle(180, 1100);
+        if (!userInteracted) animateToAngle(180, 900);
       }, 450);
     })();
   </script>
