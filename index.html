@@ -3869,6 +3869,192 @@
     }
     .ch-del-btn:active { opacity: 1; color: var(--red); }
     .card-head .badge { white-space: nowrap; flex-shrink: 0; }
+
+    /* ============ v79 APPLE HIG SPLIT VIEW (>= 720px & ONBOARDED) ============ */
+    .split-layout {
+      display: grid;
+      grid-template-columns: clamp(360px, 38.8%, 380px) minmax(0, 1fr);
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    .split-pane {
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+    }
+    .split-left {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      border-right: 1px solid var(--sep);
+    }
+    .split-right {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .split-pane-inner {
+      padding: 18px 18px 36px;
+    }
+    .split-right-bar {
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--sep);
+    }
+    .split-seg {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(118, 118, 128, 0.12);
+    }
+    :root[data-theme="dark"] .split-seg {
+      background: rgba(118, 118, 128, 0.24);
+    }
+    .split-seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      height: 30px;
+      border-radius: 7.5px;
+      cursor: pointer;
+      transition: background 180ms ease, color 160ms ease, box-shadow 180ms ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 8px;
+    }
+    .split-seg-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+    }
+    :root[data-theme="dark"] .split-seg-btn.is-active {
+      background: #3A3A3C;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+    }
+    .split-settings-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 17px;
+      flex-shrink: 0;
+    }
+    .split-right-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 16px 20px 36px;
+    }
+
+    @media (min-width: 720px) {
+      :root.is-split-view body {
+        overflow: hidden;
+      }
+      :root.is-split-view .app {
+        max-width: 980px;
+        width: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+      :root.is-split-view .tabbar {
+        display: none !important;
+      }
+      :root.is-split-view .view.is-split-view-main {
+        padding: 0;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+      }
+      /* Avoid duplicate Settings gear buttons inside Split View columns (single gear lives in .split-right-bar) */
+      :root.is-split-view .split-right-body [data-open-settings],
+      :root.is-split-view .split-left #openSettingsTodayBtn {
+        display: none !important;
+      }
+
+      /* Onboarding on wide screens stays a clean centered card (max-width 440px) */
+      .ob-screen {
+        align-items: center;
+        padding: 20px;
+      }
+      .ob-card {
+        max-width: 440px;
+        height: min(92dvh, 760px);
+        max-height: 92dvh;
+        border-radius: 24px;
+      }
+      .ob-shell {
+        height: 100%;
+        max-height: 100%;
+      }
+
+      /* iPadOS centered form-sheet modals */
+      .modal-bg {
+        align-items: center;
+        padding: 24px;
+      }
+      .modal-sheet {
+        max-width: 460px;
+        max-height: min(88dvh, 760px);
+        overflow-y: auto;
+        border-radius: 24px;
+        padding: 18px 20px 22px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+      }
+      .modal-sheet .sheet-grabber {
+        display: none;
+      }
+      #shareCardModal .modal-sheet,
+      #pdfModal .modal-sheet {
+        max-width: 620px;
+      }
+      .set-screen {
+        align-items: center;
+        padding: 24px;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        overflow: hidden;
+      }
+      :root[data-theme="dark"] .set-screen {
+        background: rgba(0, 0, 0, 0.62);
+      }
+      .set-shell {
+        max-width: 460px;
+        min-height: 0;
+        height: min(86dvh, 740px);
+        max-height: 86dvh;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      }
+      .set-content {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
   </style>
 </head>
 <body>
@@ -6595,6 +6781,7 @@
 
       const state = {
         tab: "today",
+        splitRightTab: "chart",
         onboarded: false,
         obStep: 0,
         goalMode: "both",
@@ -9005,7 +9192,8 @@
         return `<strong>${escHtml(dLbl)}</strong><span class="pill-adh-tip-sub">${escHtml(subParts.join(" · "))}</span>`;
       }
 
-      function buildPillAdherence14Html(dr) {
+      function buildPillAdherence14Html(dr, scope = "") {
+        const sfx = scope ? "_" + scope : "";
         const sc = getShortCourseDaysList(dr);
         const adh = sc ? null : getPillAdherence14(dr);
         const days = sc ? sc.days : adh.days;
@@ -9036,9 +9224,9 @@
               </div>
             </div>`;
         return `
-          <div class="pill-adh-card" id="pillAdh14Card">
+          <div class="pill-adh-card" id="pillAdh14Card${sfx}">
             ${headHtml}
-            <div class="pill-adh-bars" id="pillAdhBars" style="grid-template-columns:repeat(${days.length},1fr)">
+            <div class="pill-adh-bars" id="pillAdhBars${sfx}" data-adh-bars="1" style="grid-template-columns:repeat(${days.length},1fr)">
               ${days.map((d) => {
                 let h = 8, bg = colMiss, border = "";
                 if (d.status === "rest") {
@@ -9076,18 +9264,18 @@
               <span>${escHtml(startLbl)}</span>
               <span>${escHtml(endLbl)}</span>
             </div>
-            <div class="pill-adh-tip" id="pillAdhTooltip"${selDay ? "" : " hidden"}>${selDay ? renderPillAdhTipHtml(selDay) : ""}</div>
-            ${tipTxt ? `<div class="pill-adh-tip-note" id="pillAdhIntakeTip">${escHtml(tipTxt)}</div>` : ""}
+            <div class="pill-adh-tip" id="pillAdhTooltip${sfx}" data-adh-tooltip="1"${selDay ? "" : " hidden"}>${selDay ? renderPillAdhTipHtml(selDay) : ""}</div>
+            ${tipTxt ? `<div class="pill-adh-tip-note" id="pillAdhIntakeTip${sfx}">${escHtml(tipTxt)}</div>` : ""}
           </div>`;
       }
 
       function updatePillAdhTooltip(ymd) {
-        const tip = $("#pillAdhTooltip");
-        document.querySelectorAll("#pillAdhBars [data-adh-ymd]").forEach((b) => {
+        const tips = document.querySelectorAll("[data-adh-tooltip]");
+        document.querySelectorAll("[data-adh-bars] [data-adh-ymd]").forEach((b) => {
           b.classList.toggle("is-selected", !!ymd && b.dataset.adhYmd === ymd);
         });
         if (!ymd) {
-          if (tip) { tip.hidden = true; tip.innerHTML = ""; }
+          tips.forEach((tip) => { tip.hidden = true; tip.innerHTML = ""; });
           return;
         }
         const dr = state.drugs[state.drugIdx];
@@ -9096,9 +9284,12 @@
         if (!sc && !dr.isPill) return;
         const days = sc ? sc.days : getPillAdherence14(dr).days;
         const dayObj = days.find((d) => d.ymd === ymd);
-        if (tip && dayObj) {
-          tip.innerHTML = renderPillAdhTipHtml(dayObj);
-          tip.hidden = false;
+        if (dayObj) {
+          const html = renderPillAdhTipHtml(dayObj);
+          tips.forEach((tip) => {
+            tip.innerHTML = html;
+            tip.hidden = false;
+          });
         }
       }
 
@@ -9954,6 +10145,7 @@
         const actWrap = $("#todayActionWrap");
         if (actWrap) actWrap.innerHTML = renderTodayActionHtml(ctx, d);
         syncFutureReadOnlyUI(ctx.isFuture, d);
+        if (typeof renderSplitRightOnly === "function" && isSplitActive()) renderSplitRightOnly(false);
       }
 
       function renderToday() {
@@ -10548,7 +10740,7 @@
         if (medsOnly) {
           const hasCourseOrPill = !!(drChart && (drChart.isPill || hasShortCourseShot));
           const adhBlock = hasCourseOrPill
-            ? `<div class="card" style="padding:14px">${buildPillAdherence14Html(drChart)}</div>`
+            ? `<div class="card" style="padding:14px">${buildPillAdherence14Html(drChart, "chart")}</div>`
             : (() => {
                 const shotLogs = (Array.isArray(state.journal) ? state.journal : []).filter((j) => j && j.kind === "shot");
                 const logged = shotLogs.length;
@@ -10626,7 +10818,7 @@
                 <p class="lead" style="margin:3px 0 0">${t("ob_mod_bp_title")}</p>
               </div>
               <div class="today-head-actions">
-                <button class="today-quick-add" id="todayQuickLogBtn" data-log-tab="bp" type="button">${t("addLogShort")}</button>
+                <button class="today-quick-add" data-open-log="bp" data-log-tab="bp" type="button">${t("addLogShort")}</button>
                 <button class="pill-btn" data-open-settings="1" type="button" aria-label="${t("settings")}" style="width:34px;height:34px;padding:0;justify-content:center;border-radius:17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
               </div>
             </div>
@@ -10668,7 +10860,7 @@
             <div class="today-kicker">${dateKicker()}</div>
             <div class="today-head-row">
               <div><h1 style="margin:0">${t("chartTitle")}</h1></div>
-              <div class="today-head-actions"><button class="today-quick-add" id="todayQuickLogBtn" type="button">${t("addLogShort")}</button>
+              <div class="today-head-actions"><button class="today-quick-add" data-open-log="1" type="button">${t("addLogShort")}</button>
                 <button class="pill-btn" data-open-settings="1" type="button" aria-label="${t("settings")}" style="width:34px;height:34px;padding:0;justify-content:center;border-radius:17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
               </div>
             </div>
@@ -10676,7 +10868,7 @@
             ${pillDoseCardHtml}
             <div class="card" style="text-align:center;padding:46px 20px">
               <div style="font-size:15px;font-weight:600;color:var(--muted)">${t("empty_chart")}</div>
-              <button class="primary-btn" id="openLogBtn" data-log-tab="${activeMode}" type="button" style="margin-top:16px">${t("addLogBtn")}</button>
+              <button class="primary-btn" data-open-log="1" data-log-tab="${activeMode}" type="button" style="margin-top:16px">${t("addLogBtn")}</button>
             </div>`;
         }
 
@@ -10794,7 +10986,7 @@
               <h1 style="margin:0">${t("chartTitle")}</h1>
               <p class="lead" style="margin:3px 0 0">${showW ? chartLeadTxt : t("chartLead")}</p>
             </div>
-            <div class="today-head-actions"><button class="today-quick-add" id="todayQuickLogBtn" type="button">${t("addLogShort")}</button><button class="pill-btn" data-open-settings="1" type="button" aria-label="${t("settings")}" style="width:34px;height:34px;padding:0;justify-content:center;border-radius:17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+            <div class="today-head-actions"><button class="today-quick-add" data-open-log="1" type="button">${t("addLogShort")}</button><button class="pill-btn" data-open-settings="1" type="button" aria-label="${t("settings")}" style="width:34px;height:34px;padding:0;justify-content:center;border-radius:17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
           </div>
 
           ${modSegHtml}
@@ -10827,7 +11019,7 @@
                 ${doseLegendHtml}
                 ${buildChartSvg(slice, isW, doseMap)}
                 ${detailHtml}
-                <button class="primary-btn" id="openLogBtn" type="button">${t("addLogBtn")}</button>
+                <button class="primary-btn" data-open-log="1" type="button">${t("addLogBtn")}</button>
               </div>
 
               <div class="trends-pane trends-pane-bmi is-hidden">
@@ -11280,7 +11472,7 @@
             <h1 style="margin:0">${t("logTitle")}</h1>
             <div class="today-head-actions">
               ${(!medsOnly && activeFilter === "metric")
-                ? `<button class="today-quick-add" id="openLogBtn" type="button" style="height:32px;padding:0 11px;font-size:13px">${t("add_metric")}</button>`
+                ? `<button class="today-quick-add" data-open-log="1" type="button" style="height:32px;padding:0 11px;font-size:13px">${t("add_metric")}</button>`
                 : `<button class="today-quick-add" id="openNoteBtn" type="button" style="height:32px;padding:0 11px;font-size:13px">${t("addNote")}</button>`}
               <button class="pill-btn" data-open-settings="1" type="button" aria-label="Настройки" style="width:34px;height:34px;padding:0;justify-content:center;border-radius:17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
             </div>
@@ -11412,7 +11604,7 @@
           state.drugs[state.drugIdx].dose = snap.prevDose;
         }
         saveState();
-        if (state.tab === "care") updateTitrationUI();
+        if (state.tab === "care" || (isSplitActive() && state.splitRightTab === "care")) updateTitrationUI();
         else render();
       }
 
@@ -13520,7 +13712,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v78";
+      const APP_VERSION = "v79";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -14368,7 +14560,7 @@
         let startTab = activeTabs[0];
         if (preferredTab && activeTabs.includes(preferredTab)) {
           startTab = preferredTab;
-        } else if (state.tab === "chart" && activeTabs.includes(state.chartMode)) {
+        } else if ((state.tab === "chart" || (isSplitActive() && state.splitRightTab === "chart")) && activeTabs.includes(state.chartMode)) {
           startTab = state.chartMode;
         }
 
@@ -14918,6 +15110,61 @@
         }
       })();
 
+      const splitMql = window.matchMedia("(min-width: 720px)");
+      let _lastSplitState = null;
+
+      function normalizeSplitRightTab(tab) {
+        return (tab === "log" || tab === "care" || tab === "chart") ? tab : "chart";
+      }
+
+      function isSplitActive() {
+        return !!(state.onboarded && splitMql && splitMql.matches);
+      }
+
+      function renderSplitRightHtml(rt) {
+        if (rt === "log") return renderLog();
+        if (rt === "care") return renderCare();
+        return renderChart();
+      }
+
+      function renderSplitRightOnly(resetScroll) {
+        if (!isSplitActive()) return;
+        const bodyEl = $("#splitRightBody");
+        if (!bodyEl) { render(); return; }
+        const rt = normalizeSplitRightTab(state.splitRightTab);
+        const prevScroll = resetScroll ? 0 : bodyEl.scrollTop;
+        bodyEl.innerHTML = renderSplitRightHtml(rt);
+        document.querySelectorAll("[data-split-tab]").forEach((btn) => {
+          const on = btn.dataset.splitTab === rt;
+          btn.classList.toggle("is-active", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        bodyEl.scrollTop = prevScroll;
+        if (rt === "log") requestAnimationFrame(() => markExpandableJournalRows());
+      }
+
+      function handleSplitViewportChange() {
+        const nowSplit = isSplitActive();
+        if (_lastSplitState === nowSplit) return;
+        if (!_lastSplitState && nowSplit) {
+          if (state.tab === "log" || state.tab === "care" || state.tab === "chart") {
+            state.splitRightTab = state.tab;
+          } else {
+            state.splitRightTab = normalizeSplitRightTab(state.splitRightTab);
+          }
+        }
+        _lastSplitState = nowSplit;
+        render();
+      }
+
+      if (splitMql) {
+        if (typeof splitMql.addEventListener === "function") {
+          splitMql.addEventListener("change", handleSplitViewportChange);
+        } else if (typeof splitMql.addListener === "function") {
+          splitMql.addListener(handleSplitViewportChange);
+        }
+      }
+
       function render() {
         document.documentElement.setAttribute("data-theme", state.theme);
         try { if (window.__tgApplyTheme) window.__tgApplyTheme(); } catch (e) {}
@@ -14928,14 +15175,57 @@
         $("#tabLblLog").textContent = t("tabLog");
         $("#tabLblCare").textContent = t("tabCare");
 
-        const view = $("#view");
-        if (state.tab === "today") view.innerHTML = renderToday();
-        else if (state.tab === "chart") view.innerHTML = renderChart();
-        else if (state.tab === "log") {
-          view.innerHTML = renderLog();
-          requestAnimationFrame(() => markExpandableJournalRows());
+        const splitOn = isSplitActive();
+        if (_lastSplitState === null && splitOn) {
+          if (state.tab === "log" || state.tab === "care" || state.tab === "chart") {
+            state.splitRightTab = state.tab;
+          } else {
+            state.splitRightTab = normalizeSplitRightTab(state.splitRightTab);
+          }
         }
-        else view.innerHTML = renderCare();
+        _lastSplitState = splitOn;
+        document.documentElement.classList.toggle("is-split-view", splitOn);
+
+        const view = $("#view");
+        if (splitOn) {
+          const prevLeftScroll = $("#splitLeftPane") ? $("#splitLeftPane").scrollTop : 0;
+          const prevRightScroll = $("#splitRightBody") ? $("#splitRightBody").scrollTop : 0;
+          const rt = normalizeSplitRightTab(state.splitRightTab);
+          state.splitRightTab = rt;
+          const gearSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+          view.className = "view is-split-view-main";
+          view.innerHTML = `
+            <div class="split-layout" id="splitLayout">
+              <section class="split-pane split-left" id="splitLeftPane" aria-label="${escHtml(t("tabToday"))}">
+                <div class="split-pane-inner">${renderToday()}</div>
+              </section>
+              <section class="split-pane split-right" id="splitRightPane">
+                <div class="split-right-bar">
+                  <div class="split-seg" id="splitRightSeg" role="tablist">
+                    <button type="button" class="split-seg-btn${rt === "chart" ? " is-active" : ""}" data-split-tab="chart" role="tab" aria-selected="${rt === "chart" ? "true" : "false"}">${t("tabChart")}</button>
+                    <button type="button" class="split-seg-btn${rt === "log" ? " is-active" : ""}" data-split-tab="log" role="tab" aria-selected="${rt === "log" ? "true" : "false"}">${t("tabLog")}</button>
+                    <button type="button" class="split-seg-btn${rt === "care" ? " is-active" : ""}" data-split-tab="care" role="tab" aria-selected="${rt === "care" ? "true" : "false"}">${t("tabCare")}</button>
+                  </div>
+                  <button class="pill-btn split-settings-btn" data-open-settings="1" type="button" aria-label="${escHtml(t("settings"))}">${gearSvg}</button>
+                </div>
+                <div class="split-pane-inner split-right-body" id="splitRightBody">${renderSplitRightHtml(rt)}</div>
+              </section>
+            </div>`;
+          const lp = $("#splitLeftPane");
+          const rb = $("#splitRightBody");
+          if (lp) lp.scrollTop = prevLeftScroll;
+          if (rb) rb.scrollTop = prevRightScroll;
+          if (rt === "log") requestAnimationFrame(() => markExpandableJournalRows());
+        } else {
+          view.className = "view";
+          if (state.tab === "today") view.innerHTML = renderToday();
+          else if (state.tab === "chart") view.innerHTML = renderChart();
+          else if (state.tab === "log") {
+            view.innerHTML = renderLog();
+            requestAnimationFrame(() => markExpandableJournalRows());
+          }
+          else view.innerHTML = renderCare();
+        }
 
         document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === state.tab));
         localizeStatic();
@@ -14950,10 +15240,11 @@
         if (e.target && e.target.classList && e.target.classList.contains("ob-scroll")) updateObFooterShadow();
       }, true);
       window.addEventListener("resize", () => {
+        handleSplitViewportChange();
         updateObFooterShadow();
         if (!$("#logModal").hidden && logDraft) drawLogRuler();
         if (!$("#goalsModal").hidden && goalsDraft) drawGoalsRuler();
-        if (state.tab === "log") markExpandableJournalRows();
+        if (state.tab === "log" || (isSplitActive() && state.splitRightTab === "log")) markExpandableJournalRows();
       });
 
       document.addEventListener("click", (e) => {
@@ -15223,6 +15514,16 @@
           state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPreviewMode = false;
           render();
           showToast(t("reset_data"));
+          return;
+        }
+        const splitTab = e.target.closest("[data-split-tab]");
+        if (splitTab) {
+          const _nt = normalizeSplitRightTab(splitTab.dataset.splitTab);
+          const _changed = _nt !== state.splitRightTab;
+          state.splitRightTab = _nt;
+          saveState();
+          renderSplitRightOnly(_changed);
+          if (_changed) iosEnter($("#splitRightBody"));
           return;
         }
         const tab = e.target.closest("[data-tab]");
@@ -16104,7 +16405,8 @@
           return;
         }
         if (e.target.closest("#openSettingsBtn") || e.target.closest("#openSettingsTodayBtn") || e.target.closest("[data-open-settings]")) { state.settingsSub = null; renderSettings(); $("#settingsScreen").hidden = false; return; }
-        if (e.target.closest("#settingsBackBtn")) {
+        if (e.target.closest("#settingsBackBtn") || e.target.id === "settingsScreen") {
+          if (e.target.id === "settingsScreen") { $("#settingsScreen").hidden = true; return; }
           if (state.settingsSub) { state.settingsSub = null; renderSettings(); }
           else { $("#settingsScreen").hidden = true; }
           return;
@@ -16719,7 +17021,12 @@
         if (e.target.id === "themeBtn") { state.theme = state.theme === "dark" ? "light" : "dark"; showToast(state.theme === "dark" ? t("toast_theme_dark") : t("toast_theme_light")); render(); return; }
         if (e.target.id === "unitBtn") { state.usUnits = !state.usUnits; showToast(state.usUnits ? t("toast_units_us") : t("toast_units_eu")); render(); return; }
 
-        if (e.target.closest("#goCareBanner")) { state.tab = "care"; render(); return; }
+        if (e.target.closest("#goCareBanner")) {
+          state.tab = "care";
+          state.splitRightTab = "care";
+          render();
+          return;
+        }
         if (e.target.closest("#openGoalsBtn")) {
           if (isSelectedFutureDay()) return;
           openGoalsSheet();
@@ -16886,10 +17193,14 @@
             const lblEl = row ? row.querySelector(".cslot-lbl") : null;
             if (lblEl) lblEl.textContent = getSlotLabel(idx, nextTimes.length, val);
             saveState();
-            const viewEl = $("#view");
-            if (viewEl) {
-              if (state.tab === "today") viewEl.innerHTML = renderToday();
-              else if (state.tab === "care") viewEl.innerHTML = renderCare();
+            if (isSplitActive()) {
+              render();
+            } else {
+              const viewEl = $("#view");
+              if (viewEl) {
+                if (state.tab === "today") viewEl.innerHTML = renderToday();
+                else if (state.tab === "care") viewEl.innerHTML = renderCare();
+              }
             }
           }
         }
@@ -16983,10 +17294,14 @@
             const lblEl = row ? row.querySelector(".cslot-lbl") : null;
             if (lblEl) lblEl.textContent = getSlotLabel(idx, nextTimes.length, val);
             saveState();
-            const viewEl = $("#view");
-            if (viewEl) {
-              if (state.tab === "today") viewEl.innerHTML = renderToday();
-              else if (state.tab === "care") viewEl.innerHTML = renderCare();
+            if (isSplitActive()) {
+              render();
+            } else {
+              const viewEl = $("#view");
+              if (viewEl) {
+                if (state.tab === "today") viewEl.innerHTML = renderToday();
+                else if (state.tab === "care") viewEl.innerHTML = renderCare();
+              }
             }
           }
           return;
