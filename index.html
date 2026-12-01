@@ -2279,7 +2279,49 @@
     .bmi-tick { display: block; width: 1px; height: 5px; background: #CBD5E1; margin: 0 auto 4px; }
     .bmi-tick.is-mini { height: 3px; margin-top: 1px; }
     .bmi-tick-lbl { font-size: 10px; color: var(--muted); }
-    .wave-info-btn { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); color: var(--accent); font-size: 12.5px; font-weight: 700; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wave-info-btn, .info-badge-btn {
+      position: relative;
+      width: 22px; height: 22px;
+      padding: 0; margin: 0;
+      border: 0; border-radius: 50%;
+      background: rgba(0, 122, 255, 0.11);
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.14s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .wave-info-btn::before, .info-badge-btn::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+    }
+    .wave-info-btn:active, .info-badge-btn:active {
+      transform: scale(0.92);
+    }
+    .wave-info-btn svg, .info-badge-btn svg {
+      display: block;
+      width: 12px; height: 12px;
+      pointer-events: none;
+    }
+    :root[data-theme="dark"] .wave-info-btn,
+    :root[data-theme="dark"] .info-badge-btn {
+      background: rgba(10, 132, 255, 0.18);
+    }
+    .wave-info-btn.is-active,
+    .wave-info-btn[aria-expanded="true"],
+    .info-badge-btn.is-active,
+    .info-badge-btn[aria-expanded="true"],
+    :root[data-theme="dark"] .wave-info-btn.is-active,
+    :root[data-theme="dark"] .wave-info-btn[aria-expanded="true"],
+    :root[data-theme="dark"] .info-badge-btn.is-active,
+    :root[data-theme="dark"] .info-badge-btn[aria-expanded="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
 
     /* ---- Onboarding v3 ---- */
     .ob-card { display: flex; flex-direction: column; height: 100dvh; max-height: 100dvh; overflow: hidden; overflow-x: hidden; }
@@ -11230,6 +11272,8 @@
 
             ${(() => {
               const isShortShotToday = !!(!dr.isPill && Number(dr.courseDays) > 0);
+              const waveModalEl = $("#waveInfoModal");
+              const isWaveInfoOpen = !!(waveModalEl && !waveModalEl.hidden);
               return `
                 ${(!dr.isPill && !isShortShotToday && !state.coursePaused) ? `
                   <div class="level-box${ctx.isWavePreview ? " is-preview" : ""}" id="todayLevelBox">
@@ -11240,7 +11284,7 @@
                       </div>
                       <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
                         <strong id="levelPctLbl" style="color:${ctx.levelPctColor};font-variant-numeric:tabular-nums">${ctx.levelPctText}</strong>
-                        <button class="wave-info-btn" id="openWaveInfoBtn" type="button" aria-label="Info">i</button>
+                        <button class="wave-info-btn info-badge-btn${isWaveInfoOpen ? " is-active" : ""}" id="openWaveInfoBtn" type="button" aria-label="Info" aria-expanded="${isWaveInfoOpen ? "true" : "false"}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="2.65" r="0.95" fill="currentColor"/><path d="M6 5.45v4.05" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></button>
                       </div>
                     </div>
                     <div id="levelWaveWrap">${buildMedLevelWave(state.dayOfWeek, phase.color, undefined, ctx.isWavePreview)}</div>
@@ -15028,7 +15072,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v86";
+      const APP_VERSION = "v87";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -16764,11 +16808,25 @@
         }
       })();
 
+      function setWaveInfoOpen(isOpen) {
+        const m = $("#waveInfoModal");
+        if (m) m.hidden = !isOpen;
+        document.querySelectorAll("#openWaveInfoBtn, .wave-info-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", !!isOpen);
+          btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+      }
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           const devModal = $("#devDemoModal");
           if (devModal && !devModal.hidden) {
             closeDevDemoModal();
+            return;
+          }
+          const waveModal = $("#waveInfoModal");
+          if (waveModal && !waveModal.hidden) {
+            setWaveInfoOpen(false);
             return;
           }
           const obSheet = $("#obMetricsSheet");
@@ -17674,8 +17732,8 @@
           return;
         }
         if (e.target.closest("#obSkipStartBtn")) { state.obStep = 5; render(); obEnterStep(1); return; }
-        if (e.target.closest("#openWaveInfoBtn")) { $("#waveInfoModal").hidden = false; return; }
-        if (e.target.id === "closeWaveInfoBtn" || e.target.id === "okWaveInfoBtn" || e.target.id === "waveInfoModal") { $("#waveInfoModal").hidden = true; return; }
+        if (e.target.closest("#openWaveInfoBtn")) { setWaveInfoOpen(true); return; }
+        if (e.target.id === "closeWaveInfoBtn" || e.target.id === "okWaveInfoBtn" || e.target.id === "waveInfoModal") { setWaveInfoOpen(false); return; }
         const obUnit = e.target.closest("[data-ob-unit]");
         if (obUnit) {
           const nextUs = obUnit.dataset.obUnit === "us";
