@@ -3375,31 +3375,46 @@
       margin: 8px 0 12px;
     }
     .cslot-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 7px 12px; border-radius: 12px; background: var(--surface-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 52px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--surface-2);
+      overflow: visible;
     }
     .cslot-lbl {
       font-size: 13.5px; font-weight: 600; color: var(--ink);
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cslot-ctrl {
+      display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
     }
     .cslot-inp {
-      width: 106px; height: 34px; padding: 0 9px; border-radius: 9px;
+      min-width: 96px; max-width: 124px; width: auto; height: 40px; padding: 0 9px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface);
       color: var(--ink); font: inherit; font-size: 14px; font-weight: 600;
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: tabular-nums; flex-shrink: 0;
     }
     :root[data-theme="dark"] .cslot-inp { color-scheme: dark; }
     .remind-slot-del {
-      width: 28px; height: 28px; border-radius: 50%; border: 0;
-      background: rgba(120, 120, 128, 0.14); color: var(--muted);
+      position: relative;
+      width: 40px; height: 40px; border-radius: 50%; border: 0;
+      background: transparent; color: var(--muted);
       font-size: 16px; line-height: 1; cursor: pointer; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
+      padding: 0;
     }
-    .remind-slot-del:active { opacity: 0.7; color: var(--red); }
+    .remind-slot-del::before {
+      content: ""; position: absolute; width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(120, 120, 128, 0.14); z-index: 0;
+      transition: background-color 140ms ease;
+    }
+    .remind-slot-del span { position: relative; z-index: 1; line-height: 1; }
+    .remind-slot-del:active { opacity: 0.78; color: var(--red); }
+    .remind-slot-del:active::before { background: rgba(255, 59, 48, 0.14); }
     .remind-add-btn {
-      display: inline-flex; align-items: center; gap: 4px;
-      margin-top: 8px; padding: 5px 2px; border: 0; background: transparent;
-      color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: flex-start; gap: 5px;
+      width: 100%; min-height: 44px;
+      margin-top: 6px; padding: 10px 4px; border: 0; background: transparent;
+      color: var(--accent); font: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; touch-action: manipulation;
     }
     .remind-add-btn:active { opacity: 0.7; }
     .drug-rx-summary {
@@ -7198,6 +7213,7 @@
         shotDays: [1],
         remindEnabled: true,
         reminderTime: "09:00",
+        reminderTimes: [],
         theme: "light",
         lang: "en",
         reportLang: null,
@@ -7909,6 +7925,8 @@
       normalizeActiveDrugIdxs({ ensureHero: !!state.onboarded });
       if (!state.selectedPlan) state.selectedPlan = "year";
       if (!state.reminderTime) state.reminderTime = "09:00";
+      if (!Array.isArray(state.reminderTimes)) state.reminderTimes = [];
+      else state.reminderTimes = state.reminderTimes.filter((v) => typeof v === "string" && /^\d{2}:\d{2}$/.test(v)).slice(0, 4);
       if (!Array.isArray(state.shotDays) || !state.shotDays.length) state.shotDays = [state.shotDay || 1];
       if (!state.shotsByDay || typeof state.shotsByDay !== "object") state.shotsByDay = {};
       Object.keys(state.shotsByDay).forEach((k) => {
@@ -13667,69 +13685,121 @@
         return iv === 1;
       }
 
-      function addReminderSlot() {
+      function getReminderTimes() {
+        const cleanSaved = Array.isArray(state.reminderTimes)
+          ? state.reminderTimes.filter((v) => typeof v === "string" && /^\d{2}:\d{2}$/.test(v)).slice(0, 4)
+          : [];
+        if (cleanSaved.length > 0) return cleanSaved;
+        // Smart default based on active meds (weekly 1x -> 1 slot; daily 1x -> 1 slot; 2x -> 2 slots; 3x -> 3 slots)
+        const active = getActiveDrugs();
+        let bestMultiDr = null;
+        let bestTpd = 1;
+        active.forEach(({ drug: d }) => {
+          const tpd = getMedTimesPerDay(d);
+          if (tpd > bestTpd) { bestTpd = tpd; bestMultiDr = d; }
+        });
+        if (bestMultiDr && bestTpd >= 2) {
+          const sl = getMedSlots(bestMultiDr).map((s) => s.time).filter((v) => /^\d{2}:\d{2}$/.test(v)).slice(0, 4);
+          if (sl.length >= 2) return sl;
+          if (bestTpd >= 3) return ["08:00", "14:00", "20:00"];
+          return ["08:00", "20:00"];
+        }
         const dr = state.drugs[state.drugIdx];
-        if (!dr || !isDailyMedForReminders(dr)) return;
-        const curTpd = getMedTimesPerDay(dr);
-        let times = curTpd >= 2
-          ? getMedSlots(dr).map((s) => s.time)
-          : [((Array.isArray(dr.slotTimes) && dr.slotTimes[0]) || (Array.isArray(dr.timeSlots) && dr.timeSlots[0]) || state.reminderTime || "09:00")];
+        if (dr && isDailyMedForReminders(dr)) {
+          const firstSlot = (Array.isArray(dr.slotTimes) && dr.slotTimes[0]) || (Array.isArray(dr.timeSlots) && dr.timeSlots[0]);
+          if (firstSlot && /^\d{2}:\d{2}$/.test(firstSlot)) return [firstSlot];
+        }
+        return [state.reminderTime || "09:00"];
+      }
+
+      function syncReminderTimesToActiveMeds(times) {
+        const clean = (Array.isArray(times) ? times : [])
+          .filter((v) => typeof v === "string" && /^\d{2}:\d{2}$/.test(v))
+          .slice(0, 4);
+        const finalTimes = clean.length ? clean : [state.reminderTime || "09:00"];
+        state.reminderTimes = finalTimes.slice();
+        state.reminderTime = finalTimes[0];
+        const dr = state.drugs[state.drugIdx];
+        if (dr && isDailyMedForReminders(dr)) {
+          dr.timesPerDay = finalTimes.length;
+          dr.slotTimes = finalTimes.slice();
+          dr.timeSlots = finalTimes.slice();
+        }
+        return finalTimes;
+      }
+
+      function addReminderSlot() {
+        const times = getReminderTimes().slice();
         if (times.length >= 4) return;
         let nextTm = "20:00";
         if (times.length === 1) {
           nextTm = times[0] < "15:00" ? "20:00" : "09:00";
+          if (times.includes(nextTm)) nextTm = "18:00";
         } else if (times.length === 2) {
-          nextTm = times.includes("14:00") ? "13:00" : "14:00";
+          nextTm = !times.includes("14:00") ? "14:00" : (!times.includes("13:00") ? "13:00" : "18:00");
         } else {
-          nextTm = times.includes("22:00") ? "18:00" : "22:00";
+          nextTm = !times.includes("22:00") ? "22:00" : (!times.includes("18:00") ? "18:00" : "11:00");
         }
         times.push(nextTm);
         times.sort();
-        dr.intervalDays = 1;
-        if (!state.onboarded) state.intervalDays = 1;
-        dr.timesPerDay = times.length;
-        dr.slotTimes = times.slice();
-        dr.timeSlots = times.slice();
-        state.reminderTime = times[0] || state.reminderTime;
+        syncReminderTimesToActiveMeds(times);
         saveState();
         render();
       }
 
       function removeReminderSlot(idx) {
-        const dr = state.drugs[state.drugIdx];
-        if (!dr) return;
-        const times = getMedSlots(dr).map((s) => s.time);
+        const times = getReminderTimes().slice();
         if (times.length <= 1 || idx < 0 || idx >= times.length) return;
         times.splice(idx, 1);
-        dr.timesPerDay = times.length;
-        dr.slotTimes = times.slice();
-        dr.timeSlots = times.slice();
-        state.reminderTime = times[0] || state.reminderTime;
+        syncReminderTimesToActiveMeds(times);
         saveState();
         render();
       }
 
+      function updateReminderSlotTime(idx, val, inputEl) {
+        if (isNaN(idx) || idx < 0 || !/^\d{2}:\d{2}$/.test(val)) return;
+        const times = getReminderTimes().slice();
+        if (idx >= times.length) return;
+        times[idx] = val;
+        syncReminderTimesToActiveMeds(times);
+        if (inputEl) {
+          const row = inputEl.closest("[data-remind-slot-row]");
+          const lblEl = row ? row.querySelector(".cslot-lbl") : null;
+          if (lblEl) lblEl.textContent = getSlotLabel(idx, times.length, val);
+        }
+        saveState();
+        if (isSplitActive()) {
+          render();
+        } else if (state.onboarded) {
+          const viewEl = $("#view");
+          if (viewEl) {
+            if (state.tab === "today") viewEl.innerHTML = renderToday();
+            else if (state.tab === "care") viewEl.innerHTML = renderCare();
+          }
+        }
+      }
+
       function reminderTimeUI() {
         if (!state.remindEnabled) return "";
-        const dr = state.drugs[state.drugIdx];
-        const isDaily = isDailyMedForReminders(dr);
-        const tpd = dr ? getMedTimesPerDay(dr) : 1;
-        if (dr && tpd >= 2) {
-          const slots = getMedSlots(dr);
+        const times = getReminderTimes();
+        if (times.length >= 2) {
           return `
             <div class="cslot-list" id="remindSlotsList" style="margin:4px 0 0">
-              ${slots.map((sl, idx) => `
-                <div class="cslot-row" data-remind-slot-row="${idx}">
-                  <span class="cslot-lbl">${escHtml(sl.label)}</span>
-                  <div style="display:inline-flex;align-items:center;gap:6px">
-                    <input class="cslot-inp remind-slot-inp" type="time" data-remind-slot-idx="${idx}" value="${escHtml(sl.time)}" aria-label="${escHtml(sl.label)}"/>
-                    <button class="remind-slot-del" data-del-remind-slot="${idx}" type="button" aria-label="${escHtml(t("delete"))}">×</button>
-                  </div>
-                </div>`).join("")}
+              ${times.map((tm, idx) => {
+                const lbl = getSlotLabel(idx, times.length, tm);
+                return `
+                  <div class="cslot-row" data-remind-slot-row="${idx}">
+                    <span class="cslot-lbl">${escHtml(lbl)}</span>
+                    <div class="cslot-ctrl">
+                      <input class="cslot-inp remind-slot-inp" type="time" data-remind-slot-idx="${idx}" value="${escHtml(tm)}" aria-label="${escHtml(lbl)}"/>
+                      <button class="remind-slot-del" data-del-remind-slot="${idx}" type="button" aria-label="${escHtml(t("delete"))}"><span>×</span></button>
+                    </div>
+                  </div>`;
+              }).join("")}
             </div>
-            ${(isDaily && slots.length < 4) ? `<button class="remind-add-btn" id="addRemindSlotBtn" type="button">${escHtml(t("remind_add_time"))}</button>` : ""}`;
+            ${times.length < 4 ? `<button class="remind-add-btn" id="addRemindSlotBtn" data-add-remind-slot="1" type="button">${escHtml(t("remind_add_time"))}</button>` : ""}`;
         }
-        const cur = (dr && isDaily && ((Array.isArray(dr.slotTimes) && dr.slotTimes[0]) || (Array.isArray(dr.timeSlots) && dr.timeSlots[0]))) || state.reminderTime || "09:00";
+        const cur = times[0] || state.reminderTime || "09:00";
         const presets = [
           { key: "preset_morning", time: "08:00" },
           { key: "preset_noon", time: "12:00" },
@@ -13749,7 +13819,7 @@
               <input type="time" class="reminder-time-input" value="${cur}" aria-label="${t("preset_custom")}">
             </label>
           </div>
-          ${isDaily ? `<button class="remind-add-btn" id="addRemindSlotBtn" type="button">${escHtml(t("remind_add_time"))}</button>` : ""}`;
+          <button class="remind-add-btn" id="addRemindSlotBtn" data-add-remind-slot="1" type="button">${escHtml(t("remind_add_time"))}</button>`;
       }
 
       let obLoaderRaf = null;
@@ -13988,7 +14058,13 @@
 
       function renderOnboarding() {
         const scr = $("#obScreen");
-        if (state.onboarded) { stopObLoader(); scr.hidden = true; return; }
+        if (state.onboarded) {
+          stopObLoader();
+          scr.hidden = true;
+          const obCardClear = $("#obCard");
+          if (obCardClear && obCardClear.innerHTML) obCardClear.innerHTML = "";
+          return;
+        }
         scr.hidden = false;
         const dr = state.drugs[state.drugIdx];
         const days = [t("wd_mon"), t("wd_tue"), t("wd_wed"), t("wd_thu"), t("wd_fri"), t("wd_sat"), t("wd_sun")];
@@ -14779,7 +14855,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v83";
+      const APP_VERSION = "v84";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -15140,8 +15216,10 @@
                 );
               });
             } else {
-              const time = state.reminderTime || "09:00";
-              const tm = add15Min(time);
+              const shotRemTimes = (medIdx === state.drugIdx && Array.isArray(state.reminderTimes) && state.reminderTimes.length)
+                ? state.reminderTimes.filter((v) => typeof v === "string" && /^\d{2}:\d{2}$/.test(v))
+                : [state.reminderTime || "09:00"];
+              const finalShotTimes = shotRemTimes.length ? shotRemTimes : [state.reminderTime || "09:00"];
               const days = (Array.isArray(state.shotDays) && state.shotDays.length) ? state.shotDays : [state.shotDay || 1];
               const byday = days.map((d) => ["MO","TU","WE","TH","FR","SA","SU"][(d - 1 + 7) % 7]).join(",");
               const todayAnchor = getTodayAnchorDay();
@@ -15158,24 +15236,30 @@
               } else if (iv !== 7) {
                 rrule = `FREQ=DAILY;INTERVAL=${iv}`;
               }
-              const title = dr ? `${t("remindTitle")}: ${baseName}` : t("remindTitle");
-              const desc = [tf("remind_time_lbl", time), iv === 2 ? t("every_other_day") : "", scInfo ? tf("course_rx_short", scInfo.totalDays) : ""].filter(Boolean).join(" · ");
-              lines.push(
-                "BEGIN:VEVENT",
-                `UID:steady-shot-${medIdx}-${medPos}-${ymdCompact}-${uidBase}@steady.app`,
-                `DTSTAMP:${stamp}`,
-                `DTSTART:${ymdCompact}T${tm.start}`,
-                `DTEND:${ymdCompact}T${tm.end}`,
-                `RRULE:${rrule}`,
-                `SUMMARY:${escIcs(title)}`,
-                `DESCRIPTION:${escIcs(desc)}`,
-                "BEGIN:VALARM",
-                "TRIGGER:PT0M",
-                "ACTION:DISPLAY",
-                `DESCRIPTION:${escIcs(title)}`,
-                "END:VALARM",
-                "END:VEVENT"
-              );
+              finalShotTimes.forEach((time, tIdx) => {
+                const tm = add15Min(time);
+                const slotLbl = finalShotTimes.length >= 2 ? getSlotLabel(tIdx, finalShotTimes.length, time) : "";
+                const title = dr
+                  ? `${t("remindTitle")}: ${baseName}${slotLbl ? " · " + slotLbl : ""}`
+                  : t("remindTitle");
+                const desc = [tf("remind_time_lbl", time), iv === 2 ? t("every_other_day") : "", scInfo ? tf("course_rx_short", scInfo.totalDays) : ""].filter(Boolean).join(" · ");
+                lines.push(
+                  "BEGIN:VEVENT",
+                  `UID:steady-shot-${medIdx}-${medPos}-${tIdx}-${ymdCompact}-${uidBase}@steady.app`,
+                  `DTSTAMP:${stamp}`,
+                  `DTSTART:${ymdCompact}T${tm.start}`,
+                  `DTEND:${ymdCompact}T${tm.end}`,
+                  `RRULE:${rrule}`,
+                  `SUMMARY:${escIcs(title)}`,
+                  `DESCRIPTION:${escIcs(desc)}`,
+                  "BEGIN:VALARM",
+                  "TRIGGER:PT0M",
+                  "ACTION:DISPLAY",
+                  `DESCRIPTION:${escIcs(title)}`,
+                  "END:VALARM",
+                  "END:VEVENT"
+                );
+              });
             }
           }
         });
@@ -16419,6 +16503,7 @@
             dr.timeSlots = defSl.slice();
             dr.intervalDays = 1;
             if (tIdx === state.drugIdx) state.intervalDays = 1;
+            if (!state.onboarded) state.reminderTimes = [];
             saveState();
           }
           document.querySelectorAll("[data-ob-bp-freq]").forEach((b) => {
@@ -16533,9 +16618,11 @@
           else { state.obCustomInterval = false; state.intervalDays = Number(v); }
           const tIdx = (obFocusDrugIdx != null && state.drugs[obFocusDrugIdx]) ? obFocusDrugIdx : state.drugIdx;
           const _drInt = state.drugs[tIdx];
-          if (_drInt && !isCustomDrug(_drInt) && !_drInt.isPill) {
+          if (_drInt && !_drInt.isPill) {
             _drInt.intervalDays = state.intervalDays;
+            if (!isCustomDrug(_drInt)) _drInt.type = state.intervalDays === 1 ? "drugTypeDaily" : "drugTypeWeekly";
           }
+          if (!state.onboarded) state.reminderTimes = [];
           saveState();
           document.querySelectorAll("[data-ob-int]").forEach((b) => {
             const active = state.obCustomInterval ? b.dataset.obInt === "custom" : (b.dataset.obInt !== "custom" && Number(b.dataset.obInt) === state.intervalDays);
@@ -16552,9 +16639,11 @@
           state.intervalDays = state.customDays;
           const tIdx = (obFocusDrugIdx != null && state.drugs[obFocusDrugIdx]) ? obFocusDrugIdx : state.drugIdx;
           const _drStep = state.drugs[tIdx];
-          if (_drStep && !isCustomDrug(_drStep) && !_drStep.isPill) {
+          if (_drStep && !_drStep.isPill) {
             _drStep.intervalDays = state.intervalDays;
+            if (!isCustomDrug(_drStep)) _drStep.type = state.intervalDays === 1 ? "drugTypeDaily" : "drugTypeWeekly";
           }
+          if (!state.onboarded) state.reminderTimes = [];
           saveState();
           const lbl = document.querySelector(".ob-custom-days span");
           if (lbl) lbl.textContent = tf("ob_days_n", state.customDays);
@@ -16632,17 +16721,12 @@
             }
             return;
           }
-          state.reminderTime = preset.dataset.presetTime;
-          const drPre = state.drugs[state.drugIdx];
-          if (drPre && isDailyMedForReminders(drPre) && getMedTimesPerDay(drPre) <= 1) {
-            drPre.slotTimes = [state.reminderTime];
-            drPre.timeSlots = [state.reminderTime];
-          }
+          syncReminderTimesToActiveMeds([preset.dataset.presetTime]);
           saveState();
           syncReminderPresetUI(grid, state.reminderTime, false);
           return;
         }
-        if (e.target.closest("#addRemindSlotBtn")) {
+        if (e.target.closest("[data-add-remind-slot], #addRemindSlotBtn")) {
           addReminderSlot();
           return;
         }
@@ -16729,6 +16813,7 @@
           state.intervalDays = 7;
           state.obCustomInterval = false;
           state.reminderTime = "09:00";
+          state.reminderTimes = [];
           state.coursePaused = false;
           state.visitMemos = [];
           state.visitNote = "";
@@ -18470,39 +18555,12 @@
         }
         if (e.target && e.target.classList && e.target.classList.contains("reminder-time-input")) {
           const val = e.target.value || "09:00";
-          state.reminderTime = val;
-          const drRem = state.drugs[state.drugIdx];
-          if (drRem && isDailyMedForReminders(drRem) && getMedTimesPerDay(drRem) <= 1) {
-            drRem.slotTimes = [val];
-            drRem.timeSlots = [val];
-          }
+          syncReminderTimesToActiveMeds([val]);
           saveState();
           syncReminderPresetUI(e.target.closest(".preset-grid"), val, true);
         }
         if (e.target && e.target.classList && e.target.classList.contains("remind-slot-inp")) {
-          const idx = Number(e.target.dataset.remindSlotIdx);
-          const val = e.target.value;
-          const dr = state.drugs[state.drugIdx];
-          if (dr && !isNaN(idx) && idx >= 0 && /^\d{2}:\d{2}$/.test(val)) {
-            const nextTimes = getMedSlots(dr).map((s) => s.time);
-            nextTimes[idx] = val;
-            dr.slotTimes = nextTimes.slice();
-            dr.timeSlots = nextTimes.slice();
-            state.reminderTime = nextTimes[0] || state.reminderTime;
-            const row = e.target.closest("[data-remind-slot-row]");
-            const lblEl = row ? row.querySelector(".cslot-lbl") : null;
-            if (lblEl) lblEl.textContent = getSlotLabel(idx, nextTimes.length, val);
-            saveState();
-            if (isSplitActive()) {
-              render();
-            } else {
-              const viewEl = $("#view");
-              if (viewEl) {
-                if (state.tab === "today") viewEl.innerHTML = renderToday();
-                else if (state.tab === "care") viewEl.innerHTML = renderCare();
-              }
-            }
-          }
+          updateReminderSlotTime(Number(e.target.dataset.remindSlotIdx), e.target.value, e.target);
         }
         if (e.target.id === "obCurW") { state.obStartWeight = e.target.value; saveState(); updateObBmiUi(); }
         if (e.target.id === "obTarW") { state.obTargetWeight = e.target.value; saveState(); updateObBmiUi(); }
@@ -18575,35 +18633,13 @@
         }
         if (e.target && e.target.classList && e.target.classList.contains("reminder-time-input")) {
           const val = e.target.value || "09:00";
-          state.reminderTime = val;
+          syncReminderTimesToActiveMeds([val]);
           saveState();
           syncReminderPresetUI(e.target.closest(".preset-grid"), val, true);
           return;
         }
         if (e.target && e.target.classList && e.target.classList.contains("remind-slot-inp")) {
-          const idx = Number(e.target.dataset.remindSlotIdx);
-          const val = e.target.value;
-          const dr = state.drugs[state.drugIdx];
-          if (dr && !isNaN(idx) && idx >= 0 && /^\d{2}:\d{2}$/.test(val)) {
-            const nextTimes = getMedSlots(dr).map((s) => s.time);
-            nextTimes[idx] = val;
-            dr.slotTimes = nextTimes.slice();
-            dr.timeSlots = nextTimes.slice();
-            state.reminderTime = nextTimes[0] || state.reminderTime;
-            const row = e.target.closest("[data-remind-slot-row]");
-            const lblEl = row ? row.querySelector(".cslot-lbl") : null;
-            if (lblEl) lblEl.textContent = getSlotLabel(idx, nextTimes.length, val);
-            saveState();
-            if (isSplitActive()) {
-              render();
-            } else {
-              const viewEl = $("#view");
-              if (viewEl) {
-                if (state.tab === "today") viewEl.innerHTML = renderToday();
-                else if (state.tab === "care") viewEl.innerHTML = renderCare();
-              }
-            }
-          }
+          updateReminderSlotTime(Number(e.target.dataset.remindSlotIdx), e.target.value, e.target);
           return;
         }
         if (e.target && e.target.id === "obLastShotDateInp") {
