@@ -4505,6 +4505,38 @@
       .ob-tap-field { padding: 10px 12px; min-height: 60px; gap: 3px; }
       .ob-tap-val { font-size: 17.5px; }
     }
+
+    /* ---- v86: Hidden Developer Demo Mode Sheet (#devDemoModal) ---- */
+    #devDemoModal .dev-sheet {
+      padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+    #devDemoModal .sheet-close-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; line-height: 0;
+    }
+    .dev-demo-warn {
+      font-size: 13px; color: var(--muted); line-height: 1.4;
+      margin: -4px 0 14px;
+    }
+    .dev-demo-list {
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .dev-demo-btn {
+      width: 100%; text-align: left; font: inherit;
+      padding: 13px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--ink); cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
+      transition: transform 120ms ease, background-color 140ms ease;
+    }
+    .dev-demo-btn:active { transform: scale(0.985); }
+    .dev-demo-btn-t { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .dev-demo-btn-s { font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .dev-demo-btn.is-danger {
+      background: var(--red-soft); border-color: rgba(255, 59, 48, 0.22);
+      margin-top: 4px; align-items: center; text-align: center;
+    }
+    .dev-demo-btn.is-danger .dev-demo-btn-t { color: var(--red); }
   </style>
 </head>
 <body>
@@ -4650,6 +4682,30 @@
         <div class="log-ruler-needle" aria-hidden="true"></div>
       </div>
       <button class="primary-btn" id="saveObMetricsBtn" type="button" style="margin-top:2px" data-i18n="save">Сохранить</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="devDemoModal" hidden>
+    <div class="modal-sheet dev-sheet">
+      <div class="sheet-grabber"></div>
+      <div class="log-head">
+        <strong style="font-size:18px;letter-spacing:-.015em">Developer Demo Mode</strong>
+        <button class="sheet-close-btn" id="closeDevDemoModal" type="button" aria-label="Закрыть"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <p class="dev-demo-warn">Заменит локальные данные на тестовый курс</p>
+      <div class="dev-demo-list">
+        <button class="dev-demo-btn" id="devPresetComboBtn" data-dev-preset="combo" type="button">
+          <span class="dev-demo-btn-t">60 дней: Ozempic + Amlodipine (комбо)</span>
+          <span class="dev-demo-btn-s">Вес −6.4 кг, сахар, давление, 9 уколов с титрацией, 56 таблеток, история курса</span>
+        </button>
+        <button class="dev-demo-btn" id="devPresetBpBtn" data-dev-preset="bp" type="button">
+          <span class="dev-demo-btn-t">30 дней: Только давление (Losartan)</span>
+          <span class="dev-demo-btn-s">BP-only · 50 мг 2×/день (08:00, 20:00), 55 отметок и 42 замера давления</span>
+        </button>
+        <button class="dev-demo-btn is-danger" id="devResetAllBtn" data-dev-reset="1" type="button">
+          <span class="dev-demo-btn-t">Сбросить все данные</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -11345,9 +11401,10 @@
 
       function resolveWeightDoses() {
         const n = Array.isArray(state.weightsKg) ? state.weightsKg.length : 0;
-        const fallbackCourseDose = (state.drugs[state.drugIdx] && state.drugs[state.drugIdx].dose) || "";
+        const heroDr = state.drugs[state.drugIdx];
+        const fallbackCourseDose = (heroDr && heroDr.dose) || "";
         const shots = (Array.isArray(state.journal) ? state.journal : [])
-          .filter((j) => j && j.kind === "shot")
+          .filter((j) => j && j.kind === "shot" && (!heroDr || doesJournalEntryMatchDrug(j, heroDr, state.drugIdx)))
           .map((j) => {
             const ymd = j.ymd || j.dateYmd || (j.ts ? toLocalYmd(new Date(j.ts)) : tryParseDateYmd(j.date));
             const rawDose = j.doseRaw
@@ -14971,7 +15028,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v85";
+      const APP_VERSION = "v86";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -16709,12 +16766,497 @@
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          const devModal = $("#devDemoModal");
+          if (devModal && !devModal.hidden) {
+            closeDevDemoModal();
+            return;
+          }
           const obSheet = $("#obMetricsSheet");
           if (obSheet && !obSheet.hidden) {
             closeObMetricsSheet();
           }
         }
       });
+
+      // ---- v86: Hidden Developer Demo Mode (5-tap on version or ?demo=combo|bp) ----
+      function openDevDemoModal() {
+        const m = $("#devDemoModal");
+        if (m) m.hidden = false;
+      }
+
+      function closeDevDemoModal() {
+        const m = $("#devDemoModal");
+        if (m) m.hidden = true;
+      }
+
+      function resetAllDataToCleanOnboarding() {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (/steady/i.test(k)) localStorage.removeItem(k);
+          });
+        } catch (_) {}
+        state.customMeds = [];
+        state.courseHistory = [];
+        state.bpLogs = [];
+        state.bpSelectedIdx = null;
+        state.chartSelectedIdx = null;
+        state.drugs = DEFAULT_DRUGS.map((d) => ({ ...d }));
+        state.drugIdx = 0;
+        state.activeDrugIdxs = [];
+        obFocusDrugIdx = null;
+        drugModalMode = "replace";
+        state.intervalDays = 7;
+        state.obCustomInterval = false;
+        state.reminderTime = "09:00";
+        state.reminderTimes = [];
+        state.coursePaused = false;
+        state.visitMemos = [];
+        state.visitNote = "";
+        state.nextVisitDate = "";
+        state.weightsKg = []; state.glucoseMmol = []; state.glucoseContexts = []; state.weightDates = []; state.pointDoses = [];
+        state.lastWeightYmd = ""; state.lastGlucoseYmd = ""; state.startedYmd = "";
+        state.obFirstShotDone = false; state.obLastShotMode = "today"; state.obLastShotDate = "";
+        state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = "";
+        state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
+        state.protein = 0; state.fiber = 0; state.water = 0;
+        state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPreviewMode = false;
+        state.modules = { weight: false, glucose: false, bp: false };
+        state.obMedsOnly = false;
+        state.onboarded = false;
+        state.obStep = 0;
+        state.settingsSub = null;
+        syncGoalModeFromModules();
+        editingDrugIdx = null;
+        pillAdhSelectedYmd = null;
+        pillDoseSelectedYmd = null;
+        ensureDrugMatchesModules();
+        ensureValidChartMode();
+        closeDevDemoModal();
+        const setScr = $("#settingsScreen");
+        if (setScr) setScr.hidden = true;
+        render();
+        showToast(t("reset_data"));
+      }
+
+      function applyDevDemoPreset(preset, opts) {
+        const silent = !!(opts && opts.silent);
+        const now = new Date();
+        const shiftDate = (daysAgo) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+        const ymdShift = (daysAgo) => toLocalYmd(shiftDate(daysAgo));
+        const groupFor = (daysAgo) => daysAgo === 0 ? "today" : (daysAgo <= 6 ? "week" : "earlier");
+        const capFirst = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+        const lblFor = (daysAgo) => {
+          if (daysAgo === 0) return t("todayTitle");
+          if (daysAgo === 1) return capFirst(t("yesterday"));
+          const dt = shiftDate(daysAgo);
+          try {
+            return dt.toLocaleDateString(LANG_LOCALES[state.lang] || "en-GB", { day: "numeric", month: "short" });
+          } catch (_) {
+            return `${String(dt.getDate()).padStart(2, "0")}.${String(dt.getMonth() + 1).padStart(2, "0")}`;
+          }
+        };
+        const shortAxisDate = (daysAgo) => {
+          const dt = shiftDate(daysAgo);
+          return `${String(dt.getDate()).padStart(2, "0")}.${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        };
+
+        // Clean baseline
+        state.drugs = DEFAULT_DRUGS.map((d) => ({ ...d }));
+        state.customMeds = [];
+        state.courseHistory = [];
+        state.bpLogs = [];
+        state.bpSelectedIdx = null;
+        state.chartSelectedIdx = null;
+        state.weightsKg = [];
+        state.weightDates = [];
+        state.pointDoses = [];
+        state.glucoseMmol = [];
+        state.glucoseContexts = [];
+        state.journal = [];
+        state.shotsByDay = {};
+        state.todaySymptoms = [];
+        state.feelNotesByDay = {};
+        state.coursePaused = false;
+        state.onboarded = true;
+        state.obStep = 0;
+        state.obMedsOnly = false;
+        state.tab = "today";
+        state.splitRightTab = "chart";
+        state.settingsSub = null;
+        state.lastOpenedYmd = ymdShift(0);
+        state.todayAnchorDay = getTodayAnchorDay();
+        state.dayOfWeek = state.todayAnchorDay;
+        editingDrugIdx = null;
+        pillAdhSelectedYmd = null;
+        pillDoseSelectedYmd = null;
+
+        if (preset === "bp") {
+          const losIdx = state.drugs.findIndex((d) => d && d.name === "Losartan");
+          const drIdx = losIdx >= 0 ? losIdx : 15;
+          const losDr = state.drugs[drIdx];
+          losDr.dose = "50 mg";
+          losDr.isPill = true;
+          losDr.intervalDays = 1;
+          losDr.timesPerDay = 2;
+          losDr.slotTimes = ["08:00", "20:00"];
+          losDr.timeSlots = ["08:00", "20:00"];
+          losDr.slots = ["08:00", "20:00"];
+
+          state.modules = { weight: false, glucose: false, bp: true };
+          syncGoalModeFromModules();
+          state.drugIdx = drIdx;
+          state.activeDrugIdxs = [drIdx];
+          state.intervalDays = 1;
+          state.remindEnabled = true;
+          state.reminderTime = "08:00";
+          state.reminderTimes = ["08:00", "20:00"];
+          state.pillPackSize = 60;
+          state.pillDaysLeft = 22;
+          state.startedYmd = ymdShift(30);
+          state.nextVisitDate = ymdShift(-14);
+          state.visitNote = state.lang === "ru" ? "Оценить стабилизацию давления на Losartan 50 мг 2×/день" : "Review BP stabilization on Losartan 50 mg 2×/day";
+          state.visitMemos = ["memo_dose"];
+          state.chartMode = "bp";
+          state.bpRange = "30d";
+          state.todaySymptoms = ["sym_great"];
+
+          // ~55 Losartan pill intakes over 30 days (2x/day, 3 missed evening slots for ~92% adherence + today morning done)
+          const missedPmDays = new Set([24, 15, 7]);
+          const missedAmDays = new Set([19]);
+          for (let ago = 29; ago >= 0; ago--) {
+            const ymd = ymdShift(ago);
+            const grp = groupFor(ago);
+            const dl = lblFor(ago);
+            if (!missedAmDays.has(ago)) {
+              const tm = ago % 2 === 0 ? "08:05" : "08:15";
+              state.journal.push({
+                id: `demo_bp_am_${ago}`,
+                date: dl,
+                group: grp,
+                ymd,
+                title: `${t("pill")} · Losartan`,
+                sub: `${ld("50 mg")} · ${formatPillQty(1)} · ${tm}`,
+                kind: "shot",
+                isPill: true,
+                drugIdx: drIdx,
+                drugName: "Losartan",
+                pillQty: 1,
+                doseVal: 50,
+                doseUnit: "mg",
+                doseRaw: "50 mg",
+                time: tm,
+                slotIdx: 0,
+                slotLabel: getSlotLabel(0, 2, tm),
+                note: ""
+              });
+            }
+            if (ago > 0 && !missedPmDays.has(ago)) {
+              const tm = ago % 3 === 0 ? "20:15" : "20:05";
+              state.journal.push({
+                id: `demo_bp_pm_${ago}`,
+                date: dl,
+                group: grp,
+                ymd,
+                title: `${t("pill")} · Losartan`,
+                sub: `${ld("50 mg")} · ${formatPillQty(1)} · ${tm}`,
+                kind: "shot",
+                isPill: true,
+                drugIdx: drIdx,
+                drugName: "Losartan",
+                pillQty: 1,
+                doseVal: 50,
+                doseUnit: "mg",
+                doseRaw: "50 mg",
+                time: tm,
+                slotIdx: 1,
+                slotLabel: getSlotLabel(1, 2, tm),
+                note: ""
+              });
+            }
+          }
+
+          // 42 BP + pulse readings over 30 days trending from ~138/88 down to <=120/80
+          const bpDays = [29, 28, 27, 25, 24, 23, 21, 20, 19, 17, 16, 15, 13, 12, 11, 9, 8, 7, 5, 4, 3, 2, 1, 0];
+          const jitter = [1, -1, 2, -2, 0, 1, -1, 2, 0, -1];
+          bpDays.forEach((ago, idx) => {
+            const p = idx / Math.max(1, bpDays.length - 1);
+            const j1 = jitter[idx % jitter.length];
+            const j2 = jitter[(idx + 3) % jitter.length];
+            const amSys = Math.round(138 - p * 20 + j1);
+            const amDia = Math.round(88 - p * 12 + Math.round(j1 / 2));
+            const amPulse = Math.round(73 - p * 5 + j2);
+            const ymd = ymdShift(ago);
+            const dl = lblFor(ago);
+            const amRec = { id: `demo_bp_m_${ago}`, date: dl, ymd, sys: amSys, dia: amDia, pulse: amPulse, ctx: "morning" };
+            state.bpLogs.push(amRec);
+            if (ago <= 18 || idx % 2 === 0) {
+              const pmSys = Math.round(135 - p * 18 + j2);
+              const pmDia = Math.round(86 - p * 11 + Math.round(j2 / 2));
+              const pmPulse = Math.round(70 - p * 4 + j1);
+              const pmRec = { id: `demo_bp_e_${ago}`, date: dl, ymd, sys: pmSys, dia: pmDia, pulse: pmPulse, ctx: "evening" };
+              state.bpLogs.push(pmRec);
+              if (ago <= 4) {
+                state.journal.push({
+                  date: dl, ymd, group: groupFor(ago),
+                  title: tf("bp_journal_title", pmSys, pmDia, pmPulse, t("bp_bpm")),
+                  sub: getBpCtxLabel("evening"),
+                  kind: "metric", bpId: pmRec.id, bpSys: pmSys, bpDia: pmDia, bpPulse: pmPulse, bpCtx: "evening"
+                });
+              }
+            }
+            if (ago <= 4) {
+              state.journal.push({
+                date: dl, ymd, group: groupFor(ago),
+                title: tf("bp_journal_title", amSys, amDia, amPulse, t("bp_bpm")),
+                sub: getBpCtxLabel("morning"),
+                kind: "metric", bpId: amRec.id, bpSys: amSys, bpDia: amDia, bpPulse: amPulse, bpCtx: "morning"
+              });
+            }
+          });
+
+          state.journal.sort((a, b) => String(b.ymd || "").localeCompare(String(a.ymd || "")) || String(b.time || "").localeCompare(String(a.time || "")));
+          syncPillShotsByDay();
+        } else {
+          // Preset 1: 60 days Combo (Ozempic + Amlodipine)
+          const ozIdx = state.drugs.findIndex((d) => d && d.name === "Ozempic" && /1\.?0?\s*mg/i.test(d.dose));
+          const heroIdx = ozIdx >= 0 ? ozIdx : 2;
+          const amIdxRaw = state.drugs.findIndex((d) => d && d.name === "Amlodipine");
+          const amIdx = amIdxRaw >= 0 ? amIdxRaw : 14;
+
+          const ozDr = state.drugs[heroIdx];
+          ozDr.dose = "1.0 mg";
+          ozDr.intervalDays = 7;
+          ozDr.isPill = false;
+
+          const amDr = state.drugs[amIdx];
+          amDr.dose = "5 mg";
+          amDr.isPill = true;
+          amDr.intervalDays = 1;
+          amDr.timesPerDay = 1;
+          amDr.slotTimes = ["08:00"];
+          amDr.timeSlots = ["08:00"];
+          amDr.slots = ["08:00"];
+
+          state.modules = { weight: true, glucose: true, bp: true };
+          syncGoalModeFromModules();
+          state.drugIdx = heroIdx;
+          state.activeDrugIdxs = [heroIdx, amIdx];
+          state.intervalDays = 7;
+          state.heightCm = "176";
+          state.targetWeightKg = 78.0;
+          state.obStartWeight = state.usUnits ? (90.2 * 2.20462).toFixed(1) : "90.2";
+          state.obTargetWeight = state.usUnits ? (78.0 * 2.20462).toFixed(1) : "78.0";
+          state.penDosesLeft = 3;
+          state.pillPackSize = 30;
+          state.pillDaysLeft = 24;
+          state.remindEnabled = true;
+          state.reminderTime = "08:00";
+          state.reminderTimes = ["08:00"];
+          state.protein = 65;
+          state.fiber = 18;
+          state.water = 1500;
+          state.startedYmd = ymdShift(60);
+          state.nextVisitDate = ymdShift(-10);
+          state.visitNote = state.lang === "ru" ? "Обсудить динамику веса, HbA1c и давление на 1.0 мг" : "Review weight trend, HbA1c and BP on 1.0 mg";
+          state.visitMemos = ["memo_hba1c", "memo_dose"];
+          state.chartMode = "weight";
+          state.chartRange = "3m";
+          state.bpRange = "30d";
+
+          // 9 Ozempic shots over 60 days: 0.25 mg (w1-4) -> 0.5 mg (w5-7) -> 1.0 mg (w8-9), rotating 4 sites
+          const shotDaysAgo = [58, 51, 44, 37, 30, 23, 16, 9, 2];
+          const shotDoses = ["0.25 mg", "0.25 mg", "0.25 mg", "0.25 mg", "0.5 mg", "0.5 mg", "0.5 mg", "1.0 mg", "1.0 mg"];
+          shotDaysAgo.forEach((ago, idx) => {
+            const sIdx = idx % 4; // abd_l, abd_r, th_l, th_r
+            const site = SITES[sIdx];
+            const doseRaw = shotDoses[idx];
+            const ymd = ymdShift(ago);
+            state.journal.push({
+              id: `demo_oz_${idx}`,
+              date: lblFor(ago),
+              group: groupFor(ago),
+              ymd,
+              title: `${t("shot")} Ozempic · ${ld(doseRaw)}`,
+              sub: `${t("zone")}: ${siteName(site)}`,
+              kind: "shot",
+              isPill: false,
+              drugIdx: heroIdx,
+              drugName: "Ozempic",
+              site: siteName(site),
+              siteIdx: sIdx,
+              siteKey: site.label,
+              doseRaw,
+              time: "09:05"
+            });
+          });
+          const lastShotDt = shiftDate(2);
+          state.shotDay = ((lastShotDt.getDay() + 6) % 7) + 1;
+          state.shotDays = [state.shotDay];
+          state.lastSiteIdx = (shotDaysAgo.length - 1) % 4;
+          state.siteIdx = (state.lastSiteIdx + 1) % 4;
+
+          // ~56 Amlodipine 5 mg morning intakes over 60 days (leaving today unchecked for easy 1-tap quick-check test!)
+          const skippedAmDays = new Set([47, 29, 13]);
+          for (let ago = 59; ago >= 1; ago--) {
+            if (skippedAmDays.has(ago)) continue;
+            const ymd = ymdShift(ago);
+            const tm = ago % 3 === 0 ? "08:15" : (ago % 2 === 0 ? "08:05" : "08:20");
+            state.journal.push({
+              id: `demo_am_${ago}`,
+              date: lblFor(ago),
+              group: groupFor(ago),
+              ymd,
+              title: `${t("pill")} · Amlodipine`,
+              sub: `${ld("5 mg")} · ${formatPillQty(1)} · ${tm}`,
+              kind: "shot",
+              isPill: true,
+              drugIdx: amIdx,
+              drugName: "Amlodipine",
+              pillQty: 1,
+              doseVal: 5,
+              doseUnit: "mg",
+              doseRaw: "5 mg",
+              time: tm,
+              slotIdx: 0,
+              slotLabel: getSlotLabel(0, 1, tm),
+              note: ""
+            });
+          }
+
+          // 24 Weight check-ins (90.2 -> 83.8 kg, -6.4 kg with realistic ±0.2-0.3 kg micro-fluctuations)
+          const weightPts = [
+            [60, 90.2, "0.25 mg"], [57, 90.0, "0.25 mg"], [55, 89.7, "0.25 mg"], [52, 89.9, "0.25 mg"],
+            [50, 89.4, "0.25 mg"], [47, 89.1, "0.25 mg"], [44, 88.8, "0.25 mg"], [42, 89.0, "0.25 mg"],
+            [39, 88.5, "0.25 mg"], [36, 88.2, "0.25 mg"], [33, 87.9, "0.25 mg"], [30, 87.7, "0.5 mg"],
+            [27, 87.3, "0.5 mg"],  [24, 87.5, "0.5 mg"],  [22, 86.9, "0.5 mg"],  [19, 86.5, "0.5 mg"],
+            [16, 86.2, "0.5 mg"],  [14, 85.8, "0.5 mg"],  [11, 85.9, "0.5 mg"],  [9, 85.3, "1.0 mg"],
+            [6, 84.8, "1.0 mg"],   [4, 84.5, "1.0 mg"],   [2, 84.1, "1.0 mg"],   [0, 83.8, "1.0 mg"]
+          ];
+          weightPts.forEach(([ago, kg, dose]) => {
+            state.weightsKg.push(kg);
+            state.weightDates.push(ago === 0 ? t("todayTitle") : shortAxisDate(ago));
+            state.pointDoses.push(dose);
+          });
+          state.lastWeightYmd = ymdShift(0);
+
+          // 28 Fasting Glucose check-ins (4.9 - 6.1 mmol/L, ~90% in norm)
+          const glucVals = [
+            6.1, 6.0, 5.9, 5.8, 5.9, 5.7, 5.6, 5.8, 5.5, 5.6,
+            5.4, 5.7, 5.5, 5.3, 5.4, 5.2, 5.5, 5.3, 5.1, 5.4,
+            5.2, 5.0, 5.3, 5.1, 5.2, 4.9, 5.1, 5.0
+          ];
+          glucVals.forEach((gv) => {
+            state.glucoseMmol.push(gv);
+            state.glucoseContexts.push("fasting");
+          });
+          state.lastGlucoseYmd = ymdShift(0);
+
+          // 38 BP + pulse readings over 60 days: 136/86 -> 119/77, pulse 66-74
+          const bpSchedule = [
+            59, 56, 53, 50, 47, 44, 41, 38, 35, 32,
+            29, 26, 23, 20, 17, 14, 12, 10, 8, 6, 4, 2, 1, 0
+          ];
+          const bpJit = [1, -1, 2, 0, -2, 1, 0, -1];
+          bpSchedule.forEach((ago, idx) => {
+            const p = idx / Math.max(1, bpSchedule.length - 1);
+            const j1 = bpJit[idx % bpJit.length];
+            const j2 = bpJit[(idx + 2) % bpJit.length];
+            const amSys = Math.round(136 - p * 17 + j1);
+            const amDia = Math.round(86 - p * 9 + Math.round(j1 / 2));
+            const amPulse = Math.round(73 - p * 6 + j2);
+            const ymd = ymdShift(ago);
+            const dl = lblFor(ago);
+            state.bpLogs.push({ id: `demo_cb_am_${ago}`, date: dl, ymd, sys: amSys, dia: amDia, pulse: amPulse, ctx: "morning" });
+            if (ago <= 20 || idx % 2 === 1) {
+              const pmSys = Math.round(134 - p * 16 + j2);
+              const pmDia = Math.round(85 - p * 8 + Math.round(j2 / 2));
+              const pmPulse = Math.round(71 - p * 5 + j1);
+              state.bpLogs.push({ id: `demo_cb_pm_${ago}`, date: dl, ymd, sys: pmSys, dia: pmDia, pulse: pmPulse, ctx: "evening" });
+            }
+          });
+
+          // Recent combined metric entries in Journal for crisp Journal preview
+          [0, 2, 6, 11, 16, 24].forEach((ago) => {
+            const wp = weightPts.find((x) => x[0] === ago);
+            const bpRec = state.bpLogs.find((b) => b.ymd === ymdShift(ago));
+            if (!wp) return;
+            const gVal = ago === 0 ? 5.0 : (ago <= 6 ? 5.2 : 5.5);
+            state.journal.push({
+              date: lblFor(ago),
+              ymd: ymdShift(ago),
+              group: groupFor(ago),
+              title: t("add_metric").replace("+ ", ""),
+              sub: `${t("dose_lbl")} ${ld(wp[2])}`,
+              kind: "metric",
+              weightKg: wp[1],
+              glucoseMmol: gVal,
+              glucoseCtx: "fasting",
+              ...(bpRec ? { bpId: bpRec.id, bpSys: bpRec.sys, bpDia: bpRec.dia, bpPulse: bpRec.pulse, bpCtx: bpRec.ctx } : {})
+            });
+          });
+
+          // 10 Feel / Symptom entries (8 calm + 2 mild nausea on titration step-up days)
+          const symRecords = [
+            [58, ["sym_great"], ""],
+            [51, ["sym_great"], ""],
+            [44, ["sym_great"], ""],
+            [37, ["sym_great"], ""],
+            [30, ["sym_nausea"], state.lang === "ru" ? "Лёгкая тошнота после повышения до 0.5 мг, помогла вода" : "Mild nausea after stepping up to 0.5 mg, water helped"],
+            [23, ["sym_great"], ""],
+            [16, ["sym_great"], ""],
+            [9,  ["sym_nausea"], state.lang === "ru" ? "Небольшая тошнота в день перехода на 1.0 мг" : "Mild nausea on step-up to 1.0 mg"],
+            [4,  ["sym_great"], ""],
+            [0,  ["sym_great"], ""]
+          ];
+          symRecords.forEach(([ago, keys, note]) => {
+            const isNausea = keys.includes("sym_nausea");
+            state.journal.push({
+              date: lblFor(ago),
+              ymd: ymdShift(ago),
+              group: groupFor(ago),
+              title: isNausea ? symLabel("sym_nausea") : t("feel_no_complaints"),
+              sub: note || t("feel_all_calm"),
+              kind: "sym",
+              symKeys: keys,
+              note,
+              ...(ago === 0 ? { isTodaySym: true } : {})
+            });
+          });
+          state.todaySymptoms = ["sym_great"];
+
+          // 1 completed 5-day course in history: Амоксиклав 875 мг · 2x/day (10/10)
+          state.courseHistory.push({
+            id: "demo_ch_amox",
+            name: state.lang === "ru" ? "Амоксиклав" : "Amoxiclav",
+            dose: "875 mg",
+            isPill: true,
+            intervalDays: 1,
+            timesPerDay: 2,
+            timeSlots: ["08:00", "20:00"],
+            intakeRule: "with_food",
+            courseDays: 5,
+            packSize: 10,
+            startYmd: ymdShift(26),
+            endYmd: ymdShift(22),
+            takenCount: 10,
+            plannedCount: 10,
+            unit: "mg"
+          });
+
+          state.journal.sort((a, b) => String(b.ymd || "").localeCompare(String(a.ymd || "")) || String(b.time || "").localeCompare(String(a.time || "")));
+          syncShotDaysFromJournal();
+        }
+
+        ensureValidChartMode();
+        saveState();
+        closeDevDemoModal();
+        const setScr = $("#settingsScreen");
+        if (setScr) setScr.hidden = true;
+        if (!silent) {
+          render();
+          showToast(preset === "bp" ? "Demo: 30d BP (Losartan)" : "Demo: 60d Ozempic + Amlodipine");
+        }
+      }
       let _lastSplitState = null;
 
       function normalizeSplitRightTab(tab) {
@@ -18285,14 +18827,25 @@
         if (sl) { state.lang = sl.dataset.setLang; showToast(tf("toast_lang", I18N[state.lang].code)); render(); return; }
         if (e.target.closest("#settingsVersionBtn")) {
           const now = Date.now();
-          versionTapTimes = versionTapTimes.filter((ts) => now - ts <= 3000);
+          versionTapTimes = versionTapTimes.filter((ts) => now - ts <= 2500);
           versionTapTimes.push(now);
-          if (versionTapTimes.length >= 7) {
+          if (versionTapTimes.length >= 5) {
             versionTapTimes = [];
-            devProPreviewVisible = !devProPreviewVisible;
-            renderSettings();
-            showToast(devProPreviewVisible ? "Pro Preview · ON" : "Pro Preview · OFF");
+            openDevDemoModal();
           }
+          return;
+        }
+        if (e.target.closest("#closeDevDemoModal") || e.target.id === "devDemoModal") {
+          closeDevDemoModal();
+          return;
+        }
+        const devPresetBtn = e.target.closest("[data-dev-preset]");
+        if (devPresetBtn) {
+          applyDevDemoPreset(devPresetBtn.dataset.devPreset);
+          return;
+        }
+        if (e.target.closest("[data-dev-reset]")) {
+          resetAllDataToCleanOnboarding();
           return;
         }
         if (e.target.id === "setProPreviewBtn") {
@@ -19220,6 +19773,15 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") syncTodayDateState(true);
       });
+      try {
+        const _demoParam = new URLSearchParams(location.search).get("demo");
+        if (_demoParam === "combo" || _demoParam === "bp") {
+          applyDevDemoPreset(_demoParam, { silent: true });
+          if (history && typeof history.replaceState === "function") {
+            history.replaceState(null, "", location.pathname + location.hash);
+          }
+        }
+      } catch (_) {}
       render();
       restoreProFromTelegram();
       restoreProFromCrypto(true);
