@@ -6999,28 +6999,35 @@
         const low = String(name || "").trim().toLowerCase();
         return MED_CATALOG.find((m) => m.name.toLowerCase() === low) || null;
       }
-      function isBpDrug(dr) {
+      function isCustomDrug(dr) {
         if (!dr) return false;
+        if (dr.isCustom === true) return true;
+        const low = String(dr.name || "").trim().toLowerCase();
+        if (!low) return false;
+        return !MED_CATALOG.some((m) => m.name.toLowerCase() === low);
+      }
+      function isBpDrug(dr) {
+        if (!dr || isCustomDrug(dr)) return false;
         if (dr.category === "bp") return true;
         const cat = getMedCatalogDef(dr.name);
         return !!(cat && cat.category === "bp");
       }
       function isGlpDrug(dr) {
-        if (!dr || dr.isCustom) return false;
+        if (!dr || isCustomDrug(dr)) return false;
         if (dr.category === "glp1") return true;
         const cat = getMedCatalogDef(dr.name);
         return !!(cat && cat.category === "glp1");
       }
       function ensureDrugMatchesModules() {
         const dr = state.drugs[state.drugIdx];
-        if (isBpOnly() && (!dr || (!dr.isCustom && !isBpDrug(dr)))) {
+        if (isBpOnly() && (!dr || (!isCustomDrug(dr) && !isBpDrug(dr)))) {
           const bpIdx = state.drugs.findIndex((d) => d && isBpDrug(d));
           if (bpIdx >= 0) {
             state.drugIdx = bpIdx;
             state.intervalDays = 1;
           }
           state.drugCatTab = "bp";
-        } else if (!hasBP() && dr && !dr.isCustom && isBpDrug(dr) && !isMedsOnly()) {
+        } else if (!hasBP() && dr && !isCustomDrug(dr) && isBpDrug(dr) && !isMedsOnly()) {
           const gIdx = state.drugs.findIndex((d) => d && isGlpDrug(d));
           if (gIdx >= 0) state.drugIdx = gIdx;
           state.drugCatTab = "glp1";
@@ -7116,11 +7123,11 @@
         state.drugs.forEach((d) => {
           if (!d || !d.name) return;
           const cat = catalogByLower.get(String(d.name).trim().toLowerCase());
-          if (!cat) return;
+          if (!cat) { d.isCustom = true; return; }
           d.isPill = !!cat.isPill;
-          d.intervalDays = cat.intervalDays;
+          if (!Number(d.intervalDays)) d.intervalDays = cat.intervalDays;
           d.category = cat.category || "glp1";
-          d.type = cat.intervalDays === 1 ? "drugTypeDaily" : "drugTypeWeekly";
+          d.type = Number(d.intervalDays) === 1 ? "drugTypeDaily" : "drugTypeWeekly";
           if (cat.intakeRule && !d.intakeRule) d.intakeRule = cat.intakeRule;
           if (cat.id === "wegovy_pill") {
             const rawD = String(d.dose || "").trim();
@@ -7841,7 +7848,7 @@
         const out = [];
         state.drugs.forEach((d, idx) => {
           if (!d) return;
-          if (d.isCustom) { out.push(idx); return; }
+          if (isCustomDrug(d)) { d.isCustom = true; out.push(idx); return; }
           if (medsOnly) return; // No GLP-1 / BP clutter in meds_only
           const isBp = isBpDrug(d);
           if (bpOnly) { if (isBp) out.push(idx); return; }
@@ -7854,7 +7861,7 @@
       function deleteCustomDrugWithUndo(idx) {
         const targetIdx = Number(idx);
         const removed = state.drugs[targetIdx];
-        if (!removed || !removed.isCustom) return;
+        if (!removed || !isCustomDrug(removed)) return;
         const prevDrugIdx = state.drugIdx;
         state.drugs.splice(targetIdx, 1);
         if (state.drugIdx === targetIdx) {
@@ -8099,8 +8106,8 @@
           const combo = isComboWithBp();
           const activeCat = isBpOnly() ? "bp" : (combo ? (state.drugCatTab === "bp" ? "bp" : "glp1") : "glp1");
           const visibleIndices = getFilteredDrugIndices(activeCat);
-          const customIndices = visibleIndices.filter((idx) => state.drugs[idx] && state.drugs[idx].isCustom);
-          const catalogIndices = visibleIndices.filter((idx) => state.drugs[idx] && !state.drugs[idx].isCustom);
+          const customIndices = visibleIndices.filter((idx) => isCustomDrug(state.drugs[idx]));
+          const catalogIndices = visibleIndices.filter((idx) => state.drugs[idx] && !isCustomDrug(state.drugs[idx]));
           const editPenSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
           const trashSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
           const myMedsHtml = customIndices.length ? `
@@ -12764,7 +12771,13 @@
 
       function isDailyMedForReminders(dr) {
         if (!dr) return false;
-        const iv = Number(dr.intervalDays) || (dr.isPill ? 1 : Number(state.intervalDays) || 7);
+        if (getMedTimesPerDay(dr) >= 2) return true;
+        if (dr.isPill) return true;
+        const iv = isCustomDrug(dr)
+          ? (Number(dr.intervalDays) || 7)
+          : (!state.onboarded
+            ? (Number(state.intervalDays) || Number(dr.intervalDays) || 7)
+            : (Number(dr.intervalDays) || Number(state.intervalDays) || 7));
         return iv === 1;
       }
 
@@ -12786,6 +12799,8 @@
         }
         times.push(nextTm);
         times.sort();
+        dr.intervalDays = 1;
+        if (!state.onboarded) state.intervalDays = 1;
         dr.timesPerDay = times.length;
         dr.slotTimes = times.slice();
         dr.timeSlots = times.slice();
@@ -12877,7 +12892,7 @@
 
       function applyOnboardingData() {
         const _dr = state.drugs[state.drugIdx];
-        if (_dr && !_dr.isCustom) _dr.intervalDays = _dr.isPill ? 1 : state.intervalDays;
+        if (_dr && !isCustomDrug(_dr)) _dr.intervalDays = (_dr.isPill || getMedTimesPerDay(_dr) >= 2) ? 1 : state.intervalDays;
         const _todayYmd = toLocalYmd(new Date());
         if (hasWeight()) {
           const _toKg = (v) => state.usUnits ? v / 2.20462 : v;
@@ -13185,7 +13200,7 @@
           const bpOnly = isBpOnly();
           const combo = isComboWithBp();
           const activeCat = bpOnly ? "bp" : (combo ? (state.drugCatTab === "bp" ? "bp" : "glp1") : "glp1");
-          const isCustomRx = !!(curDr && curDr.isCustom);
+          const isCustomRx = isCustomDrug(curDr);
           const selectedRxSummaryHtml = isCustomRx ? (() => {
             const tpd = getMedTimesPerDay(curDr);
             const slots = (curDr.isPill || tpd > 1) ? getMedSlots(curDr) : [];
@@ -13220,7 +13235,8 @@
           filteredIdxs.forEach((idx) => {
             const d = state.drugs[idx];
             if (!d) return;
-            if (d.isCustom) {
+            if (isCustomDrug(d)) {
+              d.isCustom = true;
               obChipItems.push({ isCustom: true, idx, name: d.name });
             } else if (!seenCatalogNames.has(d.name)) {
               seenCatalogNames.add(d.name);
@@ -13230,7 +13246,7 @@
           const renderObDrugChip = (item) => {
             const active = item.isCustom
               ? (state.drugIdx === item.idx)
-              : (curDr && !curDr.isCustom && curDr.name === item.name);
+              : (curDr && !isCustomDrug(curDr) && curDr.name === item.name);
             if (item.isCustom) {
               return `
                 <span class="ob-chip-custom-wrap${active ? " is-active-soft" : ""}" data-ob-custom-chip="${item.idx}">
@@ -13712,7 +13728,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v79";
+      const APP_VERSION = "v80";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -15327,11 +15343,16 @@
         const obDrugName = e.target.closest("[data-ob-drug-name]");
         if (obDrugName) {
           const _name = obDrugName.dataset.obDrugName;
-          const _idx = state.drugs.findIndex((d) => d && !d.isCustom && d.name === _name);
+          const _idx = state.drugs.findIndex((d) => d && !isCustomDrug(d) && d.name === _name);
           if (_idx >= 0) state.drugIdx = _idx;
           else {
             const _any = state.drugs.findIndex((d) => d && d.name === _name);
             if (_any >= 0) state.drugIdx = _any;
+          }
+          const _picked = state.drugs[state.drugIdx];
+          if (_picked) {
+            state.intervalDays = _picked.isPill ? 1 : (Number(_picked.intervalDays) || 7);
+            state.obCustomInterval = false;
           }
           render(); return;
         }
@@ -15372,6 +15393,10 @@
           const v = obInt.dataset.obInt;
           if (v === "custom") { state.obCustomInterval = true; state.intervalDays = state.customDays || 7; }
           else { state.obCustomInterval = false; state.intervalDays = Number(v); }
+          const _drInt = state.drugs[state.drugIdx];
+          if (_drInt && !isCustomDrug(_drInt) && !_drInt.isPill) {
+            _drInt.intervalDays = state.intervalDays;
+          }
           saveState();
           document.querySelectorAll("[data-ob-int]").forEach((b) => {
             const active = state.obCustomInterval ? b.dataset.obInt === "custom" : (b.dataset.obInt !== "custom" && Number(b.dataset.obInt) === state.intervalDays);
@@ -15386,6 +15411,10 @@
         if (obIntStep) {
           state.customDays = Math.max(1, Math.min(30, (state.customDays || 7) + Number(obIntStep.dataset.obIntStep)));
           state.intervalDays = state.customDays;
+          const _drStep = state.drugs[state.drugIdx];
+          if (_drStep && !isCustomDrug(_drStep) && !_drStep.isPill) {
+            _drStep.intervalDays = state.intervalDays;
+          }
           saveState();
           const lbl = document.querySelector(".ob-custom-days span");
           if (lbl) lbl.textContent = tf("ob_days_n", state.customDays);
@@ -15506,12 +15535,37 @@
           const fn = lastUndo; lastUndo = null; $("#toast").classList.remove("show"); fn(); return;
         }
         if (e.target.closest("#resetDemoBtn")) {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (/steady/i.test(k)) localStorage.removeItem(k);
+            });
+          } catch (_) {}
+          state.customMeds = [];
+          state.courseHistory = [];
+          state.bpLogs = [];
+          state.bpSelectedIdx = null;
+          state.chartSelectedIdx = null;
+          state.drugs = DEFAULT_DRUGS.map((d) => ({ ...d }));
+          state.drugIdx = 0;
+          state.intervalDays = 7;
+          state.obCustomInterval = false;
+          state.reminderTime = "09:00";
+          state.coursePaused = false;
+          state.visitMemos = [];
+          state.visitNote = "";
+          state.nextVisitDate = "";
           state.weightsKg = []; state.glucoseMmol = []; state.weightDates = []; state.pointDoses = [];
           state.lastWeightYmd = ""; state.lastGlucoseYmd = ""; state.startedYmd = "";
           state.obFirstShotDone = false; state.obLastShotMode = "today"; state.obLastShotDate = "";
+          state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = "";
           state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
           state.protein = 0; state.fiber = 0; state.water = 0;
           state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPreviewMode = false;
+          editingDrugIdx = null;
+          pillAdhSelectedYmd = null;
+          pillDoseSelectedYmd = null;
+          ensureDrugMatchesModules();
+          ensureValidChartMode();
           render();
           showToast(t("reset_data"));
           return;
