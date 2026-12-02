@@ -370,7 +370,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: var(--stage-h, 444px);
+      height: var(--stage-h, 410px);
+      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .carousel-arrow {
       position: absolute;
@@ -463,7 +464,8 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: var(--stage-h, 444px);
+      height: var(--stage-h, 410px);
+      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
       overflow: visible;
     }
@@ -787,32 +789,32 @@
       background: rgba(255, 255, 255, 0.32);
     }
 
-    /* Inner Screens UI (Compact & Crisp for 590x410 Duo) */
+    /* Inner Screens UI (Crisp & Legible for 590x410 Duo) */
     .app-pane {
-      padding: 10px 12px 10px;
+      padding: 8.5px 11.5px 8.5px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       height: 100%;
     }
     .app-pane-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--muted);
     }
     .app-pane-h {
-      font-size: 15.5px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.025em;
-      line-height: 1.1;
+      line-height: 1.08;
     }
     .app-card {
       background: #FFFFFF;
       border-radius: 13px;
-      padding: 8px 10px;
+      padding: 7.5px 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
       border: 1px solid rgba(29, 29, 31, 0.05);
     }
@@ -826,75 +828,75 @@
       align-items: center;
       gap: 8px;
     }
-    .app-drug-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .app-drug-name { font-size: 13px; font-weight: 700; line-height: 1.18; }
     .app-drug-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
     .app-rhythm {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 3px;
-      margin: 7px 0 6px;
+      margin: 6px 0 5px;
     }
     .app-day {
       text-align: center;
-      padding: 4px 0;
+      padding: 3.5px 0;
       border-radius: 8px;
-      font-size: 9px;
+      font-size: 10px;
       background: rgba(120, 120, 128, 0.08);
       color: var(--muted);
-      line-height: 1.2;
+      line-height: 1.18;
     }
-    .app-day b { display: block; font-size: 10.5px; color: var(--ink); }
+    .app-day b { display: block; font-size: 11px; color: var(--ink); }
     .app-day.is-on {
       background: var(--accent);
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
     }
     .app-day.is-on b { color: #FFFFFF; }
     .app-hairline {
       height: 1px;
       background: var(--border);
-      margin: 6px 0;
+      margin: 5px 0;
     }
     .app-cta-btn {
       width: 100%;
-      padding: 6.5px 9px;
+      padding: 6px 9px;
       border-radius: 9px;
       background: var(--accent);
       color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       text-align: center;
     }
     .app-cta-btn.is-done {
       background: var(--med-green-soft);
-      color: var(--med-green);
+      color: var(--med-green-deep);
     }
     .app-slot-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 0;
+      padding: 4.5px 0;
       border-top: 1px solid var(--border);
-      font-size: 10.5px;
+      font-size: 11px;
     }
     .app-slot-row:first-child { border-top: 0; padding-top: 1px; }
     .app-slot-pill {
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
       background: var(--accent);
       color: #FFFFFF;
     }
     .app-slot-pill.is-done {
       background: var(--med-green-soft);
-      color: var(--med-green);
+      color: var(--med-green-deep);
     }
     .app-summary-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 7px;
-      padding: 5px 0;
+      padding: 4.5px 0;
     }
     .app-summary-row + .app-summary-row {
       border-top: 1px solid var(--border);
@@ -904,7 +906,7 @@
       align-items: center;
       padding: 2px 7px;
       border-radius: 999px;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -912,7 +914,7 @@
       background: #FFFFFF;
       color: #111827;
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 6.5px 9.5px;
       border: 1px solid rgba(29, 29, 31, 0.08);
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045);
       display: flex;
@@ -928,13 +930,13 @@
     .duo-kpi-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 5.5px;
     }
     .duo-kpi-tile {
       background: #FFFFFF;
       border: 1px solid rgba(29, 29, 31, 0.055);
       border-radius: 11px;
-      padding: 6.5px 6px;
+      padding: 5.5px 5px;
       text-align: center;
       box-shadow: 0 1px 5px rgba(0, 0, 0, 0.03);
     }
@@ -944,17 +946,17 @@
       box-shadow: none;
     }
     .duo-kpi-v {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
     }
     .duo-kpi-l {
-      font-size: 8.5px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 1.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -994,7 +996,7 @@
       background: #FFFFFF;
       border: 1px solid rgba(29, 29, 31, 0.055);
       border-radius: 12px;
-      padding: 5.5px 9px 6px;
+      padding: 5.5px 9.5px;
       box-shadow: 0 1px 5px rgba(0, 0, 0, 0.03);
     }
     :root[data-theme="dark"] .duo-other-card {
@@ -1003,12 +1005,12 @@
       box-shadow: none;
     }
     .duo-other-kicker {
-      font-size: 7.8px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 3.5px;
+      margin-bottom: 3px;
     }
     .duo-other-row {
       display: flex;
@@ -1017,12 +1019,12 @@
       gap: 7px;
     }
     .duo-chk-badge {
-      width: 19px;
-      height: 19px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: var(--med-green-soft);
       color: var(--med-green-deep);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -1035,7 +1037,7 @@
       background: #FFFFFF;
       border: 1px solid rgba(29, 29, 31, 0.055);
       border-radius: 11px;
-      padding: 6.5px 9px 7px;
+      padding: 6px 9px 6.5px;
       box-shadow: 0 1px 5px rgba(0, 0, 0, 0.03);
     }
     :root[data-theme="dark"] .duo-ribbon-card {
@@ -1048,18 +1050,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 5px;
-      font-size: 9px;
+      margin-bottom: 4.5px;
+      font-size: 10px;
       font-weight: 700;
     }
     .duo-ribbon-pill {
       display: inline-flex;
       align-items: center;
-      padding: 1.5px 6.5px;
+      padding: 1.5px 7px;
       border-radius: 99px;
       background: var(--med-green-soft);
       color: var(--med-green-deep);
-      font-size: 8.5px;
+      font-size: 9.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -1086,45 +1088,45 @@
       background: var(--med-green-soft);
       z-index: 0;
     }
-    .mr-band.is-start { left: calc(50% - 8px); border-top-left-radius: 99px; border-bottom-left-radius: 99px; }
-    .mr-band.is-end { right: calc(50% - 8px); border-top-right-radius: 99px; border-bottom-right-radius: 99px; }
-    .mr-band.is-solo { left: calc(50% - 8px); right: calc(50% - 8px); border-radius: 99px; }
+    .mr-band.is-start { left: calc(50% - 8.5px); border-top-left-radius: 99px; border-bottom-left-radius: 99px; }
+    .mr-band.is-end { right: calc(50% - 8.5px); border-top-right-radius: 99px; border-bottom-right-radius: 99px; }
+    .mr-band.is-solo { left: calc(50% - 8.5px); right: calc(50% - 8.5px); border-radius: 99px; }
     .mr-core {
       position: relative;
       z-index: 1;
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 8px;
+      font-size: 9.5px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
     }
     .mr-core.is-done { color: var(--med-green-deep); font-weight: 700; }
     .mr-core.is-shot {
-      width: 18px; height: 18px;
+      width: 19px; height: 19px;
       background: var(--med-green);
       color: #FFFFFF; font-weight: 800;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
     .mr-core.is-today {
-      width: 18px; height: 18px;
+      width: 19px; height: 19px;
       background: var(--accent);
       color: #FFFFFF; font-weight: 800;
       box-shadow: 0 2px 6px rgba(0, 122, 255, 0.36);
     }
     .mr-core.is-plan {
       background: var(--surface);
-      border: 1.2px dashed var(--accent);
+      border: 1.3px dashed var(--accent);
       color: var(--accent); font-weight: 700;
     }
     .mr-core.is-visit {
-      width: 18px; height: 18px;
+      width: 19px; height: 19px;
       background: var(--med-violet-soft);
-      border: 1.2px solid var(--med-violet);
+      border: 1.3px solid var(--med-violet);
       color: var(--med-violet); font-weight: 700;
     }
     .mr-core.is-missed {
@@ -1132,42 +1134,79 @@
       color: var(--med-rose); font-weight: 700;
     }
 
-    /* Compact v90 styles inside iPhone Pro (Slide 2) */
-    .pro-rib-strip {
+    /* Duo compact inline ribbon (used in BP Left card) */
+    .duo-inline-rib {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      margin: 3.5px 0 4px;
+      margin: 2px 0 5px;
     }
-    .pro-rib-strip .mr-cell { height: 15px; }
-    .pro-rib-strip .mr-band { top: 2.5px; bottom: 2.5px; }
-    .pro-rib-strip .mr-band.is-start { left: calc(50% - 6.5px); }
-    .pro-rib-strip .mr-band.is-end { right: calc(50% - 6.5px); }
-    .pro-rib-strip .mr-band.is-solo { left: calc(50% - 6.5px); right: calc(50% - 6.5px); }
-    .pro-rib-strip .mr-core { width: 13px; height: 13px; font-size: 6.8px; }
-    .pro-rib-strip .mr-core.is-shot,
-    .pro-rib-strip .mr-core.is-today,
-    .pro-rib-strip .mr-core.is-visit { width: 14.5px; height: 14.5px; }
-    .pro-other-row {
-      background: #FFFFFF;
-      border: 1px solid rgba(29, 29, 31, 0.055);
-      border-radius: 10px;
-      padding: 4px 7px;
+    .duo-inline-rib .mr-cell { height: 17px; }
+    .duo-inline-rib .mr-core { width: 15px; height: 15px; font-size: 9px; }
+    .duo-inline-rib .mr-core.is-shot,
+    .duo-inline-rib .mr-core.is-today,
+    .duo-inline-rib .mr-core.is-visit { width: 17px; height: 17px; }
+
+    /* Spacious v90 Rhythm Ribbon & Multi-Meds inside 302x616 iPhone Pro (Slide 2) */
+    .pro-rib-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
+      margin: 10px 0 6px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .pro-rib-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin: 2px 0 11px;
+    }
+    .pro-rib-strip .mr-cell { height: 28px; }
+    .pro-rib-strip .mr-band { top: 4.5px; bottom: 4.5px; }
+    .pro-rib-strip .mr-band.is-start { left: calc(50% - 12px); }
+    .pro-rib-strip .mr-band.is-end { right: calc(50% - 12px); }
+    .pro-rib-strip .mr-band.is-solo { left: calc(50% - 12px); right: calc(50% - 12px); }
+    .pro-rib-strip .mr-core { width: 24px; height: 24px; font-size: 11px; }
+    .pro-rib-strip .mr-core.is-shot,
+    .pro-rib-strip .mr-core.is-today,
+    .pro-rib-strip .mr-core.is-visit { width: 26px; height: 26px; font-size: 11px; }
+    .pro-other-row {
+      background: #FFFFFF;
+      border: 1px solid rgba(29, 29, 31, 0.055);
+      border-radius: 15px;
+      padding: 9px 12px;
+      box-shadow: 0 1.5px 6px rgba(0, 0, 0, 0.035);
+      display: flex;
+      flex-direction: column;
       gap: 5px;
     }
     :root[data-theme="dark"] .pro-other-row {
       background: #171A22;
       border-color: rgba(255, 255, 255, 0.075);
+      box-shadow: none;
+    }
+    .pro-other-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .pro-other-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .pro-chk-mini {
-      width: 14px;
-      height: 14px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--med-green-soft);
       color: var(--med-green-deep);
-      font-size: 8.5px;
+      font-size: 12.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -1190,18 +1229,19 @@
     .pdf-a4-ln { height: 2px; border-radius: 2px; background: #CBD5E1; width: 100%; }
     .pdf-a4-ln.short { width: 65%; }
 
-    /* ============ SLIDE 2: TITANIUM IPHONE PRO ============ */
+    /* ============ SLIDE 2: TITANIUM IPHONE PRO (302x622) ============ */
     .pro-viewport {
       width: 100%;
-      height: var(--stage-h, 444px);
+      height: var(--stage-h, 622px);
+      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       justify-content: center;
       align-items: center;
       position: relative;
     }
     .pro-scale-wrap {
-      width: 222px;
-      height: 444px;
+      width: 302px;
+      height: 622px;
       transform: scale(var(--pro-scale, 1));
       transform-origin: center center;
       position: relative;
@@ -1210,65 +1250,65 @@
     .pro-floor-shadow {
       position: absolute;
       left: 50%;
-      bottom: -20px;
-      width: 210px;
-      height: 36px;
+      bottom: -24px;
+      width: 280px;
+      height: 44px;
       transform: translateX(-50%);
       border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
-      filter: blur(13px);
+      filter: blur(15px);
       pointer-events: none;
     }
     :root[data-theme="dark"] .pro-floor-shadow {
       background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
     }
     .pro-device {
-      width: 222px;
-      height: 444px;
-      padding: 3px;
-      border-radius: 46px;
+      width: 302px;
+      height: 622px;
+      padding: 3.5px;
+      border-radius: 56px;
       background: linear-gradient(155deg, #8B8882 0%, #575551 24%, #3D3C39 54%, #6E6B66 82%, #928F89 100%);
       box-shadow:
-        inset 0 0 0 0.9px rgba(255, 255, 255, 0.30),
-        0 24px 52px rgba(0, 0, 0, 0.22);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.30),
+        0 28px 60px rgba(0, 0, 0, 0.22);
       position: relative;
       box-sizing: border-box;
     }
     :root[data-theme="dark"] .pro-device {
       background: linear-gradient(155deg, #747884 0%, #444852 28%, #2E3139 58%, #5D616C 86%, #7C808C 100%);
       box-shadow:
-        inset 0 0 0 0.9px rgba(255, 255, 255, 0.22),
-        0 26px 56px rgba(0, 0, 0, 0.56);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+        0 30px 64px rgba(0, 0, 0, 0.56);
     }
     .pro-btn {
       position: absolute;
-      width: 2.4px;
+      width: 3px;
       background: linear-gradient(180deg, #98948E 0%, #5A5854 50%, #7C7973 100%);
       pointer-events: none;
     }
     :root[data-theme="dark"] .pro-btn {
       background: linear-gradient(180deg, #7C808C 0%, #3E424B 50%, #646874 100%);
     }
-    .pro-btn.is-left { left: -2.4px; border-radius: 2px 0 0 2px; }
-    .pro-btn.is-right { right: -2.4px; border-radius: 0 2px 2px 0; }
-    .pro-btn.b-act { top: 82px; height: 18px; }
-    .pro-btn.b-vol1 { top: 112px; height: 34px; }
-    .pro-btn.b-vol2 { top: 154px; height: 34px; }
-    .pro-btn.b-pwr { top: 126px; height: 50px; }
-    .pro-btn.b-cam { top: 286px; height: 34px; opacity: 0.75; }
+    .pro-btn.is-left { left: -3px; border-radius: 2px 0 0 2px; }
+    .pro-btn.is-right { right: -3px; border-radius: 0 2px 2px 0; }
+    .pro-btn.b-act { top: 112px; height: 24px; }
+    .pro-btn.b-vol1 { top: 152px; height: 46px; }
+    .pro-btn.b-vol2 { top: 208px; height: 46px; }
+    .pro-btn.b-pwr { top: 170px; height: 68px; }
+    .pro-btn.b-cam { top: 392px; height: 46px; opacity: 0.75; }
 
     .pro-bezel {
       width: 100%;
       height: 100%;
-      padding: 6.5px;
-      border-radius: 43px;
+      padding: 8px;
+      border-radius: 52.5px;
       background: #07080B;
       box-sizing: border-box;
     }
     .pro-oled {
       width: 100%;
       height: 100%;
-      border-radius: 36.5px;
+      border-radius: 44.5px;
       background: #F6F7FA;
       color: #1D1D1F;
       overflow: hidden;
@@ -1283,23 +1323,23 @@
     }
     .pro-island {
       position: absolute;
-      top: 9px;
+      top: 11px;
       left: 50%;
       transform: translateX(-50%);
-      width: 64px;
-      height: 19px;
+      width: 84px;
+      height: 24px;
       border-radius: 999px;
       background: #050608;
       z-index: 6;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 6px;
-      box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.08);
+      padding-right: 8px;
+      box-shadow: inset 0 0 0 0.7px rgba(255, 255, 255, 0.08);
     }
     .pro-island-lens {
-      width: 7.5px;
-      height: 7.5px;
+      width: 9.5px;
+      height: 9.5px;
       border-radius: 50%;
       background: radial-gradient(circle at 36% 34%, rgba(124, 146, 255, 0.62) 0%, rgba(92, 68, 214, 0.28) 32%, #0C0E16 68%, #040507 100%);
     }
@@ -1307,20 +1347,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 15px 4px;
-      font-size: 9.5px;
+      padding: 15px 22px 6px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      opacity: 0.82;
+      opacity: 0.86;
       flex-shrink: 0;
     }
     .pro-body {
       flex: 1;
       min-height: 0;
-      padding: 2px 9px 4px;
+      padding: 4px 13px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4.5px;
+      gap: 9px;
       overflow: hidden;
     }
     .pro-hdr {
@@ -1330,75 +1370,36 @@
       padding: 0 2px;
     }
     .pro-hdr-t {
-      font-size: 14px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.1;
     }
     .pro-hdr-k {
-      font-size: 8px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--muted);
     }
     .pro-card {
       background: #FFFFFF;
-      border-radius: 12px;
-      padding: 6.5px 8.5px;
+      border-radius: 16px;
+      padding: 11px 12px;
       border: 1px solid rgba(29, 29, 31, 0.055);
-      box-shadow: 0 1.5px 6px rgba(0, 0, 0, 0.035);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     :root[data-theme="dark"] .pro-card {
       background: #171A22;
       border-color: rgba(255, 255, 255, 0.075);
       box-shadow: none;
     }
-    .pro-week {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2.5px;
-      margin: 5px 0 4.5px;
-    }
-    .pro-wday {
-      text-align: center;
-      padding: 2.5px 0;
-      border-radius: 6px;
-      font-size: 7px;
-      font-weight: 600;
-      background: rgba(120, 120, 128, 0.08);
-      color: var(--muted);
-      line-height: 1.15;
-    }
-    .pro-wday b {
-      display: block;
-      font-size: 8.5px;
-      color: var(--ink);
-    }
-    .pro-wday.is-on {
-      background: var(--accent);
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .pro-wday.is-on b { color: #FFFFFF; }
-    .pro-adh-strip {
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      gap: 2px;
-      align-items: end;
-      height: 13px;
-      margin: 4px 0 5px;
-    }
-    .pro-adh-strip span {
-      border-radius: 99px;
-      display: block;
-    }
     .pro-cta {
-      margin-top: 4px;
       width: 100%;
-      padding: 5px 6px;
-      border-radius: 7.5px;
+      padding: 9px 10px;
+      border-radius: 11px;
       background: var(--accent);
       color: #FFFFFF;
-      font-size: 9px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -1406,55 +1407,66 @@
     }
     .pro-cta.is-done {
       background: var(--med-green-soft);
-      color: var(--med-green);
+      color: var(--med-green-deep);
     }
     .pro-chart-svg svg {
-      height: 48px;
+      height: 82px;
       width: 100%;
       display: block;
     }
     .pro-pdf-row {
       background: #FFFFFF;
       border: 1px solid rgba(29, 29, 31, 0.08);
-      border-radius: 10px;
-      padding: 5.5px 7.5px;
+      border-radius: 15px;
+      padding: 9.5px 12px;
       display: flex;
       align-items: center;
-      gap: 6.5px;
+      gap: 10px;
+      box-shadow: 0 1.5px 6px rgba(0, 0, 0, 0.035);
     }
     :root[data-theme="dark"] .pro-pdf-row {
       background: #1B1F29;
       border-color: rgba(255, 255, 255, 0.10);
+      box-shadow: none;
     }
     .pro-tabbar {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 4.5px 4px 2px;
-      background: rgba(255, 255, 255, 0.86);
-      border-top: 0.5px solid rgba(29, 29, 31, 0.09);
+      padding: 7px 6px 4px;
+      background: rgba(255, 255, 255, 0.90);
+      border-top: 0.5px solid rgba(29, 29, 31, 0.10);
       backdrop-filter: blur(12px);
     }
     :root[data-theme="dark"] .pro-tabbar {
-      background: rgba(20, 22, 28, 0.90);
-      border-top-color: rgba(255, 255, 255, 0.10);
+      background: rgba(20, 22, 28, 0.92);
+      border-top-color: rgba(255, 255, 255, 0.11);
     }
     .pro-tab-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.5px;
-      font-size: 7.2px;
+      gap: 2.5px;
+      font-size: 10px;
       font-weight: 600;
-      color: var(--muted);
+      line-height: 1.1;
+      color: #6B7280;
     }
-    .pro-tab-item.is-active { color: var(--accent); }
+    :root[data-theme="dark"] .pro-tab-item {
+      color: #9CA3AF;
+    }
+    .pro-tab-item.is-active {
+      color: #007AFF;
+    }
+    :root[data-theme="dark"] .pro-tab-item.is-active {
+      color: #0A84FF;
+    }
     .pro-home-bar {
-      width: 74px;
-      height: 3.5px;
+      width: 104px;
+      height: 4px;
       border-radius: 999px;
       background: rgba(29, 29, 31, 0.24);
-      margin: 3px auto 5px;
+      margin: 5px auto 7px;
       flex-shrink: 0;
     }
     :root[data-theme="dark"] .pro-home-bar {
@@ -2673,7 +2685,7 @@
             s1L: "Feeling", s1V: "Calm, clear head", s1C: "Edit ›",
             s2L: "Blood pressure", s2V: "120/78 · 66 bpm", s2Badge: "Normal (≤120/80)", s2Ico: "bp",
             rightKicker: "TRENDS & RHYTHM", rightTitle: "BP & Rhythm",
-            chartTitle: "14d Morning / Evening", chartVal: "120/79 mmHg",
+            chartTitle: "Morning / Evening", chartVal: "120/79 mmHg",
             kpis: [["119/77","Morning","var(--med-green)"],["121/79","Evening","var(--ink)"],["66 bpm","Pulse","var(--accent)"]],
             ribTitle: "Rhythm Ribbon", ribStat: "12-day streak · 94%",
             pdfTitle: "Cardiology PDF · 1 A4", pdfSub: "Losartan + Bisoprolol · ≤120/80"
@@ -2695,7 +2707,7 @@
             s1L: "Самочувствие", s1V: "Спокойное, без жалоб", s1C: "Изм. ›",
             s2L: "Давление", s2V: "120/78 · 66 уд/мин", s2Badge: "Норма (≤120/80)", s2Ico: "bp",
             rightKicker: "ДИНАМИКА И РИТМ", rightTitle: "Давление и ритм",
-            chartTitle: "14д · Утро / Вечер", chartVal: "120/79 мм рт. ст.",
+            chartTitle: "Утро / Вечер", chartVal: "120/79 мм рт. ст.",
             kpis: [["119/77","Утро","var(--med-green)"],["121/79","Вечер","var(--ink)"],["66 уд/м","Пульс","var(--accent)"]],
             ribTitle: "Лента ритма", ribStat: "Серия 12 дн. · 94%",
             pdfTitle: "PDF кардиологу · 1 A4", pdfSub: "Losartan + Bisoprolol · ≤120/80"
@@ -2806,8 +2818,8 @@
               <line x1="8" y1="22" x2="218" y2="22" stroke="${aCol}" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="3 3"/>
               <line x1="8" y1="52" x2="218" y2="52" stroke="${gCol}" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="3 3"/>
               ${bars.map((b) => `<rect x="${b.x}" y="${b.y}" width="16" height="${b.h}" rx="8" fill="${b.c}" opacity="0.92"/>`).join("")}
-              <text x="10" y="66" font-size="8.5" fill="var(--muted)">120/80</text>
-              <text x="216" y="66" text-anchor="end" font-size="8.5" font-weight="700" fill="${gCol}">${lang === "ru" ? "Норма (≤120/80)" : "Normal (≤120/80)"}</text>
+              <text x="10" y="66" font-size="9.5" fill="var(--muted)">120/80</text>
+              <text x="216" y="66" text-anchor="end" font-size="9.5" font-weight="700" fill="${gCol}">${lang === "ru" ? "Норма (≤120/80)" : "Normal (≤120/80)"}</text>
             </svg>`;
         }
         if (scKey === "course") {
@@ -2821,7 +2833,7 @@
           return `
             <svg viewBox="0 0 226 70" width="100%" style="display:block">
               <line x1="8" y1="12" x2="218" y2="12" stroke="${bCol}" stroke-width="1.2" stroke-dasharray="4 3"/>
-              ${cols.map((c) => `<rect x="${c.x}" y="${54 - c.h}" width="24" height="${c.h}" rx="6.5" fill="${c.c}"/><text x="${c.x + 12}" y="67" text-anchor="middle" font-size="8.5" fill="var(--muted)">${c.lbl}</text>`).join("")}
+              ${cols.map((c) => `<rect x="${c.x}" y="${54 - c.h}" width="24" height="${c.h}" rx="6.5" fill="${c.c}"/><text x="${c.x + 12}" y="67" text-anchor="middle" font-size="9.5" fill="var(--muted)">${c.lbl}</text>`).join("")}
             </svg>`;
         }
         const gid = `duoWGrad_${theme}_${uid}`;
@@ -2839,9 +2851,9 @@
             <circle cx="10" cy="15" r="3.2" fill="${bCol}"/>
             <circle cx="110" cy="33" r="3.8" fill="${gCol}"/>
             <circle cx="216" cy="51" r="3.8" fill="${gCol}"/>
-            <text x="10" y="9.5" font-size="8.5" font-weight="700" fill="${bCol}">0.25 mg</text>
-            <text x="112" y="25" font-size="8.5" font-weight="700" fill="${gCol}">0.5 mg</text>
-            <text x="216" y="68" text-anchor="end" font-size="8.5" fill="var(--muted)">88.2 → 82.4</text>
+            <text x="10" y="10" font-size="9.5" font-weight="700" fill="${bCol}">0.25 mg</text>
+            <text x="112" y="25" font-size="9.5" font-weight="700" fill="${gCol}">0.5 mg</text>
+            <text x="216" y="68" text-anchor="end" font-size="9.5" fill="var(--muted)">88.2 → 82.4</text>
           </svg>`;
       }
 
@@ -2905,22 +2917,22 @@
         } else if (s.adhTitle) {
           middleHtml = `
             <div class="app-hairline"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;margin-bottom:4px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:3px">
               <span style="color:var(--muted);font-weight:600">${s.adhTitle}</span>
-              <span style="color:var(--med-green);font-weight:700">${s.adhTag}</span>
+              <span style="color:var(--med-green-deep);font-weight:700">${s.adhTag}</span>
             </div>
-            <div class="pro-rib-strip" style="margin:2px 0 6px" aria-hidden="true">${buildMiniRibbonRows("bp", true)}</div>
+            <div class="duo-inline-rib" aria-hidden="true">${buildMiniRibbonRows("bp", true)}</div>
             <div class="app-cta-btn${s.ctaDone ? " is-done" : ""}">${s.cta}</div>`;
         } else {
           middleHtml = `
             <div class="app-hairline"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;margin-bottom:2px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:2px">
               <span style="color:var(--muted);font-weight:600">${s.waveTitle}</span>
-              <span style="color:var(--med-green);font-weight:700">${s.waveTag}</span>
+              <span style="color:var(--med-green-deep);font-weight:700">${s.waveTag}</span>
             </div>
-            <svg viewBox="0 0 220 26" width="100%" style="display:block;margin-bottom:6px">
-              <path d="M4 21 C34 5, 72 4, 114 11 C154 17, 188 20, 216 23" fill="none" stroke="var(--med-green)" stroke-width="2.3" stroke-linecap="round"/>
-              <circle cx="38" cy="10" r="3.6" fill="var(--med-green)" stroke="var(--surface)" stroke-width="1.6"/>
+            <svg viewBox="0 0 220 22" width="100%" style="display:block;margin-bottom:5px">
+              <path d="M4 18 C34 4, 72 3, 114 9 C154 14, 188 17, 216 19" fill="none" stroke="var(--med-green)" stroke-width="2.3" stroke-linecap="round"/>
+              <circle cx="38" cy="8.5" r="3.4" fill="var(--med-green)" stroke="var(--surface)" stroke-width="1.6"/>
             </svg>
             <div class="app-cta-btn">${s.cta}</div>`;
         }
@@ -2930,10 +2942,10 @@
             <div class="duo-other-kicker">${s.otherKicker}</div>
             <div class="duo-other-row">
               <div style="display:flex;align-items:center;gap:7px;min-width:0">
-                ${renderGlassIcon(s.otherMed.ico, 24)}
+                ${renderGlassIcon(s.otherMed.ico, 25)}
                 <div style="min-width:0">
-                  <div style="font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.otherMed.title}</div>
-                  <div style="font-size:9px;color:var(--muted);line-height:1.2;margin-top:1px">${s.otherMed.sub}</div>
+                  <div style="font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.otherMed.title}</div>
+                  <div style="font-size:10px;color:var(--muted);line-height:1.2;margin-top:1px">${s.otherMed.sub}</div>
                 </div>
               </div>
               <span class="duo-chk-badge" aria-hidden="true">✓</span>
@@ -2941,25 +2953,25 @@
           </div>` : "";
 
         const summaryRowsHtml = s.otherMed ? `
-          <div class="app-card" style="padding:6px 10px">
-            <div class="app-summary-row" style="padding:2px 0">
+          <div class="app-card" style="padding:5.5px 9.5px">
+            <div class="app-summary-row" style="padding:1.5px 0">
               <div style="display:flex;align-items:center;gap:7px;min-width:0">
                 ${renderGlassIcon(s.s2Ico, 24)}
                 <div style="min-width:0">
-                  <div style="font-size:9px;color:var(--muted)">${s.s2L}</div>
-                  <div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
+                  <div style="font-size:10px;color:var(--muted)">${s.s2L}</div>
+                  <div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
                 </div>
               </div>
-              ${s.s2Badge ? `<span class="app-badge" style="font-size:8.5px;padding:2px 6px;background:var(--med-green-soft);color:var(--med-green-deep)">${s.s2Badge}</span>` : `<span style="font-size:9.5px;font-weight:600;color:var(--muted)">${s.s1V}</span>`}
+              ${s.s2Badge ? `<span class="app-badge" style="font-size:9.5px;padding:2px 6px;background:var(--med-green-soft);color:var(--med-green-deep)">${s.s2Badge}</span>` : `<span style="font-size:10px;font-weight:600;color:var(--muted)">${s.s1V}</span>`}
             </div>
           </div>` : `
-          <div class="app-card" style="padding:7px 10px">
+          <div class="app-card" style="padding:6.5px 10px">
             <div class="app-summary-row">
               <div style="display:flex;align-items:center;gap:8px;min-width:0">
                 ${renderGlassIcon("feel", 26)}
                 <div style="min-width:0">
-                  <div style="font-size:9.5px;color:var(--muted)">${s.s1L}</div>
-                  <div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s1V}</div>
+                  <div style="font-size:10px;color:var(--muted)">${s.s1L}</div>
+                  <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s1V}</div>
                 </div>
               </div>
               <span style="font-size:10.5px;font-weight:600;color:var(--accent)">${s.s1C}</span>
@@ -2968,8 +2980,8 @@
               <div style="display:flex;align-items:center;gap:8px;min-width:0">
                 ${renderGlassIcon(s.s2Ico, 26)}
                 <div style="min-width:0">
-                  <div style="font-size:9.5px;color:var(--muted)">${s.s2L}</div>
-                  <div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
+                  <div style="font-size:10px;color:var(--muted)">${s.s2L}</div>
+                  <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
                 </div>
               </div>
             </div>
@@ -3004,10 +3016,10 @@
             <span>9:41</span>
           </div>
           <div class="app-pane-h">${s.rightTitle}</div>
-          <div class="app-card" style="padding:7px 9.5px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
-              <span style="font-size:10px;font-weight:600;color:var(--muted)">${s.chartTitle}</span>
-              <strong style="font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums">${s.chartVal}</strong>
+          <div class="app-card" style="padding:6.5px 9.5px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
+              <span style="font-size:10.5px;font-weight:600;color:var(--muted)">${s.chartTitle}</span>
+              <strong style="font-size:13px;font-weight:800;font-variant-numeric:tabular-nums">${s.chartVal}</strong>
             </div>
             ${buildRightChartSvg(scenario, "duo")}
           </div>
@@ -3025,7 +3037,7 @@
             </div>
             <div class="mr-grid" aria-hidden="true">${buildMiniRibbonRows(scenario, false)}</div>
           </div>
-          <div class="app-pdf-mini" style="padding:6.5px 9px">
+          <div class="app-pdf-mini">
             <div class="pdf-a4-thumb" aria-hidden="true">
               <div class="pdf-a4-bar"></div>
               <div class="pdf-a4-ln"></div>
@@ -3033,72 +3045,79 @@
               <div class="pdf-a4-ln short"></div>
             </div>
             <div style="min-width:0;flex:1">
-              <div style="font-size:10.5px;font-weight:700">${s.pdfTitle}</div>
-              <div style="font-size:9px;color:var(--muted);margin-top:1px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
+              <div style="font-size:11.5px;font-weight:700">${s.pdfTitle}</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:1px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
             </div>
-            ${renderGlassIcon("pdf", 24)}
+            ${renderGlassIcon("pdf", 25)}
           </div>`;
 
-        // 4. Slide 2: Titanium iPhone Pro Live Steady v90 Screen
+        // 4. Slide 2: Titanium iPhone Pro Live Steady v90 Screen (Clean 4-block layout, no duplicate calendars)
         const proEl = document.getElementById("proScreenContent");
         if (proEl) {
-          const proCtaLabel = s.slots
-            ? `${s.slots[1].lbl} · ${s.slots[1].pill}`
-            : s.cta;
+          const proCtaLabel = s.slots ? `${s.slots[1].lbl} · ${s.slots[1].pill}` : s.cta;
           const proCtaDone = !s.slots && !!s.ctaDone;
-          const proOtherHtml = s.otherMed ? `
-            <div class="pro-other-row">
-              <div style="display:flex;align-items:center;gap:5.5px;min-width:0">
-                ${renderGlassIcon(s.otherMed.ico, 18)}
-                <div style="min-width:0">
-                  <div style="font-size:8.6px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.otherMed.title}</div>
-                  <div style="font-size:7.2px;color:var(--muted);line-height:1.15">${s.otherMed.sub}</div>
+
+          const proBlock2Html = s.otherMed
+            ? `<div class="pro-other-row">
+                <div class="pro-other-kicker">${s.otherKicker}</div>
+                <div class="pro-other-main">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                    ${renderGlassIcon(s.otherMed.ico, 30)}
+                    <div style="min-width:0">
+                      <div style="font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.otherMed.title}</div>
+                      <div style="font-size:10.5px;color:var(--muted);line-height:1.2;margin-top:1px">${s.otherMed.sub}</div>
+                    </div>
+                  </div>
+                  <span class="pro-chk-mini" aria-hidden="true">✓</span>
                 </div>
-              </div>
-              <span class="pro-chk-mini" aria-hidden="true">✓</span>
-            </div>` : "";
+              </div>`
+            : `<div class="pro-other-row">
+                <div class="pro-other-kicker">${s.slots ? s.slots[0].lbl : s.s2L}</div>
+                <div class="pro-other-main">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                    ${renderGlassIcon(s.s2Ico, 30)}
+                    <div style="min-width:0">
+                      <div style="font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.slots ? s.drugTitle : s.s2V}</div>
+                      <div style="font-size:10.5px;color:var(--muted);line-height:1.2;margin-top:1px">${s.slots ? s.slots[0].sub : s.s1V}</div>
+                    </div>
+                  </div>
+                  <span class="pro-chk-mini" aria-hidden="true">✓</span>
+                </div>
+              </div>`;
+
           proEl.innerHTML = `
             <div class="pro-hdr">
               <span class="pro-hdr-t">${s.leftTitle}</span>
               <span class="pro-hdr-k">${s.leftKicker}</span>
             </div>
             <div class="pro-card">
-              <div style="display:flex;align-items:center;gap:6.5px">
-                ${renderGlassIcon(s.drugIco, 24)}
+              <div style="display:flex;align-items:center;gap:9px">
+                ${renderGlassIcon(s.drugIco, 34)}
                 <div style="min-width:0;flex:1">
-                  <div style="font-size:10.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugTitle}</div>
-                  <div style="font-size:8.2px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugSub}</div>
+                  <div style="font-size:13.5px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugTitle}</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugSub}</div>
                 </div>
               </div>
-              <div class="pro-week">
-                ${s.days.map((d) => `<div class="pro-wday${d[2] ? " is-on" : ""}">${d[0]}<b>${d[1]}</b></div>`).join("")}
+              <div class="pro-rib-head">
+                <span style="color:var(--muted)">${s.ribTitle}</span>
+                <span class="duo-ribbon-pill" style="font-size:10px;padding:2px 8px">${s.ribStat}</span>
               </div>
               <div class="pro-rib-strip" aria-hidden="true">${buildMiniRibbonRows(scenario, true)}</div>
               <div class="pro-cta${proCtaDone ? " is-done" : ""}">${proCtaLabel}</div>
             </div>
-            ${proOtherHtml}
-            <div class="pro-card" style="padding:5.5px 8px 4px">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:2px">
-                <span style="font-size:8.3px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.chartTitle}</span>
-                <strong style="font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap">${s.chartVal}</strong>
+            ${proBlock2Html}
+            <div class="pro-card" style="padding:10px 12px 8px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px">
+                <span style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.chartTitle}</span>
+                <strong style="font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap">${s.chartVal}</strong>
               </div>
               <div class="pro-chart-svg">${buildRightChartSvg(scenario, "pro")}</div>
             </div>
-            <div class="pro-card" style="padding:4.5px 7.5px;display:flex;align-items:center;justify-content:space-between;gap:5px">
-              <div style="display:flex;align-items:center;gap:5.5px;min-width:0">
-                ${renderGlassIcon(s.s2Ico, 18)}
-                <div style="min-width:0">
-                  <div style="font-size:7.4px;color:var(--muted);line-height:1.1">${s.s2L}</div>
-                  <div style="font-size:8.6px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
-                </div>
-              </div>
-              ${s.s2Badge ? `<span class="app-badge" style="font-size:7px;padding:1.5px 4.5px;background:var(--med-green-soft);color:var(--med-green-deep)">${s.s2Badge}</span>` : ""}
-            </div>
             <div class="pro-pdf-row">
-              ${renderGlassIcon("pdf", 21)}
+              ${renderGlassIcon("pdf", 32)}
               <div style="min-width:0;flex:1">
-                <div style="font-size:9px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfTitle}</div>
-                <div style="font-size:7.6px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
+                <div style="font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfTitle}</div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
               </div>
             </div>`;
         }
@@ -3108,10 +3127,10 @@
             ? ["Сегодня", "Динамика", "Журнал", "Курс"]
             : ["Today", "Trends", "Journal", "Course"];
           const svgs = [
-            `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
-            `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
-            `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
-            `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`
+            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
+            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
+            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`
           ];
           proTabbarEl.innerHTML = tabs.map((lbl, i) => `
             <span class="pro-tab-item${i === 0 ? " is-active" : ""}">
@@ -3210,13 +3229,16 @@
         if (carouselDeviceLblEl) {
           carouselDeviceLblEl.textContent = SLIDE_NAMES[activeSlide];
         }
+        updateDuoScale();
       }
 
       function updateDuoScale() {
         const vw = window.innerWidth;
         const duoScale = vw >= 680 ? 1 : Math.max(0.50, Math.min(1, (vw - 44) / 596));
-        const proScale = vw >= 680 ? 1 : Math.max(0.68, Math.min(1, (vw - 80) / 360));
-        const stageH = Math.round(Math.max(410 * duoScale, 444 * proScale));
+        const proScale = vw >= 680 ? 1 : Math.max(0.76, Math.min(0.94, (vw - 74) / 302));
+        const stageH = activeSlide === 1
+          ? Math.round(622 * proScale)
+          : Math.round(410 * duoScale);
         document.documentElement.style.setProperty("--duo-scale", duoScale.toFixed(3));
         document.documentElement.style.setProperty("--pro-scale", proScale.toFixed(3));
         document.documentElement.style.setProperty("--stage-h", `${stageH}px`);
