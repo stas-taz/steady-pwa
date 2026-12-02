@@ -458,20 +458,20 @@
       text-align: left;
     }
 
-    /* ============ 3D IPHONE DUO STAGE (v3 SEAMLESS BOOK-FOLD) ============ */
+    /* ============ 3D IPHONE DUO STAGE (v4 REAL RETINA SPLIT-VIEW BOOK-FOLD) ============ */
     .duo-viewport {
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: var(--stage-h, 410px);
+      height: var(--stage-h, 440px);
       transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
       overflow: visible;
     }
     .duo-scale-wrap {
       width: 590px;
-      height: 410px;
+      height: 440px;
       transform: scale(var(--duo-scale));
       transform-origin: center center;
       perspective: 2200px;
@@ -489,7 +489,7 @@
       --right-seam-bezel: 4px;
       --right-seam-oled: 2px;
       width: 590px;
-      height: 410px;
+      height: 440px;
       position: relative;
       transform-style: preserve-3d;
       transform: translateX(var(--shift)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
@@ -521,9 +521,9 @@
       background: linear-gradient(180deg, #6E7380 0%, #3E424B 50%, #5E636F 100%);
       pointer-events: none;
     }
-    .duo-side-btn.btn-pwr { top: 102px; height: 48px; }
-    .duo-side-btn.btn-vol1 { top: 168px; height: 28px; }
-    .duo-side-btn.btn-vol2 { top: 204px; height: 28px; }
+    .duo-side-btn.btn-pwr { top: 108px; height: 50px; }
+    .duo-side-btn.btn-vol1 { top: 176px; height: 28px; }
+    .duo-side-btn.btn-vol2 { top: 212px; height: 28px; }
 
     /* Right Wing (Fixed Base: always opacity: 1, sits at translateZ(-2px) behind cover at 0°, meets left inner plane at 180°) */
     .duo-wing-right,
@@ -532,7 +532,7 @@
       left: 295px;
       top: 0;
       width: 295px;
-      height: 410px;
+      height: 440px;
       padding: 2.5px 2.5px 2.5px 0;
       border-radius: var(--right-seam-outer) 42px 42px var(--right-seam-outer);
       background: linear-gradient(180deg, #5F6470 0%, #3C4049 50%, #555A65 100%);
@@ -552,7 +552,7 @@
       left: 295px;
       top: 0;
       width: 295px;
-      height: 410px;
+      height: 440px;
       transform-origin: 0px 50%;
       transform-style: preserve-3d;
       transform: rotateY(calc(var(--angle) * -1));
@@ -565,7 +565,7 @@
       top: 0;
       left: 0;
       width: 295px;
-      height: 410px;
+      height: 440px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       box-sizing: border-box;
@@ -1229,10 +1229,43 @@
     .pdf-a4-ln { height: 2px; border-radius: 2px; background: #CBD5E1; width: 100%; }
     .pdf-a4-ln.short { width: 65%; }
 
-    /* ============ SLIDE 2: TITANIUM IPHONE PRO (302x622) ============ */
+    /* Real Retina WebP Screenshot Panes inside iPhone Duo (572x422 OLED = exact 840x620 ratio, 0px center seam) */
+    .duo-shot-pane {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F2F2F7;
+    }
+    :root[data-theme="dark"] .duo-shot-pane {
+      background: #000000;
+    }
+    .duo-shot-img {
+      position: absolute;
+      top: 0;
+      width: 572px;
+      height: 422px;
+      max-width: none;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .duo-shot-img.is-left {
+      left: 0;
+    }
+    .duo-shot-img.is-right {
+      left: -286px;
+    }
+    .duo-shot-img.is-fading {
+      opacity: 0.32;
+    }
+
+    /* ============ SLIDE 2: TITANIUM IPHONE PRO (294x641, exact 390x844 Retina screenshot) ============ */
     .pro-viewport {
       width: 100%;
-      height: var(--stage-h, 622px);
+      height: var(--stage-h, 641px);
       transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       justify-content: center;
@@ -1240,8 +1273,8 @@
       position: relative;
     }
     .pro-scale-wrap {
-      width: 302px;
-      height: 622px;
+      width: 294px;
+      height: 641px;
       transform: scale(var(--pro-scale, 1));
       transform-origin: center center;
       position: relative;
@@ -1251,7 +1284,7 @@
       position: absolute;
       left: 50%;
       bottom: -24px;
-      width: 280px;
+      width: 274px;
       height: 44px;
       transform: translateX(-50%);
       border-radius: 50%;
@@ -1263,10 +1296,10 @@
       background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
     }
     .pro-device {
-      width: 302px;
-      height: 622px;
+      width: 294px;
+      height: 641px;
       padding: 3.5px;
-      border-radius: 56px;
+      border-radius: 55px;
       background: linear-gradient(155deg, #8B8882 0%, #575551 24%, #3D3C39 54%, #6E6B66 82%, #928F89 100%);
       box-shadow:
         inset 0 0 0 1px rgba(255, 255, 255, 0.30),
@@ -1295,21 +1328,21 @@
     .pro-btn.b-vol1 { top: 152px; height: 46px; }
     .pro-btn.b-vol2 { top: 208px; height: 46px; }
     .pro-btn.b-pwr { top: 170px; height: 68px; }
-    .pro-btn.b-cam { top: 392px; height: 46px; opacity: 0.75; }
+    .pro-btn.b-cam { top: 400px; height: 46px; opacity: 0.75; }
 
     .pro-bezel {
       width: 100%;
       height: 100%;
       padding: 8px;
-      border-radius: 52.5px;
+      border-radius: 51.5px;
       background: #07080B;
       box-sizing: border-box;
     }
     .pro-oled {
       width: 100%;
       height: 100%;
-      border-radius: 44.5px;
-      background: #F6F7FA;
+      border-radius: 43.5px;
+      background: #F2F2F7;
       color: #1D1D1F;
       overflow: hidden;
       position: relative;
@@ -1318,28 +1351,28 @@
       text-align: left;
     }
     :root[data-theme="dark"] .pro-oled {
-      background: #0D0F14;
+      background: #000000;
       color: #F5F5F7;
     }
     .pro-island {
       position: absolute;
-      top: 11px;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: 84px;
-      height: 24px;
+      width: 78px;
+      height: 22px;
       border-radius: 999px;
       background: #050608;
       z-index: 6;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 8px;
+      padding-right: 7px;
       box-shadow: inset 0 0 0 0.7px rgba(255, 255, 255, 0.08);
     }
     .pro-island-lens {
-      width: 9.5px;
-      height: 9.5px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: radial-gradient(circle at 36% 34%, rgba(124, 146, 255, 0.62) 0%, rgba(92, 68, 214, 0.28) 32%, #0C0E16 68%, #040507 100%);
     }
@@ -1347,130 +1380,56 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 15px 22px 6px;
-      font-size: 12px;
+      height: 32px;
+      padding: 10px 21px 0;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      opacity: 0.86;
+      background: #F2F2F7;
+      color: #1D1D1F;
       flex-shrink: 0;
+      z-index: 4;
     }
-    .pro-body {
+    :root[data-theme="dark"] .pro-status {
+      background: #000000;
+      color: #F5F5F7;
+    }
+    .pro-shot-wrap {
+      position: relative;
       flex: 1;
       min-height: 0;
-      padding: 4px 13px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      overflow: hidden;
-    }
-    .pro-hdr {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      padding: 0 2px;
-    }
-    .pro-hdr-t {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-    }
-    .pro-hdr-k {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .pro-card {
-      background: #FFFFFF;
-      border-radius: 16px;
-      padding: 11px 12px;
-      border: 1px solid rgba(29, 29, 31, 0.055);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-    :root[data-theme="dark"] .pro-card {
-      background: #171A22;
-      border-color: rgba(255, 255, 255, 0.075);
-      box-shadow: none;
-    }
-    .pro-cta {
       width: 100%;
-      padding: 9px 10px;
-      border-radius: 11px;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      background: inherit;
     }
-    .pro-cta.is-done {
-      background: var(--med-green-soft);
-      color: var(--med-green-deep);
-    }
-    .pro-chart-svg svg {
-      height: 82px;
+    .pro-shot-img {
       width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
       display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      transition: opacity 180ms ease;
     }
-    .pro-pdf-row {
-      background: #FFFFFF;
-      border: 1px solid rgba(29, 29, 31, 0.08);
-      border-radius: 15px;
-      padding: 9.5px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 1.5px 6px rgba(0, 0, 0, 0.035);
-    }
-    :root[data-theme="dark"] .pro-pdf-row {
-      background: #1B1F29;
-      border-color: rgba(255, 255, 255, 0.10);
-      box-shadow: none;
-    }
-    .pro-tabbar {
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 7px 6px 4px;
-      background: rgba(255, 255, 255, 0.90);
-      border-top: 0.5px solid rgba(29, 29, 31, 0.10);
-      backdrop-filter: blur(12px);
-    }
-    :root[data-theme="dark"] .pro-tabbar {
-      background: rgba(20, 22, 28, 0.92);
-      border-top-color: rgba(255, 255, 255, 0.11);
-    }
-    .pro-tab-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2.5px;
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 1.1;
-      color: #6B7280;
-    }
-    :root[data-theme="dark"] .pro-tab-item {
-      color: #9CA3AF;
-    }
-    .pro-tab-item.is-active {
-      color: #007AFF;
-    }
-    :root[data-theme="dark"] .pro-tab-item.is-active {
-      color: #0A84FF;
+    .pro-shot-img.is-fading {
+      opacity: 0.32;
     }
     .pro-home-bar {
-      width: 104px;
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      transform: translateX(-50%);
+      width: 98px;
       height: 4px;
       border-radius: 999px;
       background: rgba(29, 29, 31, 0.24);
-      margin: 5px auto 7px;
-      flex-shrink: 0;
+      z-index: 6;
+      pointer-events: none;
     }
     :root[data-theme="dark"] .pro-home-bar {
-      background: rgba(255, 255, 255, 0.30);
+      background: rgba(255, 255, 255, 0.34);
     }
 
     /* ============ SCENARIO SWITCHER ============ */
@@ -2079,7 +2038,9 @@
                               <div class="oled" id="duoRightPanel">
                                 <div class="duo-crease-shadow-right" id="creaseRight"></div>
                                 <div class="duo-crease-glint" id="creaseGlint"></div>
-                                <div class="app-pane" id="duoRightContent"></div>
+                                <div class="duo-shot-pane" id="duoRightContent">
+                                  <img id="duoRightImg" class="duo-shot-img is-right" src="assets/mockups/duo_glp_light_en.webp" alt="Steady Split View trends" width="1680" height="1240" decoding="async" />
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -2101,7 +2062,9 @@
                               <div class="bezel">
                                 <div class="oled">
                                   <div class="duo-crease-shadow-left" id="creaseLeft"></div>
-                                  <div class="app-pane" id="duoLeftContent"></div>
+                                  <div class="duo-shot-pane" id="duoLeftContent">
+                                    <img id="duoLeftImg" class="duo-shot-img is-left" src="assets/mockups/duo_glp_light_en.webp" alt="Steady Split View today" width="1680" height="1240" decoding="async" />
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -2131,8 +2094,9 @@
                                 <span>9:41</span>
                                 <span>5G · 98%</span>
                               </div>
-                              <div class="pro-body" id="proScreenContent"></div>
-                              <div class="pro-tabbar" id="proTabbar" aria-hidden="true"></div>
+                              <div class="pro-shot-wrap" id="proScreenContent">
+                                <img id="proScreenImg" class="pro-shot-img" src="assets/mockups/pro_glp_light_en.webp" alt="Steady on iPhone Pro" width="780" height="1688" decoding="async" />
+                              </div>
                               <div class="pro-home-bar" aria-hidden="true"></div>
                             </div>
                           </div>
@@ -2160,9 +2124,9 @@
               </div>
 
               <div class="scenario-seg" role="tablist" aria-label="Preview scenario">
-                <button type="button" class="is-active" data-scenario="glp1" role="tab" aria-selected="true" data-i18n="sc_glp1">Ozempic · Diabetes</button>
+                <button type="button" class="is-active" data-scenario="glp" role="tab" aria-selected="true" data-i18n="sc_glp">Ozempic · Diabetes</button>
                 <button type="button" data-scenario="bp" role="tab" aria-selected="false" data-i18n="sc_bp">Blood pressure</button>
-                <button type="button" data-scenario="course" role="tab" aria-selected="false" data-i18n="sc_course">5-day course</button>
+                <button type="button" data-scenario="cal" role="tab" aria-selected="false" data-i18n="sc_cal">Rhythm Calendar</button>
               </div>
             </div>
           </div>
@@ -2358,7 +2322,7 @@
         ? qs.get("theme")
         : ((savedTheme === "dark" || savedTheme === "light") ? savedTheme : "light");
 
-      let scenario = "glp1";
+      let scenario = "glp";
       let installTab = "iphone";
       let angle = 0;
       let animRaf = null;
@@ -2423,9 +2387,9 @@
           unfold: "Unfold",
           slider_folded: "Folded",
           slider_unfolded: "Unfolded",
-          sc_glp1: "Ozempic · Diabetes",
+          sc_glp: "Ozempic · Diabetes",
           sc_bp: "Blood pressure",
-          sc_course: "5-day course",
+          sc_cal: "Rhythm Calendar",
           tap_unfold: "Tap to unfold",
           hl_eyebrow: "Get the highlights",
           hl_title: "Designed for calm clinical clarity.",
@@ -2530,9 +2494,9 @@
           unfold: "Разложить",
           slider_folded: "Сложен",
           slider_unfolded: "Разложен",
-          sc_glp1: "Ozempic · Диабет",
+          sc_glp: "Ozempic · Диабет",
           sc_bp: "Давление",
-          sc_course: "Курс 5 дн.",
+          sc_cal: "Календарь ритма",
           tap_unfold: "Нажмите, чтобы раскрыть",
           hl_eyebrow: "Главное",
           hl_title: "Спокойная клиническая ясность.",
@@ -2621,244 +2585,131 @@
       };
 
       const SCENARIOS = {
-        glp1: {
+        glp: {
           en: {
-            coverDate: "Monday, 30 Nov",
+            coverDate: "Wednesday, 2 Dec",
             coverIco: "shot",
-            coverTitle: "Ozempic · 0.5 mg",
+            coverTitle: "Ozempic · 1.0 mg",
             coverSub: "Weekly · + Amlodipine 5 mg",
-            coverK1V: "−5.8 kg", coverK1L: "12-week trend",
+            coverK1V: "−6.4 kg", coverK1L: "60-day trend",
             coverK2V: "12d · 94%", coverK2L: "Rhythm streak",
-            leftKicker: "MON 30 NOV", leftTitle: "Today",
-            drugIco: "shot", drugTitle: "Ozempic · 0.5 mg", drugSub: "Weekly · Day 1 of 7",
-            days: [["M","30",1],["T","1",0],["W","2",0],["T","3",0],["F","4",0],["S","5",0],["S","6",0]],
-            waveTitle: "Medication level", waveTag: "Peak ~82%",
-            cta: "Log injection · Left abdomen", ctaDone: false,
-            otherKicker: "Other intakes",
-            otherMed: { ico: "pill_bp", title: "Amlodipine · 5 mg", sub: "Logged 08:15" },
-            s1L: "Feeling", s1V: "No complaints", s1C: "Edit ›",
-            s2L: "Latest check-in", s2V: "82.4 kg · 5.2 mmol/L", s2Ico: "weight",
-            rightKicker: "TRENDS & RHYTHM", rightTitle: "Weight & Rhythm",
-            chartTitle: "Weight by dose", chartVal: "−5.8 kg",
-            kpis: [["−5.8 kg","Weight","var(--med-green)"],["5.2","Fasting","var(--ink)"],["92%","In range","var(--med-green)"]],
-            ribTitle: "Rhythm Ribbon", ribStat: "12-day streak · 94%",
-            pdfTitle: "Doctor PDF · 1 page A4", pdfSub: "Ozempic + Amlodipine · −5.8 kg"
+            duoAlt: "Steady Split View — Today and Weight Trends",
+            proAlt: "Steady on iPhone Pro — Ozempic and Amlodipine Today"
           },
           ru: {
-            coverDate: "Понедельник, 30 нояб.",
+            coverDate: "Среда, 2 дек.",
             coverIco: "shot",
-            coverTitle: "Ozempic · 0.5 мг",
+            coverTitle: "Ozempic · 1.0 мг",
             coverSub: "1 раз/нед · + Amlodipine 5 мг",
-            coverK1V: "−5.8 кг", coverK1L: "Тренд за 12 нед.",
+            coverK1V: "−6.4 кг", coverK1L: "Тренд за 60 дн.",
             coverK2V: "12 дн. · 94%", coverK2L: "Серия ритма",
-            leftKicker: "ПН, 30 НОЯБ.", leftTitle: "Сегодня",
-            drugIco: "shot", drugTitle: "Ozempic · 0.5 мг", drugSub: "1 раз/нед · День 1 из 7",
-            days: [["Пн","30",1],["Вт","1",0],["Ср","2",0],["Чт","3",0],["Пт","4",0],["Сб","5",0],["Вс","6",0]],
-            waveTitle: "Уровень препарата", waveTag: "Пик ~82%",
-            cta: "Отметить укол · Живот слева", ctaDone: false,
-            otherKicker: "Другие приёмы",
-            otherMed: { ico: "pill_bp", title: "Amlodipine · 5 мг", sub: "Отмечено 08:15" },
-            s1L: "Самочувствие", s1V: "Без жалоб", s1C: "Изм. ›",
-            s2L: "Последний замер", s2V: "82.4 кг · 5.2 ммоль/л", s2Ico: "weight",
-            rightKicker: "ДИНАМИКА И РИТМ", rightTitle: "Динамика и ритм",
-            chartTitle: "Вес по дозам", chartVal: "−5.8 кг",
-            kpis: [["−5.8 кг","Вес","var(--med-green)"],["5.2","Натощак","var(--ink)"],["92%","В норме","var(--med-green)"]],
-            ribTitle: "Лента ритма", ribStat: "Серия 12 дн. · 94%",
-            pdfTitle: "PDF врачу · 1 лист A4", pdfSub: "Ozempic + Amlodipine · −5.8 кг"
+            duoAlt: "Steady Split View — Сегодня и Динамика веса",
+            proAlt: "Steady на iPhone Pro — Ozempic и Amlodipine на Сегодня"
           }
         },
         bp: {
           en: {
-            coverDate: "Monday, 30 Nov",
+            coverDate: "Wednesday, 2 Dec",
             coverIco: "pill_bp",
             coverTitle: "Losartan · 50 mg",
-            coverSub: "Daily · + Bisoprolol 2.5 mg",
-            coverK1V: "120/78", coverK1L: "Normal (≤120/80)",
-            coverK2V: "66 bpm", coverK2L: "Resting pulse",
-            leftKicker: "MON 30 NOV", leftTitle: "Today",
-            drugIco: "pill_bp", drugTitle: "Losartan · 50 mg", drugSub: "Daily · 1×/day · With food",
-            days: [["M","30",1],["T","1",0],["W","2",0],["T","3",0],["F","4",0],["S","5",0],["S","6",0]],
-            adhTitle: "Adherence · 14d", adhTag: "94% · 12d streak",
-            cta: "✓ Taken today · 50 mg", ctaDone: true,
-            otherKicker: "Other intakes",
-            otherMed: { ico: "pill_bp", title: "Bisoprolol · 2.5 mg", sub: "Logged 08:20" },
-            s1L: "Feeling", s1V: "Calm, clear head", s1C: "Edit ›",
-            s2L: "Blood pressure", s2V: "120/78 · 66 bpm", s2Badge: "Normal (≤120/80)", s2Ico: "bp",
-            rightKicker: "TRENDS & RHYTHM", rightTitle: "BP & Rhythm",
-            chartTitle: "Morning / Evening", chartVal: "120/79 mmHg",
-            kpis: [["119/77","Morning","var(--med-green)"],["121/79","Evening","var(--ink)"],["66 bpm","Pulse","var(--accent)"]],
-            ribTitle: "Rhythm Ribbon", ribStat: "12-day streak · 94%",
-            pdfTitle: "Cardiology PDF · 1 A4", pdfSub: "Losartan + Bisoprolol · ≤120/80"
+            coverSub: "Daily · 2×/day · BP & Pulse",
+            coverK1V: "116/75", coverK1L: "Normal (≤120/80)",
+            coverK2V: "64 bpm", coverK2L: "Resting pulse",
+            duoAlt: "Steady Split View — Losartan and Blood Pressure Trends",
+            proAlt: "Steady on iPhone Pro — Blood Pressure and Losartan"
           },
           ru: {
-            coverDate: "Понедельник, 30 нояб.",
+            coverDate: "Среда, 2 дек.",
             coverIco: "pill_bp",
             coverTitle: "Losartan · 50 мг",
-            coverSub: "Ежедневно · + Bisoprolol 2.5 мг",
-            coverK1V: "120/78", coverK1L: "Норма (≤120/80)",
-            coverK2V: "66 уд/м", coverK2L: "Пульс в покое",
-            leftKicker: "ПН, 30 НОЯБ.", leftTitle: "Сегодня",
-            drugIco: "pill_bp", drugTitle: "Losartan · 50 мг", drugSub: "Ежедневно · 1×/день · С едой",
-            days: [["Пн","30",1],["Вт","1",0],["Ср","2",0],["Чт","3",0],["Пт","4",0],["Сб","5",0],["Вс","6",0]],
-            adhTitle: "Регулярность · 14 дн.", adhTag: "94% · 12 дн.",
-            cta: "✓ Принято сегодня · 50 мг", ctaDone: true,
-            otherKicker: "Другие приёмы",
-            otherMed: { ico: "pill_bp", title: "Bisoprolol · 2.5 мг", sub: "Отмечено 08:20" },
-            s1L: "Самочувствие", s1V: "Спокойное, без жалоб", s1C: "Изм. ›",
-            s2L: "Давление", s2V: "120/78 · 66 уд/мин", s2Badge: "Норма (≤120/80)", s2Ico: "bp",
-            rightKicker: "ДИНАМИКА И РИТМ", rightTitle: "Давление и ритм",
-            chartTitle: "Утро / Вечер", chartVal: "120/79 мм рт. ст.",
-            kpis: [["119/77","Утро","var(--med-green)"],["121/79","Вечер","var(--ink)"],["66 уд/м","Пульс","var(--accent)"]],
-            ribTitle: "Лента ритма", ribStat: "Серия 12 дн. · 94%",
-            pdfTitle: "PDF кардиологу · 1 A4", pdfSub: "Losartan + Bisoprolol · ≤120/80"
+            coverSub: "Ежедневно · 2×/день · Давление",
+            coverK1V: "116/75", coverK1L: "Норма (≤120/80)",
+            coverK2V: "64 уд/м", coverK2L: "Пульс в покое",
+            duoAlt: "Steady Split View — Losartan и Динамика давления",
+            proAlt: "Steady на iPhone Pro — Давление и Losartan"
           }
         },
-        course: {
+        cal: {
           en: {
-            coverDate: "Monday, 30 Nov",
+            coverDate: "Wednesday, 2 Dec",
             coverIco: "pill",
-            coverTitle: "Amoxiclav · 875 mg",
-            coverSub: "Day 3 of 5 · 2×/day · With food",
-            coverK1V: "5 / 10", coverK1L: "Doses logged",
-            coverK2V: "20:30", coverK2L: "Next slot · Evening",
-            leftKicker: "MON 30 NOV", leftTitle: "Today",
-            drugIco: "pill", drugTitle: "Amoxiclav · 875 mg", drugSub: "Day 3 of 5 · 2×/day · With food",
-            days: [["M","30",1],["T","1",0],["W","2",0],["T","3",0],["F","4",0],["S","5",0],["S","6",0]],
-            slots: [
-              { lbl: "Morning · 08:30", sub: "875 mg · 1 tab", done: true, pill: "Taken ✓" },
-              { lbl: "Evening · 20:30", sub: "875 mg · With food", done: false, pill: "Log" }
-            ],
-            s1L: "Feeling", s1V: "Better today", s1C: "Edit ›",
-            s2L: "Course history", s2V: "Repeat past courses in 1 tap", s2Ico: "pill",
-            rightKicker: "COURSE & RHYTHM", rightTitle: "5-day schedule",
-            chartTitle: "Daily intake target", chartVal: "1,750 mg/day",
-            kpis: [["5 / 10","Doses","var(--med-green)"],["Day 3","of 5","var(--ink)"],["100%","On track","var(--accent)"]],
-            ribTitle: "Rhythm Ribbon", ribStat: "Day 3 of 5 · 100%",
-            pdfTitle: "Course PDF · 1 page A4", pdfSub: "Amoxiclav · 5d · 100% on track"
+            coverTitle: "Rhythm Ribbon",
+            coverSub: "Shots, daily pills & check-ins",
+            coverK1V: "12 days", coverK1L: "Active streak",
+            coverK2V: "93%", coverK2L: "Monthly rhythm",
+            duoAlt: "Steady Split View — Today and Rhythm Ribbon Calendar",
+            proAlt: "Steady on iPhone Pro — Monthly Rhythm Ribbon Calendar"
           },
           ru: {
-            coverDate: "Понедельник, 30 нояб.",
+            coverDate: "Среда, 2 дек.",
             coverIco: "pill",
-            coverTitle: "Амоксиклав · 875 мг",
-            coverSub: "День 3 из 5 · 2×/день · С едой",
-            coverK1V: "5 / 10", coverK1L: "Приёмов отмечено",
-            coverK2V: "20:30", coverK2L: "Следующий · Вечер",
-            leftKicker: "ПН, 30 НОЯБ.", leftTitle: "Сегодня",
-            drugIco: "pill", drugTitle: "Амоксиклав · 875 мг", drugSub: "День 3 из 5 · 2×/день · С едой",
-            days: [["Пн","30",1],["Вт","1",0],["Ср","2",0],["Чт","3",0],["Пт","4",0],["Сб","5",0],["Вс","6",0]],
-            slots: [
-              { lbl: "Утро · 08:30", sub: "875 мг · 1 табл.", done: true, pill: "Принято ✓" },
-              { lbl: "Вечер · 20:30", sub: "875 мг · С едой", done: false, pill: "Отметить" }
-            ],
-            s1L: "Самочувствие", s1V: "Заметно лучше", s1C: "Изм. ›",
-            s2L: "История курсов", s2V: "Повтор прошлого курса в 1 тап", s2Ico: "pill",
-            rightKicker: "КУРС И РИТМ", rightTitle: "Курс на 5 дней",
-            chartTitle: "Суточная доза", chartVal: "1 750 мг/день",
-            kpis: [["5 / 10","Приёмы","var(--med-green)"],["День 3","из 5","var(--ink)"],["100%","По плану","var(--accent)"]],
-            ribTitle: "Лента ритма", ribStat: "День 3 из 5 · 100%",
-            pdfTitle: "PDF по курсу · 1 лист A4", pdfSub: "Амоксиклав · 5 дн. · по плану"
+            coverTitle: "Лента ритма",
+            coverSub: "Уколы, таблетки и замеры",
+            coverK1V: "12 дн.", coverK1L: "Активная серия",
+            coverK2V: "93%", coverK2L: "Ритм за месяц",
+            duoAlt: "Steady Split View — Сегодня и Календарь Лента ритма",
+            proAlt: "Steady на iPhone Pro — Месячный календарь Лента ритма"
           }
         }
       };
 
-      function buildMiniRibbonRows(scKey, compact) {
-        // Each cell: [dayLabel, coreType, inRibbon]
-        // coreType: 'done' | 'shot' | 'today' | 'plan' | 'visit' | 'missed' | 'calm'
-        let rows;
-        if (scKey === "course") {
-          rows = compact
-            ? [[["28","done",1],["29","done",1],["30","today",1],["1","plan",0],["2","plan",0],["3","calm",0],["4","calm",0]]]
-            : [
-                [["23","calm",0],["24","calm",0],["25","calm",0],["26","calm",0],["27","calm",0],["28","done",1],["29","done",1]],
-                [["30","today",1],["1","plan",0],["2","plan",0],["3","calm",0],["4","calm",0],["5","calm",0],["6","calm",0]]
-              ];
-        } else if (scKey === "bp") {
-          rows = compact
-            ? [[["26","done",1],["27","done",1],["28","done",1],["29","done",1],["30","today",1],["1","calm",0],["5","visit",0]]]
-            : [
-                [["23","done",1],["24","done",1],["25","missed",0],["26","done",1],["27","done",1],["28","done",1],["29","done",1]],
-                [["30","today",1],["1","calm",0],["2","calm",0],["3","plan",0],["4","calm",0],["5","visit",0],["6","calm",0]]
-              ];
-        } else {
-          rows = compact
-            ? [[["26","shot",1],["27","done",1],["28","done",1],["29","done",1],["30","today",1],["3","plan",0],["5","visit",0]]]
-            : [
-                [["23","done",1],["24","done",1],["25","done",1],["26","shot",1],["27","done",1],["28","done",1],["29","done",1]],
-                [["30","today",1],["1","calm",0],["2","calm",0],["3","plan",0],["4","calm",0],["5","visit",0],["6","calm",0]]
-              ];
-        }
-        return rows.map((row) => row.map((cell, col) => {
-          const [num, core, rib] = cell;
-          let bandHtml = "";
-          if (rib) {
-            const left = col > 0 && !!row[col - 1][2];
-            const right = col < 6 && !!row[col + 1][2];
-            const cls = (!left && !right) ? " is-solo" : (!left && right ? " is-start" : (left && !right ? " is-end" : ""));
-            bandHtml = `<span class="mr-band${cls}"></span>`;
-          }
-          return `<span class="mr-cell">${bandHtml}<span class="mr-core is-${core}">${num}</span></span>`;
-        }).join("")).join("");
+      const preloadedMockups = new Set();
+      function mockupUrl(device, scKey, th, lg) {
+        return `assets/mockups/${device}_${scKey}_${th}_${lg}.webp`;
       }
 
-      function buildRightChartSvg(scKey, uid = "duo") {
-        const gCol = theme === "dark" ? "#2EC478" : "#28A968";
-        const aCol = theme === "dark" ? "#E5B567" : "#E2A857";
-        const bCol = theme === "dark" ? "#5CA0F2" : "#4B8FE2";
-        if (scKey === "bp") {
-          const bars = [
-            { x: 18, y: 20, h: 32, c: gCol },
-            { x: 52, y: 23, h: 29, c: gCol },
-            { x: 86, y: 12, h: 36, c: aCol },
-            { x: 120, y: 21, h: 31, c: gCol },
-            { x: 154, y: 20, h: 32, c: gCol },
-            { x: 188, y: 21, h: 31, c: gCol }
-          ];
-          return `
-            <svg viewBox="0 0 226 70" width="100%" style="display:block">
-              <line x1="8" y1="22" x2="218" y2="22" stroke="${aCol}" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="8" y1="52" x2="218" y2="52" stroke="${gCol}" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="3 3"/>
-              ${bars.map((b) => `<rect x="${b.x}" y="${b.y}" width="16" height="${b.h}" rx="8" fill="${b.c}" opacity="0.92"/>`).join("")}
-              <text x="10" y="66" font-size="9.5" fill="var(--muted)">120/80</text>
-              <text x="216" y="66" text-anchor="end" font-size="9.5" font-weight="700" fill="${gCol}">${lang === "ru" ? "Норма (≤120/80)" : "Normal (≤120/80)"}</text>
-            </svg>`;
+      function preloadLanguageMockups(activeLang) {
+        const themesOrder = theme === "dark" ? ["dark", "light"] : ["light", "dark"];
+        const scOrder = [scenario, ...["glp", "bp", "cal"].filter((k) => k !== scenario)];
+        const urls = [];
+        themesOrder.forEach((th) => {
+          scOrder.forEach((scKey) => {
+            urls.push(mockupUrl("duo", scKey, th, activeLang));
+            urls.push(mockupUrl("pro", scKey, th, activeLang));
+          });
+        });
+        urls.forEach((url) => {
+          if (preloadedMockups.has(url)) return;
+          preloadedMockups.add(url);
+          const pre = new Image();
+          pre.decoding = "async";
+          pre.src = url;
+        });
+      }
+
+      function swapMockupImage(imgEl, nextSrc, altText) {
+        if (!imgEl) return;
+        if (altText) imgEl.alt = altText;
+        if (imgEl.dataset.mockupSrc === nextSrc) return;
+        const isFirst = !imgEl.dataset.mockupSrc;
+        imgEl.dataset.mockupSrc = nextSrc;
+        if (isFirst) {
+          imgEl.src = nextSrc;
+          return;
         }
-        if (scKey === "course") {
-          const cols = [
-            { x: 16, h: 42, c: gCol, lbl: "D1" },
-            { x: 58, h: 42, c: gCol, lbl: "D2" },
-            { x: 100, h: 24, c: aCol, lbl: "D3" },
-            { x: 142, h: 8, c: "var(--border-strong)", lbl: "D4" },
-            { x: 184, h: 8, c: "var(--border-strong)", lbl: "D5" }
-          ];
-          return `
-            <svg viewBox="0 0 226 70" width="100%" style="display:block">
-              <line x1="8" y1="12" x2="218" y2="12" stroke="${bCol}" stroke-width="1.2" stroke-dasharray="4 3"/>
-              ${cols.map((c) => `<rect x="${c.x}" y="${54 - c.h}" width="24" height="${c.h}" rx="6.5" fill="${c.c}"/><text x="${c.x + 12}" y="67" text-anchor="middle" font-size="9.5" fill="var(--muted)">${c.lbl}</text>`).join("")}
-            </svg>`;
-        }
-        const gid = `duoWGrad_${theme}_${uid}`;
-        return `
-          <svg viewBox="0 0 226 70" width="100%" style="display:block">
-            <defs>
-              <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="${gCol}" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="${gCol}" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path d="M10 15 C50 19, 74 24, 110 33 C148 41, 178 47, 216 51 L216 62 L10 62 Z" fill="url(#${gid})"/>
-            <path d="M10 15 C50 19, 74 24, 110 33" fill="none" stroke="${bCol}" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M110 33 C148 41, 178 47, 216 51" fill="none" stroke="${gCol}" stroke-width="2.6" stroke-linecap="round"/>
-            <circle cx="10" cy="15" r="3.2" fill="${bCol}"/>
-            <circle cx="110" cy="33" r="3.8" fill="${gCol}"/>
-            <circle cx="216" cy="51" r="3.8" fill="${gCol}"/>
-            <text x="10" y="10" font-size="9.5" font-weight="700" fill="${bCol}">0.25 mg</text>
-            <text x="112" y="25" font-size="9.5" font-weight="700" fill="${gCol}">0.5 mg</text>
-            <text x="216" y="68" text-anchor="end" font-size="9.5" fill="var(--muted)">88.2 → 82.4</text>
-          </svg>`;
+        const token = String((Number(imgEl.dataset.swapTok || "0") || 0) + 1);
+        imgEl.dataset.swapTok = token;
+        const apply = () => {
+          if (imgEl.dataset.swapTok !== token) return;
+          imgEl.classList.add("is-fading");
+          imgEl.src = nextSrc;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (imgEl.dataset.swapTok === token) imgEl.classList.remove("is-fading");
+            });
+          });
+        };
+        const loader = new Image();
+        loader.decoding = "async";
+        loader.onload = apply;
+        loader.onerror = apply;
+        loader.src = nextSrc;
+        if (loader.complete) apply();
       }
 
       function renderDuoScreens() {
-        const s = SCENARIOS[scenario][lang];
+        const scKey = SCENARIOS[scenario] ? scenario : "glp";
+        const s = SCENARIOS[scKey][lang];
         const c = COPY[lang];
 
         // 1. Cover Screen (closed front face — clean edge-to-edge, NO Dynamic Island, thin Home Indicator)
@@ -2900,244 +2751,15 @@
             <div class="home-indicator" aria-hidden="true"></div>
           </div>`;
 
-        // 2. Left Inner Screen (Today — v90 Hero + Multi-Meds "Other intakes" + Compact Summary)
-        let middleHtml = "";
-        if (s.slots) {
-          middleHtml = `
-            <div style="margin-top:4px">
-              ${s.slots.map((sl) => `
-                <div class="app-slot-row">
-                  <div>
-                    <div style="font-weight:700">${sl.lbl}</div>
-                    <div style="font-size:9.5px;color:var(--muted)">${sl.sub}</div>
-                  </div>
-                  <span class="app-slot-pill${sl.done ? " is-done" : ""}">${sl.pill}</span>
-                </div>`).join("")}
-            </div>`;
-        } else if (s.adhTitle) {
-          middleHtml = `
-            <div class="app-hairline"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:3px">
-              <span style="color:var(--muted);font-weight:600">${s.adhTitle}</span>
-              <span style="color:var(--med-green-deep);font-weight:700">${s.adhTag}</span>
-            </div>
-            <div class="duo-inline-rib" aria-hidden="true">${buildMiniRibbonRows("bp", true)}</div>
-            <div class="app-cta-btn${s.ctaDone ? " is-done" : ""}">${s.cta}</div>`;
-        } else {
-          middleHtml = `
-            <div class="app-hairline"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:2px">
-              <span style="color:var(--muted);font-weight:600">${s.waveTitle}</span>
-              <span style="color:var(--med-green-deep);font-weight:700">${s.waveTag}</span>
-            </div>
-            <svg viewBox="0 0 220 22" width="100%" style="display:block;margin-bottom:5px">
-              <path d="M4 18 C34 4, 72 3, 114 9 C154 14, 188 17, 216 19" fill="none" stroke="var(--med-green)" stroke-width="2.3" stroke-linecap="round"/>
-              <circle cx="38" cy="8.5" r="3.4" fill="var(--med-green)" stroke="var(--surface)" stroke-width="1.6"/>
-            </svg>
-            <div class="app-cta-btn">${s.cta}</div>`;
-        }
+        // 2. Real Retina WebP Screenshots for iPhone Duo (seamless 50/50 split) & iPhone Pro
+        const duoSrc = mockupUrl("duo", scKey, theme, lang);
+        const proSrc = mockupUrl("pro", scKey, theme, lang);
+        swapMockupImage(document.getElementById("duoLeftImg"), duoSrc, s.duoAlt);
+        swapMockupImage(document.getElementById("duoRightImg"), duoSrc, s.duoAlt);
+        swapMockupImage(document.getElementById("proScreenImg"), proSrc, s.proAlt);
 
-        const otherMedHtml = s.otherMed ? `
-          <div class="duo-other-card">
-            <div class="duo-other-kicker">${s.otherKicker}</div>
-            <div class="duo-other-row">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0">
-                ${renderGlassIcon(s.otherMed.ico, 25)}
-                <div style="min-width:0">
-                  <div style="font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.otherMed.title}</div>
-                  <div style="font-size:10px;color:var(--muted);line-height:1.2;margin-top:1px">${s.otherMed.sub}</div>
-                </div>
-              </div>
-              <span class="duo-chk-badge" aria-hidden="true">✓</span>
-            </div>
-          </div>` : "";
-
-        const summaryRowsHtml = s.otherMed ? `
-          <div class="app-card" style="padding:5.5px 9.5px">
-            <div class="app-summary-row" style="padding:1.5px 0">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0">
-                ${renderGlassIcon(s.s2Ico, 24)}
-                <div style="min-width:0">
-                  <div style="font-size:10px;color:var(--muted)">${s.s2L}</div>
-                  <div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
-                </div>
-              </div>
-              ${s.s2Badge ? `<span class="app-badge" style="font-size:9.5px;padding:2px 6px;background:var(--med-green-soft);color:var(--med-green-deep)">${s.s2Badge}</span>` : `<span style="font-size:10px;font-weight:600;color:var(--muted)">${s.s1V}</span>`}
-            </div>
-          </div>` : `
-          <div class="app-card" style="padding:6.5px 10px">
-            <div class="app-summary-row">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                ${renderGlassIcon("feel", 26)}
-                <div style="min-width:0">
-                  <div style="font-size:10px;color:var(--muted)">${s.s1L}</div>
-                  <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s1V}</div>
-                </div>
-              </div>
-              <span style="font-size:10.5px;font-weight:600;color:var(--accent)">${s.s1C}</span>
-            </div>
-            <div class="app-summary-row">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                ${renderGlassIcon(s.s2Ico, 26)}
-                <div style="min-width:0">
-                  <div style="font-size:10px;color:var(--muted)">${s.s2L}</div>
-                  <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.s2V}</div>
-                </div>
-              </div>
-            </div>
-          </div>`;
-
-        document.getElementById("duoLeftContent").innerHTML = `
-          <div class="app-pane-top">
-            <span>${s.leftKicker}</span>
-            <span>Steady</span>
-          </div>
-          <div class="app-pane-h">${s.leftTitle}</div>
-          <div class="app-card">
-            <div class="app-drug-head">
-              ${renderGlassIcon(s.drugIco, 30)}
-              <div style="min-width:0">
-                <div class="app-drug-name">${s.drugTitle}</div>
-                <div class="app-drug-sub">${s.drugSub}</div>
-              </div>
-            </div>
-            <div class="app-rhythm">
-              ${s.days.map((d) => `<div class="app-day${d[2] ? " is-on" : ""}">${d[0]}<b>${d[1]}</b></div>`).join("")}
-            </div>
-            ${middleHtml}
-          </div>
-          ${otherMedHtml}
-          ${summaryRowsHtml}`;
-
-        // 3. Right Inner Screen (Chart + 3-KPI Strip + 2-Week Mini Rhythm Ribbon + Mini A4 Doctor PDF)
-        document.getElementById("duoRightContent").innerHTML = `
-          <div class="app-pane-top">
-            <span>${s.rightKicker}</span>
-            <span>9:41</span>
-          </div>
-          <div class="app-pane-h">${s.rightTitle}</div>
-          <div class="app-card" style="padding:6.5px 9.5px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
-              <span style="font-size:10.5px;font-weight:600;color:var(--muted)">${s.chartTitle}</span>
-              <strong style="font-size:13px;font-weight:800;font-variant-numeric:tabular-nums">${s.chartVal}</strong>
-            </div>
-            ${buildRightChartSvg(scenario, "duo")}
-          </div>
-          <div class="duo-kpi-strip">
-            ${s.kpis.map((k) => `
-              <div class="duo-kpi-tile">
-                <div class="duo-kpi-v" style="color:${k[2]}">${k[0]}</div>
-                <div class="duo-kpi-l">${k[1]}</div>
-              </div>`).join("")}
-          </div>
-          <div class="duo-ribbon-card">
-            <div class="duo-ribbon-head">
-              <span style="color:var(--muted)">${s.ribTitle}</span>
-              <span class="duo-ribbon-pill">${s.ribStat}</span>
-            </div>
-            <div class="mr-grid" aria-hidden="true">${buildMiniRibbonRows(scenario, false)}</div>
-          </div>
-          <div class="app-pdf-mini">
-            <div class="pdf-a4-thumb" aria-hidden="true">
-              <div class="pdf-a4-bar"></div>
-              <div class="pdf-a4-ln"></div>
-              <div class="pdf-a4-ln"></div>
-              <div class="pdf-a4-ln short"></div>
-            </div>
-            <div style="min-width:0;flex:1">
-              <div style="font-size:11.5px;font-weight:700">${s.pdfTitle}</div>
-              <div style="font-size:10px;color:var(--muted);margin-top:1px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
-            </div>
-            ${renderGlassIcon("pdf", 25)}
-          </div>`;
-
-        // 4. Slide 2: Titanium iPhone Pro Live Steady v90 Screen (Clean 4-block layout, no duplicate calendars)
-        const proEl = document.getElementById("proScreenContent");
-        if (proEl) {
-          const proCtaLabel = s.slots ? `${s.slots[1].lbl} · ${s.slots[1].pill}` : s.cta;
-          const proCtaDone = !s.slots && !!s.ctaDone;
-
-          const proBlock2Html = s.otherMed
-            ? `<div class="pro-other-row">
-                <div class="pro-other-kicker">${s.otherKicker}</div>
-                <div class="pro-other-main">
-                  <div style="display:flex;align-items:center;gap:9px;min-width:0">
-                    ${renderGlassIcon(s.otherMed.ico, 30)}
-                    <div style="min-width:0">
-                      <div style="font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.otherMed.title}</div>
-                      <div style="font-size:10.5px;color:var(--muted);line-height:1.2;margin-top:1px">${s.otherMed.sub}</div>
-                    </div>
-                  </div>
-                  <span class="pro-chk-mini" aria-hidden="true">✓</span>
-                </div>
-              </div>`
-            : `<div class="pro-other-row">
-                <div class="pro-other-kicker">${s.slots ? s.slots[0].lbl : s.s2L}</div>
-                <div class="pro-other-main">
-                  <div style="display:flex;align-items:center;gap:9px;min-width:0">
-                    ${renderGlassIcon(s.s2Ico, 30)}
-                    <div style="min-width:0">
-                      <div style="font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.slots ? s.drugTitle : s.s2V}</div>
-                      <div style="font-size:10.5px;color:var(--muted);line-height:1.2;margin-top:1px">${s.slots ? s.slots[0].sub : s.s1V}</div>
-                    </div>
-                  </div>
-                  <span class="pro-chk-mini" aria-hidden="true">✓</span>
-                </div>
-              </div>`;
-
-          proEl.innerHTML = `
-            <div class="pro-hdr">
-              <span class="pro-hdr-t">${s.leftTitle}</span>
-              <span class="pro-hdr-k">${s.leftKicker}</span>
-            </div>
-            <div class="pro-card">
-              <div style="display:flex;align-items:center;gap:9px">
-                ${renderGlassIcon(s.drugIco, 34)}
-                <div style="min-width:0;flex:1">
-                  <div style="font-size:13.5px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugTitle}</div>
-                  <div style="font-size:11px;color:var(--muted);margin-top:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.drugSub}</div>
-                </div>
-              </div>
-              <div class="pro-rib-head">
-                <span style="color:var(--muted)">${s.ribTitle}</span>
-                <span class="duo-ribbon-pill" style="font-size:10px;padding:2px 8px">${s.ribStat}</span>
-              </div>
-              <div class="pro-rib-strip" aria-hidden="true">${buildMiniRibbonRows(scenario, true)}</div>
-              <div class="pro-cta${proCtaDone ? " is-done" : ""}">${proCtaLabel}</div>
-            </div>
-            ${proBlock2Html}
-            <div class="pro-card" style="padding:10px 12px 8px">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px">
-                <span style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.chartTitle}</span>
-                <strong style="font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap">${s.chartVal}</strong>
-              </div>
-              <div class="pro-chart-svg">${buildRightChartSvg(scenario, "pro")}</div>
-            </div>
-            <div class="pro-pdf-row">
-              ${renderGlassIcon("pdf", 32)}
-              <div style="min-width:0;flex:1">
-                <div style="font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfTitle}</div>
-                <div style="font-size:10.5px;color:var(--muted);margin-top:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pdfSub}</div>
-              </div>
-            </div>`;
-        }
-        const proTabbarEl = document.getElementById("proTabbar");
-        if (proTabbarEl) {
-          const tabs = lang === "ru"
-            ? ["Сегодня", "Динамика", "Журнал", "Курс"]
-            : ["Today", "Trends", "Journal", "Course"];
-          const svgs = [
-            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
-            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
-            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
-            `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`
-          ];
-          proTabbarEl.innerHTML = tabs.map((lbl, i) => `
-            <span class="pro-tab-item${i === 0 ? " is-active" : ""}">
-              ${svgs[i]}
-              <span>${lbl}</span>
-            </span>`).join("");
-        }
+        // Preload remaining mockups for the active language so switching is instant
+        preloadLanguageMockups(lang);
       }
 
       /* ============ 3D HINGE RENDERER (SILKY EASE-IN-OUT-QUART PHYSICS) ============ */
@@ -3235,10 +2857,10 @@
       function updateDuoScale() {
         const vw = window.innerWidth;
         const duoScale = vw >= 680 ? 1 : Math.max(0.50, Math.min(1, (vw - 44) / 596));
-        const proScale = vw >= 680 ? 1 : Math.max(0.76, Math.min(0.94, (vw - 74) / 302));
+        const proScale = vw >= 680 ? 1 : Math.max(0.76, Math.min(0.94, (vw - 74) / 294));
         const stageH = activeSlide === 1
-          ? Math.round(622 * proScale)
-          : Math.round(410 * duoScale);
+          ? Math.round(641 * proScale)
+          : Math.round(440 * duoScale);
         document.documentElement.style.setProperty("--duo-scale", duoScale.toFixed(3));
         document.documentElement.style.setProperty("--pro-scale", proScale.toFixed(3));
         document.documentElement.style.setProperty("--stage-h", `${stageH}px`);
