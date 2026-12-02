@@ -15742,12 +15742,22 @@
       let proModalFromOnboarding = false;
       let tourStepIdx = -1;
       let tourTimer = null;
+      let activeTourSteps = [];
 
       function hasDemoUrlParam() {
         try {
           const sp = new URLSearchParams(window.location.search || "");
           return !!sp.get("demo");
         } catch (_) { return false; }
+      }
+
+      function isTourTargetVisible(el) {
+        if (!el || !el.isConnected) return false;
+        const cs = window.getComputedStyle(el);
+        if (!cs || cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+        if (el.offsetParent === null && cs.position !== "fixed") return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
       }
 
       const TOUR_STEPS = [
@@ -15759,12 +15769,9 @@
             const sels = ["#todayActionWrap .today-primary-cta", "#todayActionWrap #pillSlotsWrap", "#todayActionWrap button", "#todayShotCard"];
             for (const s of sels) {
               const el = document.querySelector(s);
-              if (el) {
-                const r = el.getBoundingClientRect();
-                if (r.width > 0 && r.height > 0) return el;
-              }
+              if (isTourTargetVisible(el)) return el;
             }
-            return document.querySelector("#todayShotCard");
+            return null;
           }
         },
         {
@@ -15772,38 +15779,46 @@
           descKey: "tour_s2_d",
           fixed: false,
           getTarget: () => {
-            const sels = ["#todayQuickLogBtn", "#openSettingsTodayBtn", "#todayShotCard"];
+            const sels = ["#todayQuickLogBtn", "#quickLogTodayBtn", "#view .today-head-actions [data-open-log]"];
             for (const s of sels) {
               const el = document.querySelector(s);
-              if (el) {
-                const r = el.getBoundingClientRect();
-                if (r.width > 0 && r.height > 0) return el;
-              }
+              if (isTourTargetVisible(el)) return el;
             }
-            return document.querySelector("#todayShotCard");
+            return null;
           }
         },
         {
           titleKey: "tour_s3_t",
           descKey: "tour_s3_d",
           fixed: true,
-          getTarget: () => isSplitActive()
-            ? document.querySelector('[data-split-tab="log"]')
-            : document.querySelector('.tab[data-tab="log"]')
+          getTarget: () => {
+            const el = isSplitActive()
+              ? document.querySelector('[data-split-tab="log"]')
+              : document.querySelector('.tab[data-tab="log"]');
+            return isTourTargetVisible(el) ? el : null;
+          }
         },
         {
           titleKey: "tour_s4_t",
           descKey: "tour_s4_d",
           fixed: true,
-          getTarget: () => isSplitActive()
-            ? document.querySelector('[data-split-tab="care"]')
-            : document.querySelector('.tab[data-tab="care"]')
+          getTarget: () => {
+            const el = isSplitActive()
+              ? document.querySelector('[data-split-tab="care"]')
+              : document.querySelector('.tab[data-tab="care"]');
+            return isTourTargetVisible(el) ? el : null;
+          }
         }
       ];
+
+      function buildActiveTourSteps() {
+        return TOUR_STEPS.filter((step) => isTourTargetVisible(step.getTarget()));
+      }
 
       function closeSpotlightTour(markDone = true) {
         if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
         tourStepIdx = -1;
+        activeTourSteps = [];
         const ov = $("#spotlightTour");
         if (ov) ov.hidden = true;
         if (markDone && !state.tourDone) {
@@ -15814,8 +15829,8 @@
 
       function positionSpotlightStep() {
         const ov = $("#spotlightTour");
-        if (!ov || ov.hidden || tourStepIdx < 0 || tourStepIdx >= TOUR_STEPS.length) return;
-        const step = TOUR_STEPS[tourStepIdx];
+        if (!ov || ov.hidden || tourStepIdx < 0 || tourStepIdx >= activeTourSteps.length) return;
+        const step = activeTourSteps[tourStepIdx];
         const hole = $("#spotlightHole");
         const card = $("#spotlightCard");
         if (!hole || !card) return;
@@ -15878,9 +15893,9 @@
 
       function renderSpotlightStep() {
         const ov = $("#spotlightTour");
-        if (!ov || tourStepIdx < 0 || tourStepIdx >= TOUR_STEPS.length) return;
-        const step = TOUR_STEPS[tourStepIdx];
-        const total = TOUR_STEPS.length;
+        if (!ov || tourStepIdx < 0 || tourStepIdx >= activeTourSteps.length) return;
+        const step = activeTourSteps[tourStepIdx];
+        const total = activeTourSteps.length;
         const lbl = $("#tourStepLbl");
         const dots = $("#tourDots");
         const ttl = $("#tourTitle");
@@ -15889,7 +15904,7 @@
         const nextBtn = $("#tourNextBtn");
         if (lbl) lbl.textContent = tf("tour_step_of", String(tourStepIdx + 1), String(total));
         if (dots) {
-          dots.innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-dot${i === tourStepIdx ? " is-active" : ""}"></span>`).join("");
+          dots.innerHTML = activeTourSteps.map((_, i) => `<span class="tour-dot${i === tourStepIdx ? " is-active" : ""}"></span>`).join("");
         }
         if (ttl) ttl.textContent = t(step.titleKey);
         if (desc) desc.textContent = t(step.descKey);
@@ -15910,6 +15925,8 @@
         try { window.scrollTo(0, 0); } catch (_) {}
         const toastEl = $("#toast");
         if (toastEl) toastEl.classList.remove("show");
+        activeTourSteps = buildActiveTourSteps();
+        if (!activeTourSteps.length) return;
         tourStepIdx = 0;
         renderSpotlightStep();
       }
@@ -16899,7 +16916,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v93";
+      const APP_VERSION = "v94";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -21483,7 +21500,7 @@
         if (e.target.closest("#tourNextBtn")) {
           if (!$("#spotlightTour") || $("#spotlightTour").hidden) return;
           if (tourStepIdx < 0) { closeSpotlightTour(true); return; }
-          if (tourStepIdx >= TOUR_STEPS.length - 1) {
+          if (tourStepIdx >= activeTourSteps.length - 1) {
             closeSpotlightTour(true);
           } else {
             tourStepIdx += 1;
