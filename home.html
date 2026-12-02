@@ -354,28 +354,68 @@
       justify-content: center;
     }
     .carousel-viewport {
+      position: relative;
       width: 100%;
+      height: var(--stage-h, 470px);
       overflow: hidden;
-      padding: 12px 0 32px;
+      padding: 0;
     }
     .carousel-track {
+      position: absolute;
+      inset: 0;
       display: flex;
       width: 200%;
+      height: 100%;
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
     .carousel-slide {
+      position: relative;
       width: 50%;
       flex: 0 0 50%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      height: var(--stage-h, 410px);
-      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .carousel-slide[data-slide-idx="1"] {
+      align-items: flex-start;
+      overflow: hidden;
+    }
+    .stage-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 96px;
+      pointer-events: none;
+      z-index: 8;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.72) 56%,
+        var(--bg) 92%
+      );
+      opacity: 0;
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :root[data-theme="dark"] .stage-fade {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.76) 56%,
+        var(--bg) 92%
+      );
+    }
+    .carousel-viewport.is-pro-active .stage-fade {
+      opacity: 1;
+    }
+    @media (max-width: 680px) {
+      .stage-fade { height: 84px; }
     }
     .carousel-arrow {
       position: absolute;
-      top: calc(50% - 10px);
+      top: 50%;
       transform: translateY(-50%);
       z-index: 12;
       width: 44px;
@@ -480,11 +520,11 @@
     /* ============ 3D IPHONE DUO STAGE (v4 REAL RETINA SPLIT-VIEW BOOK-FOLD) ============ */
     .duo-viewport {
       width: 100%;
+      height: 100%;
+      padding-bottom: 10px;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: var(--stage-h, 440px);
-      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
       overflow: visible;
     }
@@ -518,7 +558,7 @@
     .duo-floor-shadow {
       position: absolute;
       left: calc(50% - var(--shift));
-      bottom: -24px;
+      bottom: -18px;
       width: 280px;
       height: 42px;
       transform: translateX(-50%) translateZ(-10px);
@@ -1281,35 +1321,29 @@
       opacity: 0.32;
     }
 
-    /* ============ SLIDE 2: TITANIUM IPHONE PRO (294x641, exact 390x844 Retina screenshot) ============ */
+    /* ============ SLIDE 2: TITANIUM IPHONE PRO (Large top-aligned Apple crop inside fixed Duo stage) ============ */
     .pro-viewport {
       width: 100%;
-      height: var(--stage-h, 641px);
-      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+      padding-top: 16px;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
       position: relative;
+    }
+    @media (max-width: 680px) {
+      .pro-viewport { padding-top: 12px; }
     }
     .pro-scale-wrap {
       width: 294px;
       height: 641px;
-      transform: scale(var(--pro-scale, 1));
-      transform-origin: center center;
+      transform: scale(var(--pro-scale, 1.075));
+      transform-origin: top center;
       position: relative;
       flex-shrink: 0;
     }
     .pro-floor-shadow {
-      position: absolute;
-      left: 50%;
-      bottom: -24px;
-      width: 274px;
-      height: 44px;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
-      filter: blur(15px);
-      pointer-events: none;
+      display: none;
     }
     :root[data-theme="dark"] .pro-floor-shadow {
       background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.22) 0%, rgba(0, 0, 0, 0) 72%);
@@ -2124,6 +2158,7 @@
                     </div>
                   </div>
                 </div>
+                <div class="stage-fade" id="stageFade" aria-hidden="true"></div>
               </div>
 
               <button type="button" class="carousel-arrow is-next" id="carouselNext" aria-label="Next device">
@@ -2858,6 +2893,9 @@
         if (carouselTrackEl) {
           carouselTrackEl.style.transform = `translateX(${-activeSlide * 50}%)`;
         }
+        if (carouselViewportEl) {
+          carouselViewportEl.classList.toggle("is-pro-active", activeSlide === 1);
+        }
         document.querySelectorAll(".carousel-dot").forEach((dot) => {
           const on = Number(dot.dataset.slide) === activeSlide;
           dot.classList.toggle("is-active", on);
@@ -2870,16 +2908,15 @@
         if (carouselDeviceLblEl) {
           carouselDeviceLblEl.textContent = SLIDE_NAMES[activeSlide];
         }
-        updateDuoScale();
       }
 
       function updateDuoScale() {
         const vw = window.innerWidth;
         const duoScale = vw >= 680 ? 1 : Math.max(0.50, Math.min(1, (vw - 44) / 596));
-        const proScale = vw >= 680 ? 1 : Math.max(0.76, Math.min(0.94, (vw - 74) / 294));
-        const stageH = activeSlide === 1
-          ? Math.round(641 * proScale)
-          : Math.round(440 * duoScale);
+        // Keep iPhone Pro large & crisp (~316px wide on desktop, ~288px on 390px mobile)
+        const proScale = vw >= 680 ? 1.075 : Math.max(0.84, Math.min(0.98, (vw - 88) / 294));
+        // Lock stage height strictly to iPhone Duo (independent of activeSlide -> 0px layout shift)
+        const stageH = vw >= 680 ? 470 : Math.max(320, Math.round(470 * duoScale));
         document.documentElement.style.setProperty("--duo-scale", duoScale.toFixed(3));
         document.documentElement.style.setProperty("--pro-scale", proScale.toFixed(3));
         document.documentElement.style.setProperty("--stage-h", `${stageH}px`);
