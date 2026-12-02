@@ -1289,34 +1289,290 @@
     .pdf-paper {
       background: #FFFFFF;
       color: #111827;
-      border-radius: 4px;
-      padding: 12px 11px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      font-size: 10px;
+      border-radius: 3px;
+      padding: 14px 13px 11px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.16);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.5px;
       line-height: 1.35;
-      transition: filter 0.2s ease;
+      overflow: hidden;
+      box-sizing: border-box;
     }
-    .pdf-paper.is-bw {
-      filter: grayscale(100%) contrast(92%) brightness(106%);
+    .pdf-paper * { box-sizing: border-box; }
+    .lab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
     }
-    .pdf-p-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:6px; border-bottom:1.6px solid #111827; margin-bottom:7px; gap:6px; }
-    .pdf-p-grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:5px; margin-bottom:7px; }
-    .pdf-p-card { border:1px solid #1F2937; border-radius:5px; padding:5px 6px; background:#FFF; }
-    .pdf-p-bar { height:8px; border:1px solid #111827; border-radius:3px; overflow:hidden; display:flex; margin:3px 0; }
-    .pdf-p-hatch-b { background:repeating-linear-gradient(-45deg,#005FCC,#005FCC 3px,#3B82F6 3px,#3B82F6 5px); border-right:1px solid #111827; }
-    .pdf-p-hatch-g { background:repeating-linear-gradient(45deg,#15803D,#15803D 3px,#4ADE80 3px,#4ADE80 5px); border-right:1px solid #111827; }
-    .pdf-p-rest { flex:1; background:radial-gradient(#6B7280 0.7px, transparent 0.7px); background-size:3px 3px; }
-    .pdf-p-h2 { font-size:9.3px; font-weight:700; border-bottom:1px solid #111827; padding-bottom:2px; margin:7px 0 4px; display:flex; justify-content:space-between; }
-    .pdf-p-mid { display:grid; grid-template-columns:1.75fr 1fr; gap:6px; margin-bottom:7px; }
-    .pdf-p-box { border:1px solid #1F2937; border-radius:5px; padding:5px 6px; background:#FFF; }
-    .pdf-p-tbl { width:100%; border-collapse:collapse; font-size:8.4px; }
-    .pdf-p-tbl th, .pdf-p-tbl td { padding:3.5px 4px; border-bottom:1px solid #D1D5DB; text-align:left; }
-    .pdf-p-tbl th { background:#F3F4F6; border-bottom:1px solid #1F2937; font-size:7.8px; }
-    .pdf-p-tbl tr:last-child td { border-bottom:none; }
-    .pdf-p-num { display:inline-flex; align-items:center; justify-content:center; width:13px; height:13px; border-radius:50%; border:1px solid #111827; font-size:7.5px; font-weight:700; }
-    .pdf-p-num.is-last { background:#005FCC; color:#FFF; }
-    .pdf-p-two { display:grid; grid-template-columns:1.05fr 0.95fr; gap:6px; }
+    .lab-head-l {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lab-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111827;
+      line-height: 1.15;
+    }
+    .lab-sub {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #4B5563;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .lab-head-r {
+      text-align: right;
+      font-size: 8px;
+      font-weight: 500;
+      color: #374151;
+      line-height: 1.55;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .lab-therapy {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #F6F8FB;
+      border: 1px solid #DDE3EC;
+      border-radius: 3px;
+      padding: 5px 8px;
+      margin-bottom: 10px;
+      font-size: 8.2px;
+      line-height: 1.3;
+    }
+    .pdf-paper.is-bw .lab-therapy {
+      background: #F3F4F6;
+      border-color: #CBD5E1;
+    }
+    .lab-therapy-l {
+      min-width: 0;
+      color: #111827;
+      font-weight: 600;
+    }
+    .lab-therapy-lbl {
+      color: #4B5563;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 7.5px;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+    .lab-therapy-r {
+      color: #374151;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 8px;
+    }
+    .lab-kpi-strip {
+      display: grid;
+      border-top: 1.5px solid #111827;
+      border-bottom: 1px solid #C7D0DC;
+      margin-bottom: 11px;
+    }
+    .lab-kpi-col {
+      min-width: 0;
+      overflow: hidden;
+      padding: 7px 6px 7px 7px;
+      border-right: 1px solid #E2E7EE;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .lab-kpi-col:first-child { padding-left: 2px; }
+    .lab-kpi-col:last-child { border-right: 0; padding-right: 2px; }
+    .lab-kpi-lbl {
+      font-size: 7.6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+      color: #4B5563;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-kpi-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-kpi-sub {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: #4B5563;
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .lab-charts-grid.is-single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lab-chart-blk { min-width: 0; overflow: hidden; }
+    .lab-sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .lab-sec-t {
+      font-size: 8.2px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-sec-meta {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: #4B5563;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .lab-tables-wrap {
+      border-top: 1px solid #E2E7EE;
+      padding-top: 9px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 14px;
+    }
+    .lab-tables-wrap.is-single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lab-tbl-blk { min-width: 0; overflow: hidden; }
+    .lab-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.8px;
+      font-variant-numeric: tabular-nums;
+      table-layout: fixed;
+    }
+    .lab-tbl th {
+      text-align: left;
+      font-size: 7px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #4B5563;
+      padding: 3px 3px 4px;
+      border-bottom: 1px solid #C7D0DC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-tbl td {
+      padding: 3.5px 3px;
+      border-bottom: 1px solid #E2E7EE;
+      color: #111827;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lab-tbl th:first-child, .lab-tbl td:first-child { padding-left: 0; }
+    .lab-tbl th:last-child, .lab-tbl td:last-child { padding-right: 0; }
+    .lab-tbl tr:last-child td { border-bottom: 0; }
+    .lab-bottom {
+      border-top: 1px solid #E2E7EE;
+      padding-top: 9px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 14px;
+    }
+    .lab-bottom-col { min-width: 0; overflow: hidden; }
+    .lab-sym-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 8px;
+      color: #111827;
+      padding: 2px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .lab-sym-row:last-child { border-bottom: 0; }
+    .lab-sym-cnt {
+      font-weight: 700;
+      color: #4B5563;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .lab-plan-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 8px;
+      font-weight: 600;
+      color: #111827;
+      margin: 2px 0 5px;
+    }
+    .lab-plan-note {
+      font-size: 7.8px;
+      color: #374151;
+      line-height: 1.35;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .lab-write-line {
+      height: 12px;
+      border-bottom: 1px dashed #94A3B8;
+    }
+    .lab-foot {
+      margin-top: 9px;
+      padding-top: 6px;
+      border-top: 1px solid #E2E7EE;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 7px;
+      font-weight: 600;
+      color: #4B5563;
+    }
+    @media (min-width: 600px) {
+      .pdf-paper { padding: 18px 20px 14px; max-width: 640px; margin: 0 auto; }
+      .lab-title { font-size: 14.5px; }
+      .lab-sub { font-size: 9.8px; }
+      .lab-head-r { font-size: 9.5px; }
+      .lab-therapy { font-size: 9.5px; padding: 6px 10px; }
+      .lab-kpi-lbl { font-size: 9.5px; }
+      .lab-kpi-val { font-size: 17px; }
+      .lab-kpi-sub { font-size: 9.5px; }
+      .lab-sec-t { font-size: 10.2px; }
+      .lab-sec-meta { font-size: 9px; }
+      .lab-tbl { font-size: 9.2px; }
+      .lab-tbl th { font-size: 8.4px; }
+      .lab-sym-row, .lab-plan-checks, .lab-plan-note { font-size: 9.4px; }
+      .lab-foot { font-size: 8.2px; }
+    }
 
   
     .topbar[hidden] { display: none !important; }
@@ -5779,16 +6035,16 @@
         { code: "tr", native: "Türkçe" }
       ];
       const PDF_I18N = {
-        ru: { title:"Отчёт для визита к врачу", patient:"Пациент", visitDate:"Дата", goal:"Прогресс", goalOf:"пути", target:"Цель", glucose:"Сахар", norm:"Норма", above:"Выше", adh:"Регулярность", onTime:"в срок", chart:"Динамика веса и дозировка", phaseHint:"○ 0.25 · ■ 0.5", shots:"Инъекции и ротация", pillLogTitle:"Приём препарата", mapTitle:"Карта ротации", mapCap:"① последний · ✓", adh30Title:"Регулярность 30 дн.", daysLoggedLbl:"Отмечено дней", doseLblShort:"Доза", ruleLblShort:"Условие", ruleFasting30:"Натощак за 30 мин до еды", ruleAnytimePill:"Без привязки к еде и воде", sym:"Симптомы (1–5)", plan:"План врача", c1:"Оставить дозу", c2:"Повысить дозу", c3:"Анализы (HbA1c)", note:"Заметка:", reportLangLbl:"Язык отчёта", sysTag:"система", nausea:"Тошнота", fatigue:"Усталость", none:"Нет", thDate:"Дата", thDose:"Доза", thZone:"Зона", thStatus:"Статус" },
-        en: { title:"Doctor Visit Report", patient:"Patient", visitDate:"Date", goal:"Goal Progress", goalOf:"done", target:"Target", glucose:"Glucose", norm:"Range", above:"High", adh:"Adherence", onTime:"on time", chart:"Weight & Dose Phases", phaseHint:"○ 0.25 · ■ 0.5", shots:"Recent Shots & Rotation", pillLogTitle:"Recent Intake", mapTitle:"Rotation Map", mapCap:"① latest · rotated ✓", adh30Title:"30-Day Adherence", daysLoggedLbl:"Days logged", doseLblShort:"Dose", ruleLblShort:"Rule", ruleFasting30:"Empty stomach, 30 min pre-meal", ruleAnytimePill:"Anytime, with or without food", sym:"Symptoms (1–5)", plan:"Post-Visit Plan", c1:"Keep current dose", c2:"Step up dose", c3:"Order labs (HbA1c)", note:"MD note:", reportLangLbl:"Report language", sysTag:"system", nausea:"Nausea", fatigue:"Fatigue", none:"None", thDate:"Date", thDose:"Dose", thZone:"Site", thStatus:"Status" },
-        de: { title:"Arztbericht", patient:"Patient", visitDate:"Termin", goal:"Zielfortschritt", goalOf:"erreicht", target:"Ziel", glucose:"Glukose", norm:"Ziel", above:"Hoch", adh:"Regelmäßigkeit", onTime:"pünktlich", chart:"Gewicht & Dosisphasen", phaseHint:"○ 0.25 · ■ 0.5", shots:"Injektionen & Rotation", pillLogTitle:"Letzte Einnahmen", mapTitle:"Rotationskarte", mapCap:"① aktuell · ✓", adh30Title:"30-Tage-Treue", daysLoggedLbl:"Tage erfasst", doseLblShort:"Dosis", ruleLblShort:"Hinweis", ruleFasting30:"Nüchtern, 30 Min. vor Essen", ruleAnytimePill:"Unabhängig von Essen & Wasser", sym:"Symptome (1–5)", plan:"Plan nach Besuch", c1:"Dosis beibehalten", c2:"Dosis erhöhen", c3:"Labor (HbA1c)", note:"Notiz:", reportLangLbl:"Berichtssprache", sysTag:"System", nausea:"Übelkeit", fatigue:"Müdigkeit", none:"Keine", thDate:"Datum", thDose:"Dosis", thZone:"Zone", thStatus:"Status" },
-        es: { title:"Informe médico", patient:"Paciente", visitDate:"Fecha", goal:"Progreso", goalOf:"hecho", target:"Meta", glucose:"Glucosa", norm:"Rango", above:"Alta", adh:"Adherencia", onTime:"a tiempo", chart:"Peso y dosis", phaseHint:"○ 0.25 · ■ 0.5", shots:"Dosis y rotación", pillLogTitle:"Tomas recientes", mapTitle:"Mapa rotación", mapCap:"① última · ✓", adh30Title:"Adherencia 30 d.", daysLoggedLbl:"Días marcados", doseLblShort:"Dosis", ruleLblShort:"Modo", ruleFasting30:"En ayunas, 30 min antes", ruleAnytimePill:"Sin relación con comida/agua", sym:"Síntomas (1–5)", plan:"Plan médico", c1:"Mantener dosis", c2:"Aumentar dosis", c3:"Análisis (HbA1c)", note:"Nota:", reportLangLbl:"Idioma del informe", sysTag:"sistema", nausea:"Náuseas", fatigue:"Fatiga", none:"Sin", thDate:"Fecha", thDose:"Dosis", thZone:"Zona", thStatus:"Estado" },
-        fr: { title:"Rapport médecin", patient:"Patient", visitDate:"Date", goal:"Objectif", goalOf:"atteint", target:"Cible", glucose:"Glycémie", norm:"Cible", above:"Haut", adh:"Régularité", onTime:"à temps", chart:"Poids et paliers", phaseHint:"○ 0.25 · ■ 0.5", shots:"Injections et zones", pillLogTitle:"Prises récentes", mapTitle:"Carte rotation", mapCap:"① dernière · ✓", adh30Title:"Observance 30 j.", daysLoggedLbl:"Jours notés", doseLblShort:"Dose", ruleLblShort:"Moment", ruleFasting30:"À jeun, 30 min avant repas", ruleAnytimePill:"Indépendant des repas et eau", sym:"Symptômes (1–5)", plan:"Plan médical", c1:"Maintenir dose", c2:"Augmenter dose", c3:"Bilan (HbA1c)", note:"Note :", reportLangLbl:"Langue du rapport", sysTag:"système", nausea:"Nausées", fatigue:"Fatigue", none:"Aucun", thDate:"Date", thDose:"Dose", thZone:"Zone", thStatus:"Statut" },
-        it: { title:"Report medico", patient:"Paziente", visitDate:"Data", goal:"Progresso", goalOf:"fatto", target:"Target", glucose:"Glicemia", norm:"Target", above:"Alta", adh:"Aderenza", onTime:"puntuali", chart:"Peso e dosi", phaseHint:"○ 0.25 · ■ 0.5", shots:"Iniezioni e rotazione", pillLogTitle:"Assunzioni recenti", mapTitle:"Mappa rotazione", mapCap:"① ultima · ✓", adh30Title:"Aderenza 30 gg", daysLoggedLbl:"Giorni segnati", doseLblShort:"Dose", ruleLblShort:"Modo", ruleFasting30:"A digiuno, 30 min prima", ruleAnytimePill:"Indipendente da cibo e acqua", sym:"Sintomi (1–5)", plan:"Piano medico", c1:"Mantieni dose", c2:"Aumenta dose", c3:"Esami (HbA1c)", note:"Note:", reportLangLbl:"Lingua del report", sysTag:"sistema", nausea:"Nausea", fatigue:"Stanchezza", none:"Nessuno", thDate:"Data", thDose:"Dose", thZone:"Zona", thStatus:"Stato" },
-        pt: { title:"Relatório médico", patient:"Paciente", visitDate:"Data", goal:"Progresso", goalOf:"feito", target:"Meta", glucose:"Glicose", norm:"Meta", above:"Acima", adh:"Regularidade", onTime:"em dia", chart:"Peso e doses", phaseHint:"○ 0.25 · ■ 0.5", shots:"Doses e rotação", pillLogTitle:"Tomas recentes", mapTitle:"Mapa rotação", mapCap:"① última · ✓", adh30Title:"Regularidade 30 d.", daysLoggedLbl:"Dias registados", doseLblShort:"Dose", ruleLblShort:"Modo", ruleFasting30:"Em jejum, 30 min antes", ruleAnytimePill:"Com ou sem comida e água", sym:"Sintomas (1–5)", plan:"Plano médico", c1:"Manter dose", c2:"Aumentar dose", c3:"Exames (HbA1c)", note:"Nota:", reportLangLbl:"Idioma do relatório", sysTag:"sistema", nausea:"Náusea", fatigue:"Fadiga", none:"Nenhum", thDate:"Data", thDose:"Dose", thZone:"Local", thStatus:"Estado" },
-        nl: { title:"Artsenrapport", patient:"Patiënt", visitDate:"Datum", goal:"Voortgang", goalOf:"bereikt", target:"Doel", glucose:"Glucose", norm:"Doel", above:"Hoog", adh:"Trouw", onTime:"op tijd", chart:"Gewicht & doses", phaseHint:"○ 0.25 · ■ 0.5", shots:"Injecties & rotatie", pillLogTitle:"Recente innames", mapTitle:"Rotatiekaart", mapCap:"① laatste · ✓", adh30Title:"30-dagen trouw", daysLoggedLbl:"Dagen gelogd", doseLblShort:"Dosis", ruleLblShort:"Moment", ruleFasting30:"Nuchter, 30 min voor eten", ruleAnytimePill:"Met of zonder eten en water", sym:"Klachten (1–5)", plan:"Plan na bezoek", c1:"Dosis houden", c2:"Dosis verhogen", c3:"Lab (HbA1c)", note:"Notitie:", reportLangLbl:"Taal van rapport", sysTag:"systeem", nausea:"Misselijk", fatigue:"Moeheid", none:"Geen", thDate:"Datum", thDose:"Dosis", thZone:"Plek", thStatus:"Status" },
-        pl: { title:"Raport dla lekarza", patient:"Pacjent", visitDate:"Data", goal:"Postęp celu", goalOf:"celu", target:"Cel", glucose:"Glukoza", norm:"Norma", above:"Wyżej", adh:"Regularność", onTime:"w terminie", chart:"Waga i dawki", phaseHint:"○ 0.25 · ■ 0.5", shots:"Dawki i rotacja", pillLogTitle:"Ostatnie przyjęcia", mapTitle:"Mapa rotacji", mapCap:"① ostatni · ✓", adh30Title:"Regularność 30 dni", daysLoggedLbl:"Zapisane dni", doseLblShort:"Dawka", ruleLblShort:"Sposób", ruleFasting30:"Na czczo, 30 min przed jedz.", ruleAnytimePill:"Niezależnie od jedzenia i wody", sym:"Objawy (1–5)", plan:"Plan lekarza", c1:"Zostaw dawkę", c2:"Zwiększ dawkę", c3:"Badania (HbA1c)", note:"Notatka:", reportLangLbl:"Język raportu", sysTag:"system", nausea:"Nudności", fatigue:"Zmęczenie", none:"Brak", thDate:"Data", thDose:"Dawka", thZone:"Miejsce", thStatus:"Status" },
-        tr: { title:"Doktor Özeti", patient:"Hasta", visitDate:"Tarih", goal:"Hedef", goalOf:"tamam", target:"Hedef", glucose:"Şeker", norm:"Normal", above:"Yüksek", adh:"Düzenlilik", onTime:"zamanında", chart:"Kilo ve Dozlar", phaseHint:"○ 0.25 · ■ 0.5", shots:"Dozlar ve Rotasyon", pillLogTitle:"Son Alımlar", mapTitle:"Rotasyon Haritası", mapCap:"① son · ✓", adh30Title:"30 Günlük Düzen", daysLoggedLbl:"İşaretli gün", doseLblShort:"Doz", ruleLblShort:"Zaman", ruleFasting30:"Aç karnına, 30 dk önce", ruleAnytimePill:"Yemek ve sudan bağımsız", sym:"Belirtiler (1–5)", plan:"Doktor Planı", c1:"Dozu koru", c2:"Dozu artır", c3:"Tahlil (HbA1c)", note:"Not:", reportLangLbl:"Rapor dili", sysTag:"sistem", nausea:"Bulantı", fatigue:"Yorgunluk", none:"Yok", thDate:"Tarih", thDose:"Doz", thZone:"Bölge", thStatus:"Durum" }
+        ru: { title:"Отчёт для визита к врачу", patient:"Пациент", visitDate:"Дата визита", localTag:"100% локально", therapyLbl:"Терапия", normsLbl:"Нормы", kpiWeight:"Вес", kpiBp:"Давление", kpiGlucose:"Сахар натощак", goal:"Прогресс", goalOf:"пути", target:"Цель", glucose:"Сахар", norm:"Норма", above:"Выше", adh:"Регулярность", onTime:"в срок", chart:"Динамика веса", phaseHint:"○ 0.25 · ■ 0.5", shots:"Последние приёмы", pillLogTitle:"Последние приёмы", bpDiary:"Дневник давления", metricDiary:"Дневник замеров", mapTitle:"Карта ротации", mapCap:"① последний · ✓", adh30Title:"Регулярность 30 дн.", daysLoggedLbl:"Отмечено дней", doseLblShort:"Доза", ruleLblShort:"Условие", ruleFasting30:"Натощак за 30 мин до еды", ruleAnytimePill:"Без привязки к еде и воде", sym:"Самочувствие", plan:"План врача", c1:"Оставить дозу", c2:"Изменить", c3:"Анализы", note:"Заметка:", reportLangLbl:"Язык отчёта", sysTag:"система", nausea:"Тошнота", fatigue:"Усталость", none:"Без жалоб", thDate:"Дата", thDateTime:"Дата и время", thMedDose:"Препарат и доза", thZoneStatus:"Зона / статус", thDose:"Доза", thZone:"Зона", thStatus:"Статус", shotsShort:"ук.", pillsShort:"табл.", forDays:"за %1$s дн.", footerLeft:"Steady — личный дневник самоконтроля · 100% на устройстве", pageOf:"Страница 1 из 1" },
+        en: { title:"Doctor Visit Report", patient:"Patient", visitDate:"Visit date", localTag:"100% on-device", therapyLbl:"Therapy", normsLbl:"Targets", kpiWeight:"Weight", kpiBp:"Blood pressure", kpiGlucose:"Fasting glucose", goal:"Goal Progress", goalOf:"done", target:"Target", glucose:"Glucose", norm:"Normal", above:"High", adh:"Adherence", onTime:"on time", chart:"Weight trend", phaseHint:"○ 0.25 · ■ 0.5", shots:"Recent intakes", pillLogTitle:"Recent intakes", bpDiary:"Blood pressure log", metricDiary:"Check-in log", mapTitle:"Rotation Map", mapCap:"① latest · rotated ✓", adh30Title:"30-Day Adherence", daysLoggedLbl:"Days logged", doseLblShort:"Dose", ruleLblShort:"Rule", ruleFasting30:"Empty stomach, 30 min pre-meal", ruleAnytimePill:"Anytime, with or without food", sym:"Well-being", plan:"Doctor plan", c1:"Keep dose", c2:"Adjust", c3:"Labs", note:"Note:", reportLangLbl:"Report language", sysTag:"system", nausea:"Nausea", fatigue:"Fatigue", none:"No complaints", thDate:"Date", thDateTime:"Date & time", thMedDose:"Medication & dose", thZoneStatus:"Site / status", thDose:"Dose", thZone:"Site", thStatus:"Status", shotsShort:"shots", pillsShort:"tabs", forDays:"in %1$sd", footerLeft:"Steady — personal self-tracking diary · 100% on-device", pageOf:"Page 1 of 1" },
+        de: { title:"Arztbericht", patient:"Patient", visitDate:"Termin", localTag:"100% lokal", therapyLbl:"Therapie", normsLbl:"Zielwerte", kpiWeight:"Gewicht", kpiBp:"Blutdruck", kpiGlucose:"Nüchternzucker", goal:"Zielfortschritt", goalOf:"erreicht", target:"Ziel", glucose:"Glukose", norm:"Normal", above:"Hoch", adh:"Regelmäßigkeit", onTime:"pünktlich", chart:"Gewichtsverlauf", phaseHint:"○ 0.25 · ■ 0.5", shots:"Letzte Gaben", pillLogTitle:"Letzte Einnahmen", bpDiary:"Blutdruck-Log", metricDiary:"Messprotokoll", mapTitle:"Rotationskarte", mapCap:"① aktuell · ✓", adh30Title:"30-Tage-Treue", daysLoggedLbl:"Tage erfasst", doseLblShort:"Dosis", ruleLblShort:"Hinweis", ruleFasting30:"Nüchtern, 30 Min. vor Essen", ruleAnytimePill:"Unabhängig von Essen & Wasser", sym:"Befinden", plan:"Arztplan", c1:"Dosis halten", c2:"Anpassen", c3:"Labor", note:"Notiz:", reportLangLbl:"Berichtssprache", sysTag:"System", nausea:"Übelkeit", fatigue:"Müdigkeit", none:"Keine Beschwerden", thDate:"Datum", thDateTime:"Datum & Zeit", thMedDose:"Präparat & Dosis", thZoneStatus:"Stelle / Status", thDose:"Dosis", thZone:"Zone", thStatus:"Status", shotsShort:"Inj.", pillsShort:"Tabl.", forDays:"in %1$s T.", footerLeft:"Steady — persönliches Tagebuch · 100% lokal", pageOf:"Seite 1 von 1" },
+        es: { title:"Informe médico", patient:"Paciente", visitDate:"Fecha cita", localTag:"100% local", therapyLbl:"Terapia", normsLbl:"Objetivos", kpiWeight:"Peso", kpiBp:"Presión arterial", kpiGlucose:"Glucosa ayunas", goal:"Progreso", goalOf:"hecho", target:"Meta", glucose:"Glucosa", norm:"Normal", above:"Alta", adh:"Adherencia", onTime:"a tiempo", chart:"Evolución de peso", phaseHint:"○ 0.25 · ■ 0.5", shots:"Tomas recientes", pillLogTitle:"Tomas recientes", bpDiary:"Registro presión", metricDiary:"Registro medidas", mapTitle:"Mapa rotación", mapCap:"① última · ✓", adh30Title:"Adherencia 30 d.", daysLoggedLbl:"Días marcados", doseLblShort:"Dosis", ruleLblShort:"Modo", ruleFasting30:"En ayunas, 30 min antes", ruleAnytimePill:"Sin relación con comida/agua", sym:"Bienestar", plan:"Plan médico", c1:"Mantener dosis", c2:"Ajustar", c3:"Análisis", note:"Nota:", reportLangLbl:"Idioma del informe", sysTag:"sistema", nausea:"Náuseas", fatigue:"Fatiga", none:"Sin molestias", thDate:"Fecha", thDateTime:"Fecha y hora", thMedDose:"Fármaco y dosis", thZoneStatus:"Zona / estado", thDose:"Dosis", thZone:"Zona", thStatus:"Estado", shotsShort:"dosis", pillsShort:"comp.", forDays:"en %1$s d.", footerLeft:"Steady — diario personal · 100% en tu dispositivo", pageOf:"Página 1 de 1" },
+        fr: { title:"Rapport médecin", patient:"Patient", visitDate:"Date visite", localTag:"100% local", therapyLbl:"Traitement", normsLbl:"Objectifs", kpiWeight:"Poids", kpiBp:"Tension", kpiGlucose:"Glycémie à jeun", goal:"Objectif", goalOf:"atteint", target:"Cible", glucose:"Glycémie", norm:"Normale", above:"Haut", adh:"Régularité", onTime:"à temps", chart:"Courbe de poids", phaseHint:"○ 0.25 · ■ 0.5", shots:"Prises récentes", pillLogTitle:"Prises récentes", bpDiary:"Journal tension", metricDiary:"Journal mesures", mapTitle:"Carte rotation", mapCap:"① dernière · ✓", adh30Title:"Observance 30 j.", daysLoggedLbl:"Jours notés", doseLblShort:"Dose", ruleLblShort:"Moment", ruleFasting30:"À jeun, 30 min avant repas", ruleAnytimePill:"Indépendant des repas et eau", sym:"Bien-être", plan:"Plan médical", c1:"Garder dose", c2:"Ajuster", c3:"Bilans", note:"Note :", reportLangLbl:"Langue du rapport", sysTag:"système", nausea:"Nausées", fatigue:"Fatigue", none:"Aucun symptôme", thDate:"Date", thDateTime:"Date et heure", thMedDose:"Médicament et dose", thZoneStatus:"Zone / statut", thDose:"Dose", thZone:"Zone", thStatus:"Statut", shotsShort:"inj.", pillsShort:"comp.", forDays:"sur %1$s j.", footerLeft:"Steady — carnet personnel · 100% sur l'appareil", pageOf:"Page 1 sur 1" },
+        it: { title:"Report medico", patient:"Paziente", visitDate:"Data visita", localTag:"100% locale", therapyLbl:"Terapia", normsLbl:"Valori target", kpiWeight:"Peso", kpiBp:"Pressione", kpiGlucose:"Glicemia digiuno", goal:"Progresso", goalOf:"fatto", target:"Target", glucose:"Glicemia", norm:"Normale", above:"Alta", adh:"Aderenza", onTime:"puntuali", chart:"Andamento peso", phaseHint:"○ 0.25 · ■ 0.5", shots:"Assunzioni recenti", pillLogTitle:"Assunzioni recenti", bpDiary:"Diario pressione", metricDiary:"Diario misure", mapTitle:"Mappa rotazione", mapCap:"① ultima · ✓", adh30Title:"Aderenza 30 gg", daysLoggedLbl:"Giorni segnati", doseLblShort:"Dose", ruleLblShort:"Modo", ruleFasting30:"A digiuno, 30 min prima", ruleAnytimePill:"Indipendente da cibo e acqua", sym:"Benessere", plan:"Piano medico", c1:"Mantieni dose", c2:"Modifica", c3:"Esami", note:"Note:", reportLangLbl:"Lingua del report", sysTag:"sistema", nausea:"Nausea", fatigue:"Stanchezza", none:"Nessun sintomo", thDate:"Data", thDateTime:"Data e ora", thMedDose:"Farmaco e dose", thZoneStatus:"Sede / stato", thDose:"Dose", thZone:"Zona", thStatus:"Stato", shotsShort:"iniez.", pillsShort:"cpr", forDays:"in %1$s gg", footerLeft:"Steady — diario personale · 100% sul dispositivo", pageOf:"Pagina 1 di 1" },
+        pt: { title:"Relatório médico", patient:"Paciente", visitDate:"Data consulta", localTag:"100% local", therapyLbl:"Terapia", normsLbl:"Metas", kpiWeight:"Peso", kpiBp:"Pressão arterial", kpiGlucose:"Glicose jejum", goal:"Progresso", goalOf:"feito", target:"Meta", glucose:"Glicose", norm:"Normal", above:"Acima", adh:"Regularidade", onTime:"em dia", chart:"Evolução do peso", phaseHint:"○ 0.25 · ■ 0.5", shots:"Tomas recentes", pillLogTitle:"Tomas recentes", bpDiary:"Registo pressão", metricDiary:"Registo medições", mapTitle:"Mapa rotação", mapCap:"① última · ✓", adh30Title:"Regularidade 30 d.", daysLoggedLbl:"Dias registados", doseLblShort:"Dose", ruleLblShort:"Modo", ruleFasting30:"Em jejum, 30 min antes", ruleAnytimePill:"Com ou sem comida e água", sym:"Bem-estar", plan:"Plano médico", c1:"Manter dose", c2:"Ajustar", c3:"Exames", note:"Nota:", reportLangLbl:"Idioma do relatório", sysTag:"sistema", nausea:"Náusea", fatigue:"Fadiga", none:"Sem sintomas", thDate:"Data", thDateTime:"Data e hora", thMedDose:"Fármaco e dose", thZoneStatus:"Local / estado", thDose:"Dose", thZone:"Local", thStatus:"Estado", shotsShort:"doses", pillsShort:"comp.", forDays:"em %1$s d.", footerLeft:"Steady — diário pessoal · 100% no dispositivo", pageOf:"Página 1 de 1" },
+        nl: { title:"Artsenrapport", patient:"Patiënt", visitDate:"Datum bezoek", localTag:"100% lokaal", therapyLbl:"Therapie", normsLbl:"Streefwaarden", kpiWeight:"Gewicht", kpiBp:"Bloeddruk", kpiGlucose:"Nuchter glucose", goal:"Voortgang", goalOf:"bereikt", target:"Doel", glucose:"Glucose", norm:"Normaal", above:"Hoog", adh:"Trouw", onTime:"op tijd", chart:"Gewichtsverloop", phaseHint:"○ 0.25 · ■ 0.5", shots:"Recente innames", pillLogTitle:"Recente innames", bpDiary:"Bloeddruklog", metricDiary:"Meetlogboek", mapTitle:"Rotatiekaart", mapCap:"① laatste · ✓", adh30Title:"30-dagen trouw", daysLoggedLbl:"Dagen gelogd", doseLblShort:"Dosis", ruleLblShort:"Moment", ruleFasting30:"Nuchter, 30 min voor eten", ruleAnytimePill:"Met of zonder eten en water", sym:"Welzijn", plan:"Plan arts", c1:"Dosis houden", c2:"Aanpassen", c3:"Lab", note:"Notitie:", reportLangLbl:"Taal van rapport", sysTag:"systeem", nausea:"Misselijk", fatigue:"Moeheid", none:"Geen klachten", thDate:"Datum", thDateTime:"Datum & tijd", thMedDose:"Middel & dosis", thZoneStatus:"Plek / status", thDose:"Dosis", thZone:"Plek", thStatus:"Status", shotsShort:"inj.", pillsShort:"tabl.", forDays:"in %1$s d.", footerLeft:"Steady — persoonlijk dagboek · 100% op toestel", pageOf:"Pagina 1 van 1" },
+        pl: { title:"Raport dla lekarza", patient:"Pacjent", visitDate:"Data wizyty", localTag:"100% lokalnie", therapyLbl:"Terapia", normsLbl:"Normy", kpiWeight:"Waga", kpiBp:"Ciśnienie", kpiGlucose:"Cukier na czczo", goal:"Postęp celu", goalOf:"celu", target:"Cel", glucose:"Glukoza", norm:"Norma", above:"Wyżej", adh:"Regularność", onTime:"w terminie", chart:"Trend wagi", phaseHint:"○ 0.25 · ■ 0.5", shots:"Ostatnie przyjęcia", pillLogTitle:"Ostatnie przyjęcia", bpDiary:"Dziennik ciśnienia", metricDiary:"Dziennik pomiarów", mapTitle:"Mapa rotacji", mapCap:"① ostatni · ✓", adh30Title:"Regularność 30 dni", daysLoggedLbl:"Zapisane dni", doseLblShort:"Dawka", ruleLblShort:"Sposób", ruleFasting30:"Na czczo, 30 min przed jedz.", ruleAnytimePill:"Niezależnie od jedzenia i wody", sym:"Samopoczucie", plan:"Plan lekarza", c1:"Zostaw dawkę", c2:"Zmień", c3:"Badania", note:"Notatka:", reportLangLbl:"Język raportu", sysTag:"system", nausea:"Nudności", fatigue:"Zmęczenie", none:"Brak dolegliwości", thDate:"Data", thDateTime:"Data i czas", thMedDose:"Lek i dawka", thZoneStatus:"Miejsce / status", thDose:"Dawka", thZone:"Miejsce", thStatus:"Status", shotsShort:"zastrz.", pillsShort:"tabl.", forDays:"za %1$s dn.", footerLeft:"Steady — dziennik samokontroli · 100% lokalnie", pageOf:"Strona 1 z 1" },
+        tr: { title:"Doktor Özeti", patient:"Hasta", visitDate:"Randevu tarihi", localTag:"%100 cihazda", therapyLbl:"Tedavi", normsLbl:"Hedefler", kpiWeight:"Kilo", kpiBp:"Tansiyon", kpiGlucose:"Açlık şekeri", goal:"Hedef", goalOf:"tamam", target:"Hedef", glucose:"Şeker", norm:"Normal", above:"Yüksek", adh:"Düzenlilik", onTime:"zamanında", chart:"Kilo eğilimi", phaseHint:"○ 0.25 · ■ 0.5", shots:"Son alımlar", pillLogTitle:"Son alımlar", bpDiary:"Tansiyon günlüğü", metricDiary:"Ölçüm günlüğü", mapTitle:"Rotasyon Haritası", mapCap:"① son · ✓", adh30Title:"30 Günlük Düzen", daysLoggedLbl:"İşaretli gün", doseLblShort:"Doz", ruleLblShort:"Zaman", ruleFasting30:"Aç karnına, 30 dk önce", ruleAnytimePill:"Yemek ve sudan bağımsız", sym:"İyilik hali", plan:"Doktor planı", c1:"Dozu koru", c2:"Değiştir", c3:"Tahlil", note:"Not:", reportLangLbl:"Rapor dili", sysTag:"sistem", nausea:"Bulantı", fatigue:"Yorgunluk", none:"Şikayet yok", thDate:"Tarih", thDateTime:"Tarih ve saat", thMedDose:"İlaç ve doz", thZoneStatus:"Bölge / durum", thDose:"Doz", thZone:"Bölge", thStatus:"Durum", shotsShort:"enj.", pillsShort:"tab.", forDays:"%1$s günde", footerLeft:"Steady — kişisel takip günlüğü · %100 cihazda", pageOf:"Sayfa 1 / 1" }
       };
       function getOrderedReportLangs() {
         const sysCode = state.lang || "ru";
@@ -6480,15 +6736,16 @@
         }).join(" · ");
       }
 
-      function renderPdfPreview() {
-        const lang = activeReportLang();
+      function collectDoctorReportModel(lang) {
         const L = PDF_I18N[lang] || PDF_I18N.en;
+        const isBw = !!state.pdfBwMode;
         const tPdf = (k) => (I18N[lang] && I18N[lang][k]) || (I18N.en && I18N.en[k]) || k;
         const wuPdf = state.usUnits ? "lbs" : (lang === "ru" ? "кг" : "kg");
         const guPdf = state.usUnits ? "mg/dL" : (lang === "ru" ? "ммоль/л" : "mmol/L");
         const mgPdf = lang === "ru" ? "мг" : "mg";
-        const fmtWPdf = (kg) => (kg == null || isNaN(kg)) ? "—" : (state.usUnits ? (kg * 2.20462).toFixed(1) + " lbs" : kg.toFixed(1) + " " + wuPdf);
-        const fmtGPdf = (mm) => (mm == null || isNaN(mm)) ? "—" : (state.usUnits ? Math.round(mm * 18) + " mg/dL" : mm.toFixed(1) + " " + guPdf);
+        const fmtWPdf = (kg) => (kg == null || isNaN(kg)) ? "—" : (state.usUnits ? (kg * 2.20462).toFixed(1) + " lbs" : Number(kg).toFixed(1) + " " + wuPdf);
+        const fmtGPdf = (mm) => (mm == null || isNaN(mm)) ? "—" : (state.usUnits ? Math.round(mm * 18) + " mg/dL" : Number(mm).toFixed(1) + " " + guPdf);
+        const fmtGNum = (mm) => (mm == null || isNaN(mm)) ? "—" : (state.usUnits ? String(Math.round(mm * 18)) : Number(mm).toFixed(1));
         const ldPdf = (s) => {
           const raw = String(s == null ? "" : s);
           if (raw === "maint") return tPdf("titration_maint");
@@ -6502,393 +6759,541 @@
             .replace(/Укол 1 раз\/нед/g, tPdf("drugTypeWeekly"))
             .replace(/Ежедневно/g, tPdf("drugTypeDaily"));
         };
+
         const dr = state.drugs[state.drugIdx] || { name: "GLP-1", dose: "" };
+        const activeList = (typeof getActiveDrugs === "function" ? getActiveDrugs() : [{ idx: state.drugIdx, drug: dr }]).filter((x) => x && x.drug);
         const isOral = !!(dr && dr.isPill);
         const isShortShotPdf = !!(!isOral && dr && Number(dr.courseDays) > 0);
         const isMultiShotPdf = !!(!isOral && dr && typeof getMedTimesPerDay === "function" && getMedTimesPerDay(dr) >= 2);
-        const useCourseAdhPdf = isOral || isShortShotPdf;
         const doseLbl = ldPdf(dr && dr.dose ? dr.dose : "");
         const oral30 = (isOral || isShortShotPdf || isMultiShotPdf) ? getOralAdherence30(dr, lang) : null;
-        const ws = Array.isArray(state.weightsKg) ? state.weightsKg : [];
+        const paperFormat = state.usUnits ? "US Letter" : "A4";
+        const todayNow = new Date();
+        const todayYmd = toLocalYmd(todayNow);
+
+        // Compute tracking period (days)
+        let originYmd = state.startedYmd || "";
+        (Array.isArray(state.journal) ? state.journal : []).forEach((j) => {
+          const y = j && (j.ymd || j.dateYmd);
+          if (y && /^\d{4}-\d{2}-\d{2}$/.test(y) && (!originYmd || y < originYmd)) originYmd = y;
+        });
+        let periodDays = 30;
+        if (originYmd && /^\d{4}-\d{2}-\d{2}$/.test(originYmd)) {
+          const d = typeof diffYmdDays === "function" ? diffYmdDays(originYmd, todayYmd) : 30;
+          periodDays = Math.max(1, Math.min(365, d));
+          if (periodDays >= 58 && periodDays <= 62) periodDays = 60;
+          else if (periodDays >= 28 && periodDays <= 31) periodDays = 30;
+        }
+        const periodLabel = lang === "ru" ? `${periodDays} дн.` : `${periodDays}d`;
+
+        // Visit date formatted as DD.MM.YYYY
+        const fmtDmy = (ymd) => {
+          const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          return m ? `${m[3]}.${m[2]}.${m[1]}` : "";
+        };
+        const visitDateStr = fmtDmy(state.nextVisitDate) || fmtDmy(todayYmd);
+
+        // Therapy strip & custom patient norms
+        const therapyLine = activeList.length
+          ? activeList.map(({ drug: d }) => {
+              const dl = ldPdf(d.dose || "");
+              const iv = Number(d.intervalDays) || (d.isPill ? 1 : 7);
+              const tpd = typeof getMedTimesPerDay === "function" ? getMedTimesPerDay(d) : 1;
+              const freq = d.isPill || iv === 1
+                ? (tpd > 1 ? `${tpd}×/${lang === "ru" ? "день" : "day"}` : `1×/${lang === "ru" ? "день" : "day"}`)
+                : (iv === 7 ? `1×/${lang === "ru" ? "нед" : "wk"}` : `1×/${iv}${lang === "ru" ? "д" : "d"}`);
+              return `${d.name}${dl ? " " + dl : ""} · ${freq}`;
+            }).join(", ")
+          : formatActiveMedsPdfLine(lang);
+
+        const norms = getNorms();
+        const gMinStr = state.usUnits
+          ? (Math.abs(norms.glucMinMmol - DEFAULT_NORMS.glucMinMmol) < 0.05 ? "70" : String(Math.round(norms.glucMinMmol * 18)))
+          : norms.glucMinMmol.toFixed(1);
+        const gMaxStr = state.usUnits
+          ? (Math.abs(norms.glucMaxMmol - DEFAULT_NORMS.glucMaxMmol) < 0.05 ? "100" : String(Math.round(norms.glucMaxMmol * 18)))
+          : norms.glucMaxMmol.toFixed(1);
+        const isMedsOnlyPdf = isMedsOnly();
+        const pdfShowW = !isMedsOnlyPdf && hasWeight();
+        const pdfShowG = !isMedsOnlyPdf && hasGlucose();
+        const pdfShowB = !isMedsOnlyPdf && hasBP();
+
+        const normParts = [];
+        if (pdfShowB) normParts.push(`≤${norms.bpMaxSys}/${norms.bpMaxDia}`);
+        if (pdfShowG) normParts.push(`${gMinStr}–${gMaxStr}`);
+        if (!pdfShowB && !pdfShowG && pdfShowW && state.targetWeightKg != null) normParts.push(fmtWPdf(state.targetWeightKg));
+        const normsLine = normParts.length ? `${L.normsLbl}: ${normParts.join(" · ")}` : paperFormat;
+
+        // Weight metrics
+        const ws = (Array.isArray(state.weightsKg) ? state.weightsKg : []).filter((v) => typeof v === "number" && isFinite(v));
         const hasW = ws.length > 0;
         const hasW2 = ws.length >= 2;
         const firstW = hasW ? ws[0] : null;
         const lastW = hasW ? ws[ws.length - 1] : null;
         const diffKg = hasW2 ? (lastW - firstW) : null;
         const diffVal = hasW2
-          ? ((diffKg > 0 ? "+" : "") + (state.usUnits ? (diffKg * 2.20462).toFixed(1) : diffKg.toFixed(1)))
+          ? ((diffKg > 0 ? "+" : "−") + (state.usUnits ? Math.abs(diffKg * 2.20462).toFixed(1) : Math.abs(diffKg).toFixed(1)) + " " + wuPdf)
           : "—";
         const pct = (hasW2 && state.targetWeightKg != null)
           ? Math.max(0, Math.min(100, Math.round(((firstW - lastW) / Math.max(0.1, firstW - state.targetWeightKg)) * 100)))
           : 0;
-        const gArr = Array.isArray(state.glucoseMmol) ? state.glucoseMmol : [];
+
+        // Glucose metrics
+        const gArr = (Array.isArray(state.glucoseMmol) ? state.glucoseMmol : []).filter((v) => typeof v === "number" && isFinite(v));
         const hasG = gArr.length > 0;
-        const _pdfNorms = getNorms();
-        const inNormG = hasG ? gArr.filter((v) => v >= _pdfNorms.glucMinMmol && v <= _pdfNorms.glucMaxMmol).length : 0;
+        const lastG = hasG ? gArr[gArr.length - 1] : null;
+        const inNormG = hasG ? gArr.filter((v) => v >= norms.glucMinMmol && v <= norms.glucMaxMmol).length : 0;
         const tirPct = hasG ? Math.round((inNormG / gArr.length) * 100) : 0;
-        const shotLogs = (Array.isArray(state.journal) ? state.journal : []).filter((j) => j.kind === "shot");
-        const shotsLogged = Math.min(8, shotLogs.length);
-        const adhPct = shotLogs.length ? Math.min(100, Math.round((shotsLogged / 8) * 100)) : null;
 
-        const paperFormat = state.usUnits ? "US Letter" : "A4";
-        const normRange = state.usUnits ? "72–126" : "4.0–7.0";
-        const _isMale = state.silhouette === "male";
-        const _silKey = _isMale ? "maleFrontLine" : "femaleFrontLine";
-        const _lastIdx = state.lastSiteIdx % SITES.length;
-        const _lastSite = SITES[_lastIdx];
-        const _backSide = _lastSite && _lastSite.view === "back";
-        const _siteCoord = (st) => {
-          if (_isMale && st.id === "gl_l") return [190, 288];
-          if (_isMale && st.id === "gl_r") return [260, 288];
-          return [st.cx, st.cy];
+        // BP metrics
+        const bpPdf = pdfShowB ? getBpStats(Math.max(30, periodDays)) : null;
+        const bpZonePdf = (bpPdf && bpPdf.avgSys != null && bpPdf.avgDia != null) ? getBpZone(bpPdf.avgSys, bpPdf.avgDia, false) : null;
+
+        // Multi-Med Adherence computation
+        const allIntakeLogs = (Array.isArray(state.journal) ? state.journal : []).filter((j) => j && j.kind === "shot");
+        const injLogs = allIntakeLogs.filter((j) => !j.isPill);
+        const pillLogs = allIntakeLogs.filter((j) => j.isPill);
+        const hasInjMed = activeList.some(({ drug: d }) => !d.isPill && (Number(d.intervalDays) || 7) > 1);
+        const hasPillMed = activeList.some(({ drug: d }) => d.isPill || (Number(d.intervalDays) || 7) === 1);
+
+        let injExp = 0, pillExp = 0;
+        activeList.forEach(({ drug: d }) => {
+          const iv = Math.max(1, Number(d.intervalDays) || (d.isPill ? 1 : 7));
+          const tpd = typeof getMedTimesPerDay === "function" ? getMedTimesPerDay(d) : 1;
+          const cDays = Number(d.courseDays) > 0 ? Math.min(periodDays, Number(d.courseDays)) : periodDays;
+          if (!d.isPill && iv > 1) injExp += Math.max(1, Math.round(cDays / iv));
+          else pillExp += Math.max(1, cDays * tpd);
+        });
+        const injTaken = injLogs.length;
+        const pillTaken = pillLogs.length;
+        if (hasInjMed && injTaken > injExp) injExp = injTaken;
+        if (hasPillMed && pillTaken > pillExp) pillExp = pillTaken;
+        const totalExp = (hasInjMed ? injExp : 0) + (hasPillMed ? pillExp : 0);
+        const totalTaken = (hasInjMed ? Math.min(injExp, injTaken) : 0) + (hasPillMed ? Math.min(pillExp, pillTaken) : 0);
+        const adhPct = totalExp > 0 ? Math.min(100, Math.round((totalTaken / totalExp) * 100)) : null;
+        let adhSub = "—";
+        if (hasInjMed && hasPillMed) adhSub = `${injTaken}/${injExp} ${L.shotsShort} · ${pillTaken}/${pillExp} ${L.pillsShort}`;
+        else if (hasPillMed) adhSub = `${pillTaken}/${pillExp} ${L.pillsShort}`;
+        else if (hasInjMed) adhSub = `${injTaken}/${injExp} ${L.shotsShort}`;
+
+        // Build frameless laboratory KPI columns (2..4 cols)
+        const kpis = [];
+        if (pdfShowW) {
+          kpis.push({
+            label: L.kpiWeight,
+            val: hasW ? fmtWPdf(lastW) : "—",
+            sub: hasW2 ? `${diffVal} ${L.forDays.replace("%1$s", String(periodDays))}` : (state.targetWeightKg != null ? `${L.target}: ${fmtWPdf(state.targetWeightKg)}` : "—"),
+            accent: isBw ? "#111827" : "#005FCC"
+          });
+        }
+        if (pdfShowB && bpPdf) {
+          const bpVal = (bpPdf.avgSys != null && bpPdf.avgDia != null) ? `${bpPdf.avgSys}/${bpPdf.avgDia}` : "—";
+          const pulseTxt = bpPdf.avgPulse != null ? `${tPdf("bp_pulse")} ${bpPdf.avgPulse}` : "";
+          const zoneTxt = bpZonePdf ? tPdf(bpZonePdf.key) : "";
+          kpis.push({
+            label: L.kpiBp,
+            val: bpVal,
+            sub: [pulseTxt, zoneTxt].filter(Boolean).join(" · ") || "—",
+            accent: isBw ? "#111827" : (bpZonePdf ? bpZonePdf.color : "#111827")
+          });
+          if (!pdfShowW && !pdfShowG) {
+            const amTxt = (bpPdf.amSys != null && bpPdf.amDia != null) ? `${bpPdf.amSys}/${bpPdf.amDia}` : "—";
+            const pmTxt = (bpPdf.pmSys != null && bpPdf.pmDia != null) ? `${bpPdf.pmSys}/${bpPdf.pmDia}` : "—";
+            kpis.push({
+              label: tPdf("pdf_bp_m_e"),
+              val: amTxt,
+              sub: `${tPdf("bp_ctx_evening")} ${pmTxt}${bpPdf.inNormPct != null ? ` · ${bpPdf.inNormPct}%` : ""}`,
+              accent: "#111827"
+            });
+          }
+        }
+        if (pdfShowG) {
+          kpis.push({
+            label: L.kpiGlucose,
+            val: hasG ? fmtGNum(lastG) : "—",
+            sub: hasG ? `${guPdf} · ${tirPct}% ${L.norm.toLowerCase()}` : "—",
+            accent: isBw ? "#111827" : "#15803D"
+          });
+        }
+        if (pdfShowW && !pdfShowG && !pdfShowB) {
+          kpis.push({
+            label: L.target,
+            val: state.targetWeightKg != null ? fmtWPdf(state.targetWeightKg) : "—",
+            sub: hasW2 ? `${pct}% ${L.goalOf}` : L.goal,
+            accent: isBw ? "#111827" : "#15803D"
+          });
+        }
+        if (isMedsOnlyPdf) {
+          kpis.push({
+            label: L.therapyLbl,
+            val: `${dr.name}${doseLbl ? " " + doseLbl : ""}`,
+            sub: oral30 ? oral30.rangeStr : formatPdfSchedule(dr, lang),
+            accent: "#111827"
+          });
+        }
+        kpis.push({
+          label: L.adh,
+          val: adhPct != null ? `${adhPct}%` : "—",
+          sub: adhSub,
+          accent: isBw ? "#111827" : "#005FCC"
+        });
+
+        // Recent Intakes (up to 5 rows with exact Date + HH:MM, Med + Dose, Site / Status)
+        const sortedIntakes = allIntakeLogs.slice().sort((a, b) => {
+          const ya = a.ymd || a.dateYmd || "";
+          const yb = b.ymd || b.dateYmd || "";
+          if (yb !== ya) return yb.localeCompare(ya);
+          return String(b.time || "").localeCompare(String(a.time || ""));
+        });
+        const fmtCompactDm = (ymd) => {
+          const m = typeof ymd === "string" ? ymd.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+          return m ? `${m[3]}.${m[2]}` : "";
         };
-        const silPath = _backSide
-          ? (_isMale ? SIL_PATHS.maleBackFill : SIL_PATHS.femFillBack)
-          : (PDF_SIL_PATHS[_silKey] || "");
-        const _mapMarkers = _backSide
-          ? [[..._siteCoord(_lastSite), 1], [..._siteCoord(SITES[_lastIdx === 6 ? 7 : 6]), 2]]
-              .map(([cx, cy, n]) => `<circle cx="${cx}" cy="${cy}" r="${n === 1 ? 14 : 13}" fill="${n === 1 ? "#005FCC" : "#FFF"}" stroke="#111827" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${n === 1 ? "#FFF" : "#111827"}">${n}</text>`).join("")
-          : [[204, 242, 4], [246, 242, 3], [255, 348, 2], [195, 348, 1]]
-              .map(([cx, cy, n]) => `<circle cx="${cx}" cy="${cy}" r="${n === 1 ? 14 : 13}" fill="${n === 1 ? "#005FCC" : "#FFF"}" stroke="#111827" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${n === 1 ? "#FFF" : "#111827"}">${n}</text>`).join("");
+        const recentIntakes = sortedIntakes.slice(0, isMedsOnlyPdf ? 7 : 5).map((item) => {
+          const dtBase = fmtCompactDm(item.ymd || item.dateYmd) || formatPdfShotDate(item, lang);
+          const tm = (typeof item.time === "string" && /^\d{1,2}:\d{2}$/.test(item.time.trim())) ? item.time.trim() : "";
+          const dateTime = tm ? `${dtBase} ${tm}` : dtBase;
+          const itemDr = resolveDrugForJournalEntry(item) || dr;
+          const mName = item.drugName || (itemDr && itemDr.name) || "";
+          const rawDose = (item.doseRaw && item.doseRaw !== "Pill")
+            ? item.doseRaw
+            : (item.isPill
+              ? (item.doseVal ? `${item.doseVal} ${item.doseUnit || "mg"}` : (itemDr && itemDr.dose ? itemDr.dose : tPdf("pill")))
+              : (item.title && item.title.includes("·") ? item.title.split("·").pop().trim() : (itemDr && itemDr.dose ? itemDr.dose : "")));
+          const medDose = mName ? `${mName} · ${ldPdf(rawDose)}` : ldPdf(rawDose);
+          const zoneStatus = item.isPill
+            ? (item.slotLabel || tPdf("pill")) + " · ✓"
+            : resolvePdfShotZone(item, lang);
+          return { dateTime, medDose, zoneStatus };
+        });
 
-        // Build real PDF weight trajectory SVG (graceful for 0 or 1 points)
-        let pdfChartSvg = "";
-        if (hasW2) {
-          const minW = Math.min(...ws, state.targetWeightKg || ws[0]) - 0.8;
-          const maxW = Math.max(...ws) + 0.8;
-          const spanW = Math.max(0.5, maxW - minW);
-          const wPts = ws.map((v, i) => [
-            20 + (i / Math.max(1, ws.length - 1)) * 284,
-            14 + (1 - (v - minW) / spanW) * 42
-          ]);
-          const poly = wPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-          const lastP = wPts[wPts.length - 1];
-          pdfChartSvg = `
-            <polyline points="${poly}" fill="none" stroke="#005FCC" stroke-width="2"/>
-            ${wPts.map(([cx, cy], idx) => idx === wPts.length - 1
-              ? `<rect x="${(cx - 2.6).toFixed(1)}" y="${(cy - 2.6).toFixed(1)}" width="5.2" height="5.2" fill="#005FCC" stroke="#111827" stroke-width="0.9"/>`
-              : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.5" fill="#FFF" stroke="#111827" stroke-width="1.2"/>`).join("")}
-            <text x="20" y="10" font-size="6.8" font-weight="700" fill="#111827">${fmtWPdf(firstW)}</text>
-            <text x="${Math.min(266, lastP[0] - 12).toFixed(1)}" y="${Math.max(10, lastP[1] - 6).toFixed(1)}" font-size="7.1" font-weight="700" fill="#005FCC">${fmtWPdf(lastW)}</text>`;
-        } else if (hasW) {
-          pdfChartSvg = `
-            <circle cx="160" cy="34" r="3.2" fill="#005FCC" stroke="#111827" stroke-width="1"/>
-            <text x="160" y="25" text-anchor="middle" font-size="7.1" font-weight="700" fill="#005FCC">${fmtWPdf(lastW)}</text>`;
+        // Recent BP rows (up to 5)
+        const bpRecent = bpPdf ? bpPdf.logs.slice(-5).reverse().map((b) => {
+          const dt = fmtCompactDm(b.ymd) || formatCalendarShortYmd(b.ymd, lang) || b.date || "—";
+          const tm = (b.time && /^\d{1,2}:\d{2}$/.test(b.time)) ? ` ${b.time}` : "";
+          const z = getBpZone(b.sys, b.dia, false);
+          return {
+            date: `${dt}${tm}`,
+            val: `${b.sys}/${b.dia}${b.pulse ? ` · ${b.pulse}` : ""}`,
+            status: `${getBpCtxLabel(b.ctx, lang)} · ${tPdf(z.key)}`,
+            color: isBw ? "#111827" : z.color
+          };
+        }) : [];
+
+        // Well-being / Symptoms summary (strictly fixes "Одно" -> "Без жалоб" + real symptom frequencies)
+        const isCalmSymKey = (k) => {
+          const low = String(k || "").trim().toLowerCase();
+          return !low || low === "sym_great" || low === "sym_none" || low === "none" || low === "одно";
+        };
+        const negCounts = new Map();
+        let calmCount = 0;
+        const symJournalEntries = (Array.isArray(state.journal) ? state.journal : []).filter((j) => j && j.kind === "sym");
+        symJournalEntries.forEach((j) => {
+          const ks = Array.isArray(j.symKeys) ? j.symKeys : [];
+          if (!ks.length) return;
+          const negs = ks.filter((k) => !isCalmSymKey(k));
+          if (!negs.length) {
+            calmCount += 1;
+          } else {
+            negs.forEach((k) => {
+              const lbl = symLabel(k, lang);
+              if (lbl && lbl.toLowerCase() !== "одно") negCounts.set(lbl, (negCounts.get(lbl) || 0) + 1);
+            });
+          }
+        });
+        const todayNegs = (Array.isArray(state.todaySymptoms) ? state.todaySymptoms : []).filter((k) => !isCalmSymKey(k));
+        if (!symJournalEntries.length) {
+          if (todayNegs.length) {
+            todayNegs.forEach((k) => {
+              const lbl = symLabel(k, lang);
+              if (lbl && lbl.toLowerCase() !== "одно") negCounts.set(lbl, (negCounts.get(lbl) || 0) + 1);
+            });
+          } else {
+            calmCount = 1;
+          }
+        }
+        const symRows = [];
+        if (negCounts.size === 0) {
+          symRows.push({ label: L.none, countTxt: calmCount > 1 ? `${calmCount}×` : "✓" });
         } else {
-          pdfChartSvg = `<text x="160" y="38" text-anchor="middle" font-size="7.5" fill="#6B7280">—</text>`;
+          if (calmCount > 0) symRows.push({ label: L.none, countTxt: `${calmCount}×` });
+          [...negCounts.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .forEach(([lbl, cnt]) => symRows.push({ label: lbl, countTxt: `${cnt}×` }));
         }
 
-        // Build real shot rows (up to 4 latest in standard mode; up to 8 full-width rows in meds_only)
-        const isMedsOnlyPdf = isMedsOnly();
-        const pdfShowW = hasWeight();
-        const pdfShowG = hasGlucose();
-        const pdfShowB = hasBP();
-        const bpPdf = pdfShowB ? getBpStats(30) : null;
-        const bpRecent4 = bpPdf ? bpPdf.logs.slice(-4).reverse() : [];
+        const noteTxt = [
+          state.visitNote && state.visitNote.trim(),
+          ...(Array.isArray(state.visitMemos) ? state.visitMemos.map(tPdf) : [])
+        ].filter(Boolean).join(" · ");
 
-        const buildPdfBpSvgHtml = (logs, vw, vh) => {
-          const padL = 22, padR = 8, padT = 8, padB = 12;
+        return {
+          lang, L, isBw, tPdf, wuPdf, guPdf, fmtWPdf, fmtGPdf, ldPdf,
+          dr, isOral, doseLbl, oral30, paperFormat,
+          periodDays, periodLabel, visitDateStr,
+          therapyLine, norms, normsLine, gMinStr, gMaxStr,
+          isMedsOnlyPdf, pdfShowW, pdfShowG, pdfShowB,
+          ws, hasW, hasW2, firstW, lastW,
+          gArr, hasG, bpPdf,
+          kpis, recentIntakes, bpRecent, symRows, noteTxt
+        };
+      }
+
+      function renderPdfPreview() {
+        const lang = activeReportLang();
+        const M = collectDoctorReportModel(lang);
+        const { L, isBw, tPdf, fmtWPdf, fmtGPdf, paperFormat, norms } = M;
+
+        const colPrimary = isBw ? "#111827" : "#005FCC";
+        const colGreen = isBw ? "#374151" : "#15803D";
+        const colAmber = isBw ? "#4B5563" : "#B45309";
+        const colViolet = isBw ? "#111827" : "#6D28D9";
+        const colDash = "#64748B";
+
+        const buildWeightSvg = (vw, vh) => {
+          const padL = 12, padR = 10, padT = 14, padB = 16;
+          const plotW = vw - padL - padR, plotH = vh - padT - padB;
+          if (M.hasW2) {
+            const targetW = state.targetWeightKg != null ? state.targetWeightKg : null;
+            const minW = Math.min(...M.ws, targetW != null ? targetW : M.ws[0]) - 0.8;
+            const maxW = Math.max(...M.ws) + 0.8;
+            const span = Math.max(0.5, maxW - minW);
+            const yOf = (v) => padT + (1 - (v - minW) / span) * plotH;
+            const pts = M.ws.map((v, i) => [padL + (i / Math.max(1, M.ws.length - 1)) * plotW, yOf(v)]);
+            const yTgt = targetW != null ? Math.min(vh - padB + 4, yOf(targetW)) : (vh - padB + 2);
+            const lastP = pts[pts.length - 1];
+            return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" style="display:block">
+              <line x1="${padL}" y1="${yTgt.toFixed(1)}" x2="${vw - padR}" y2="${yTgt.toFixed(1)}" stroke="${colDash}" stroke-width="0.9" stroke-dasharray="3 2.5"/>
+              ${targetW != null ? `<text x="${padL}" y="${(yTgt - 3).toFixed(1)}" font-size="7" font-weight="700" fill="#4B5563">${escHtml(L.target)}: ${escHtml(fmtWPdf(targetW))}</text>` : ""}
+              <polyline points="${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" fill="none" stroke="${colPrimary}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              ${pts.map(([cx, cy], idx) => (idx === 0 || idx === pts.length - 1 || idx % Math.max(1, Math.floor(pts.length / 6)) === 0)
+                ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${idx === pts.length - 1 ? 2.8 : 2}" fill="${idx === pts.length - 1 ? colPrimary : "#FFF"}" stroke="${colPrimary}" stroke-width="1.2"/>`
+                : "").join("")}
+              <text x="${padL}" y="9" font-size="7.2" font-weight="700" fill="#111827">${escHtml(fmtWPdf(M.firstW))}</text>
+              <text x="${(vw - padR).toFixed(1)}" y="${Math.max(10, lastP[1] - 6).toFixed(1)}" text-anchor="end" font-size="7.4" font-weight="800" fill="${colPrimary}">${escHtml(fmtWPdf(M.lastW))}</text>
+            </svg>`;
+          }
+          return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" style="display:block"><text x="${vw / 2}" y="${vh / 2 + 2}" text-anchor="middle" font-size="8" fill="#4B5563">${M.hasW ? escHtml(fmtWPdf(M.lastW)) : "—"}</text></svg>`;
+        };
+
+        const buildBpSvg = (logs, vw, vh) => {
+          const padL = 22, padR = 6, padT = 10, padB = 12;
           const plotW = vw - padL - padR, plotH = vh - padT - padB;
           const show = (logs || []).slice(-14);
           const allSys = show.map((l) => Number(l.sys)).filter(isFinite);
           const allDia = show.map((l) => Number(l.dia)).filter(isFinite);
-          const minV = Math.min(60, ...(allDia.length ? allDia : [65])) - 8;
-          const maxV = Math.max(150, ...(allSys.length ? allSys : [145])) + 8;
+          const minV = Math.min(norms.bpMinDia, ...(allDia.length ? allDia : [65])) - 8;
+          const maxV = Math.max(norms.bpMaxSys + 20, ...(allSys.length ? allSys : [140])) + 6;
           const yOf = (v) => padT + (1 - (v - minV) / Math.max(20, maxV - minV)) * plotH;
-          const y120 = yOf(120), y80 = yOf(80);
-          let bars = "";
-          if (show.length) {
+          const yHi = yOf(norms.bpMaxSys), yLo = yOf(norms.bpMaxDia);
+          const bars = show.length ? show.map((l, i) => {
             const step = plotW / Math.max(1, show.length);
-            const bw = Math.max(3.5, Math.min(9, step * 0.55));
-            bars = show.map((l, i) => {
-              const cx = padL + step * i + step / 2;
-              const yt = yOf(Number(l.sys)), yb = yOf(Number(l.dia));
-              const z = getBpZone(l.sys, l.dia, false);
-              return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(3, yb - yt).toFixed(1)}" rx="${(bw / 2).toFixed(1)}" fill="${z.color}"/>`;
-            }).join("");
-          } else {
-            bars = `<text x="${(vw / 2).toFixed(1)}" y="${(vh / 2 + 2).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="#6B7280">—</text>`;
-          }
+            const bw = Math.max(3.5, Math.min(8, step * 0.52));
+            const cx = padL + step * i + step / 2;
+            const yt = yOf(Number(l.sys)), yb = yOf(Number(l.dia));
+            const z = getBpZone(l.sys, l.dia, false);
+            const fill = isBw ? (z.id === "norm" ? "#4B5563" : "#111827") : z.color;
+            return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(3, yb - yt).toFixed(1)}" rx="${(bw / 2).toFixed(1)}" fill="${fill}"/>`;
+          }).join("") : `<text x="${(vw / 2).toFixed(1)}" y="${(vh / 2 + 2).toFixed(1)}" text-anchor="middle" font-size="8" fill="#4B5563">—</text>`;
           return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" style="display:block">
-            <line x1="${padL}" y1="${y120.toFixed(1)}" x2="${vw - padR}" y2="${y120.toFixed(1)}" stroke="#E2A857" stroke-width="0.9" stroke-dasharray="3 2"/>
-            <text x="${padL - 3}" y="${(y120 + 2.5).toFixed(1)}" text-anchor="end" font-size="6.2" font-weight="700" fill="#374151">120</text>
-            <line x1="${padL}" y1="${y80.toFixed(1)}" x2="${vw - padR}" y2="${y80.toFixed(1)}" stroke="#58B58A" stroke-width="0.9" stroke-dasharray="3 2"/>
-            <text x="${padL - 3}" y="${(y80 + 2.5).toFixed(1)}" text-anchor="end" font-size="6.2" font-weight="700" fill="#374151">80</text>
+            <line x1="${padL}" y1="${yHi.toFixed(1)}" x2="${vw - padR}" y2="${yHi.toFixed(1)}" stroke="${isBw ? "#4B5563" : colAmber}" stroke-width="0.85" stroke-dasharray="3 2"/>
+            <text x="${padL - 3}" y="${(yHi + 2.5).toFixed(1)}" text-anchor="end" font-size="6.8" font-weight="700" fill="#4B5563">${norms.bpMaxSys}</text>
+            <line x1="${padL}" y1="${yLo.toFixed(1)}" x2="${vw - padR}" y2="${yLo.toFixed(1)}" stroke="${isBw ? "#64748B" : colGreen}" stroke-width="0.85" stroke-dasharray="3 2"/>
+            <text x="${padL - 3}" y="${(yLo + 2.5).toFixed(1)}" text-anchor="end" font-size="6.8" font-weight="700" fill="#4B5563">${norms.bpMaxDia}</text>
             ${bars}
           </svg>`;
         };
-        const buildPdfGlucoseSvgHtml = () => {
-          if (gArr.length >= 2) {
-            const minG = Math.min(...gArr, 3.9) - 0.5;
-            const maxG = Math.max(...gArr, 7.5) + 0.5;
-            const pts = gArr.map((v, i) => [20 + (i / Math.max(1, gArr.length - 1)) * 284, 14 + (1 - (v - minG) / Math.max(1, maxG - minG)) * 44]);
-            return `<svg viewBox="0 0 320 74" width="100%" style="display:block">
-              <polyline points="${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" fill="none" stroke="#6D28D9" stroke-width="2"/>
-              ${pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#FFF" stroke="#6D28D9" stroke-width="1.2"/>`).join("")}
-              <text x="20" y="10" font-size="6.8" font-weight="700" fill="#111827">${fmtGPdf(gArr[0])}</text>
-              <text x="296" y="10" text-anchor="end" font-size="7.1" font-weight="700" fill="#6D28D9">${fmtGPdf(gArr[gArr.length - 1])}</text>
+
+        const buildGlucoseSvg = (vw, vh) => {
+          const padL = 22, padR = 8, padT = 12, padB = 12;
+          const plotW = vw - padL - padR, plotH = vh - padT - padB;
+          if (M.gArr.length >= 2) {
+            const minG = Math.min(...M.gArr, norms.glucMinMmol) - 0.5;
+            const maxG = Math.max(...M.gArr, norms.glucMaxMmol) + 0.5;
+            const yOf = (v) => padT + (1 - (v - minG) / Math.max(1, maxG - minG)) * plotH;
+            const pts = M.gArr.map((v, i) => [padL + (i / Math.max(1, M.gArr.length - 1)) * plotW, yOf(v)]);
+            const yMax = yOf(norms.glucMaxMmol);
+            return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" style="display:block">
+              <line x1="${padL}" y1="${yMax.toFixed(1)}" x2="${vw - padR}" y2="${yMax.toFixed(1)}" stroke="${colDash}" stroke-width="0.85" stroke-dasharray="3 2"/>
+              <text x="${padL - 3}" y="${(yMax + 2.5).toFixed(1)}" text-anchor="end" font-size="6.8" font-weight="700" fill="#4B5563">${escHtml(M.gMaxStr)}</text>
+              <polyline points="${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" fill="none" stroke="${colViolet}" stroke-width="1.8"/>
+              ${pts.map(([x, y], i) => (i === 0 || i === pts.length - 1 || i % Math.max(1, Math.floor(pts.length / 6)) === 0)
+                ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="#FFF" stroke="${colViolet}" stroke-width="1.2"/>`
+                : "").join("")}
+              <text x="${(vw - padR).toFixed(1)}" y="9" text-anchor="end" font-size="7.2" font-weight="700" fill="${colViolet}">${escHtml(fmtGPdf(M.gArr[M.gArr.length - 1]))}</text>
             </svg>`;
           }
-          return `<svg viewBox="0 0 320 74" width="100%" style="display:block"><text x="160" y="38" text-anchor="middle" font-size="7.5" fill="#6B7280">${hasG ? fmtGPdf(gArr[0]) : "—"}</text></svg>`;
+          return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" style="display:block"><text x="${vw / 2}" y="${vh / 2 + 2}" text-anchor="middle" font-size="8" fill="#4B5563">${M.hasG ? escHtml(fmtGPdf(M.gArr[0])) : "—"}</text></svg>`;
         };
-        const useGroupedMedRows = isOral || isShortShotPdf || isMultiShotPdf;
-        const oralGroupedRows = useGroupedMedRows
-          ? (isOral ? getGroupedPillLogsForPdf(dr, lang, isMedsOnlyPdf ? 8 : 4) : getGroupedShotLogsForPdf(dr, lang, isMedsOnlyPdf ? 8 : 4))
-          : null;
-        const shotRowsHtml = (isMedsOnlyPdf ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3]).map((idx) => {
-          if (useGroupedMedRows && oralGroupedRows) {
-            const gRow = oralGroupedRows[idx];
-            if (isMedsOnlyPdf) {
-              if (gRow) {
-                return `<tr><td>${idx === 0 ? `<strong>${escHtml(gRow.dateTxt)}</strong>` : escHtml(gRow.dateTxt)}</td><td>${escHtml(gRow.slotsTxt)}</td><td>${escHtml(gRow.totalTxt)}</td><td class="pdf-note-col">${escHtml(gRow.noteTxt)}</td></tr>`;
-              }
-              return idx < 4 ? `<tr><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td></tr>` : "";
-            }
-            if (gRow) {
-              return `<tr><td><span class="pdf-p-num ${idx === 0 ? "is-last" : ""}">${idx + 1}</span></td><td>${idx === 0 ? `<strong>${escHtml(gRow.dateTxt)}</strong>` : escHtml(gRow.dateTxt)}</td><td>${escHtml(gRow.slotsTxt)}</td><td>${escHtml(gRow.totalTxt)}</td></tr>`;
-            }
-            return `<tr><td><span class="pdf-p-num">${idx + 1}</span></td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td></tr>`;
-          }
-          const item = shotLogs[idx];
-          if (item) {
-            const rawDose = (item.doseRaw && item.doseRaw !== "Pill")
-              ? item.doseRaw
-              : (item.isPill
-                ? (item.sub && item.sub !== "Pill" ? item.sub : (dr && dr.dose && dr.dose !== "Pill" ? dr.dose : tPdf("pill")))
-                : (item.title && item.title.includes("·") ? item.title.split("·").pop().trim() : (dr && dr.dose ? dr.dose : "")));
-            const isMultiPdf = getActiveDrugs().length >= 2;
-            const itemMedName = item.drugName || (resolveDrugForJournalEntry(item)?.name || "");
-            const doseTxt = (isMultiPdf && itemMedName) ? `${itemMedName} · ${ldPdf(rawDose)}` : ldPdf(rawDose);
-            const zoneTxt = resolvePdfShotZone(item, lang);
-            const dateTxt = formatPdfShotDate(item, lang);
-            if (isMedsOnlyPdf) {
-              return `<tr><td>${idx === 0 ? `<strong>${escHtml(dateTxt)}</strong>` : escHtml(dateTxt)}</td><td>${escHtml(doseTxt)}</td><td>${escHtml(zoneTxt)}</td><td class="pdf-note-col">${escHtml(item.note || "—")}</td></tr>`;
-            }
-            return `<tr><td><span class="pdf-p-num ${idx === 0 ? "is-last" : ""}">${idx + 1}</span></td><td>${idx === 0 ? `<strong>${escHtml(dateTxt)}</strong>` : escHtml(dateTxt)}</td><td>${escHtml(doseTxt)}</td><td>${escHtml(zoneTxt)}</td></tr>`;
-          }
-          if (isMedsOnlyPdf) {
-            return idx < 4 ? `<tr><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td></tr>` : "";
-          }
-          return `<tr><td><span class="pdf-p-num">${idx + 1}</span></td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td></tr>`;
-        }).join("");
 
-        // Build real symptoms block
-        const symRowsHtml = state.todaySymptoms.length
-          ? state.todaySymptoms.slice(0, 3).map((s) => `<div style="display:flex;justify-content:space-between;font-size:7.6px;margin-bottom:2px"><span>${symLabel(s, lang)}</span><strong>✓</strong></div>`).join("")
-          : `<div style="font-size:7.6px;color:#374151">${L.none}</div>`;
+        // 1. Frameless KPI Strip HTML
+        const kpiStripHtml = `
+          <div class="lab-kpi-strip" id="pdfLabKpiStrip" style="grid-template-columns:repeat(${M.kpis.length}, minmax(0, 1fr))">
+            ${M.kpis.map((k) => `
+              <div class="lab-kpi-col">
+                <div class="lab-kpi-lbl">${escHtml(k.label)}</div>
+                <div class="lab-kpi-val" style="color:${k.accent}">${escHtml(k.val)}</div>
+                <div class="lab-kpi-sub">${escHtml(k.sub)}</div>
+              </div>`).join("")}
+          </div>`;
+
+        // 2. Frameless Charts HTML (2 cols or 1 wide)
+        const chartBlocks = [];
+        if (M.pdfShowW) {
+          chartBlocks.push(`
+            <div class="lab-chart-blk">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.chart)}</span><span class="lab-sec-meta">${escHtml(M.wuPdf)}</span></div>
+              ${buildWeightSvg(M.pdfShowB || M.pdfShowG ? 210 : 340, 74)}
+            </div>`);
+        }
+        if (M.pdfShowB) {
+          chartBlocks.push(`
+            <div class="lab-chart-blk" id="pdfBpChartBox">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(tPdf("pdf_bp_chart"))}</span><span class="lab-sec-meta">${escHtml(tPdf("bp_mmhg"))}</span></div>
+              ${buildBpSvg(M.bpPdf ? M.bpPdf.logs : [], M.pdfShowW ? 210 : 340, 74)}
+            </div>`);
+        } else if (M.pdfShowG && !M.pdfShowW) {
+          chartBlocks.push(`
+            <div class="lab-chart-blk">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.kpiGlucose)}</span><span class="lab-sec-meta">${escHtml(M.guPdf)}</span></div>
+              ${buildGlucoseSvg(340, 74)}
+            </div>`);
+        } else if (M.pdfShowG && M.pdfShowW) {
+          chartBlocks.push(`
+            <div class="lab-chart-blk">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.kpiGlucose)}</span><span class="lab-sec-meta">${escHtml(M.guPdf)}</span></div>
+              ${buildGlucoseSvg(210, 74)}
+            </div>`);
+        }
+        const chartsHtml = chartBlocks.length
+          ? `<div class="lab-charts-grid${chartBlocks.length === 1 ? " is-single" : ""}">${chartBlocks.slice(0, 2).join("")}</div>`
+          : "";
+
+        // 3. Laboratory Tables HTML
+        const intakeRowsHtml = M.recentIntakes.length
+          ? M.recentIntakes.map((r, i) => `<tr><td>${i === 0 ? `<strong>${escHtml(r.dateTime)}</strong>` : escHtml(r.dateTime)}</td><td>${escHtml(r.medDose)}</td><td>${escHtml(r.zoneStatus)}</td></tr>`).join("")
+          : `<tr><td colspan="3" style="color:#64748B">—</td></tr>`;
+
+        let rightTableHtml = "";
+        if (M.pdfShowB) {
+          const bpRowsHtml = M.bpRecent.length
+            ? M.bpRecent.map((b, i) => `<tr><td>${i === 0 ? `<strong>${escHtml(b.date)}</strong>` : escHtml(b.date)}</td><td><strong>${escHtml(b.val)}</strong></td><td style="color:${b.color};font-weight:600">${escHtml(b.status)}</td></tr>`).join("")
+            : `<tr><td colspan="3" style="color:#64748B">—</td></tr>`;
+          rightTableHtml = `
+            <div class="lab-tbl-blk" id="pdfBpTableBox">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.bpDiary)}</span><span class="lab-sec-meta">${escHtml(tPdf("bp_mmhg"))}</span></div>
+              <table class="lab-tbl">
+                <thead><tr><th style="width:31%">${escHtml(L.thDate)}</th><th style="width:33%">${escHtml(tPdf("pdf_bp_th_bp"))}</th><th style="width:36%">${escHtml(L.thStatus)}</th></tr></thead>
+                <tbody>${bpRowsHtml}</tbody>
+              </table>
+            </div>`;
+        } else if (!M.isMedsOnlyPdf && !M.isOral) {
+          const _isMale = state.silhouette === "male";
+          const _silKey = _isMale ? "maleFrontLine" : "femaleFrontLine";
+          const _lastIdx = state.lastSiteIdx % SITES.length;
+          const _lastSite = SITES[_lastIdx];
+          const _backSide = _lastSite && _lastSite.view === "back";
+          const _siteCoord = (st) => (_isMale && st.id === "gl_l") ? [190, 288] : ((_isMale && st.id === "gl_r") ? [260, 288] : [st.cx, st.cy]);
+          const silPath = _backSide ? (_isMale ? SIL_PATHS.maleBackFill : SIL_PATHS.femFillBack) : (PDF_SIL_PATHS[_silKey] || "");
+          const markers = (_backSide ? [[..._siteCoord(_lastSite), 1], [..._siteCoord(SITES[_lastIdx === 6 ? 7 : 6]), 2]] : [[204, 242, 4], [246, 242, 3], [255, 348, 2], [195, 348, 1]])
+            .map(([cx, cy, n]) => `<circle cx="${cx}" cy="${cy}" r="${n === 1 ? 14 : 13}" fill="${n === 1 ? colPrimary : "#FFF"}" stroke="#111827" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${n === 1 ? "#FFF" : "#111827"}">${n}</text>`).join("");
+          rightTableHtml = `
+            <div class="lab-tbl-blk" style="display:flex;flex-direction:column;align-items:center">
+              <div class="lab-sec-head" style="width:100%"><span class="lab-sec-t">${escHtml(L.mapTitle)}</span><span class="lab-sec-meta">${escHtml(L.mapCap)}</span></div>
+              <svg viewBox="126 155 198 250" width="64" height="80" style="display:block;overflow:hidden"><path d="${silPath}" fill="#374151" fill-rule="evenodd"/>${markers}</svg>
+            </div>`;
+        } else if (!M.isMedsOnlyPdf && M.oral30) {
+          rightTableHtml = `
+            <div class="lab-tbl-blk">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(M.oral30.boxTitle)}</span><span class="lab-sec-meta">${M.oral30.pct}%</span></div>
+              <div class="lab-sym-row"><span>${escHtml(L.doseLblShort)}</span><span class="lab-sym-cnt">${escHtml(M.doseLbl)}</span></div>
+              <div class="lab-sym-row"><span>${escHtml(L.ruleLblShort)}</span><span class="lab-sym-cnt">${escHtml(M.oral30.ruleLabel)}</span></div>
+              <div class="lab-sym-row"><span>${escHtml(tPdf("pdf_meds_period"))}</span><span class="lab-sym-cnt">${escHtml(M.oral30.rangeStr)}</span></div>
+            </div>`;
+        }
+
+        const tablesHtml = `
+          <div class="lab-tables-wrap${!rightTableHtml ? " is-single" : ""}">
+            <div class="lab-tbl-blk">
+              <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.shots)}</span><span class="lab-sec-meta">${M.recentIntakes.length}</span></div>
+              <table class="lab-tbl">
+                <thead><tr><th style="width:33%">${escHtml(L.thDateTime)}</th><th style="width:37%">${escHtml(L.thMedDose)}</th><th style="width:30%">${escHtml(L.thZoneStatus)}</th></tr></thead>
+                <tbody>${intakeRowsHtml}</tbody>
+              </table>
+            </div>
+            ${rightTableHtml}
+          </div>`;
+
+        // 4. Bottom Section: Well-being & Doctor Plan
+        const symRowsHtml = M.symRows.map((sr) => `
+          <div class="lab-sym-row">
+            <span>${escHtml(sr.label)}</span>
+            <span class="lab-sym-cnt">${escHtml(sr.countTxt)}</span>
+          </div>`).join("");
 
         const body = $("#pdfPreviewBody");
         const bwBtn = $("#togglePdfBwBtn");
         if (bwBtn) {
-          bwBtn.textContent = state.pdfBwMode ? t("color") : t("bw_test");
-          bwBtn.style.background = state.pdfBwMode ? "#111827" : "var(--surface-2)";
-          bwBtn.style.color = state.pdfBwMode ? "#FFFFFF" : "var(--ink)";
+          bwBtn.textContent = isBw ? t("color") : t("bw_test");
+          bwBtn.style.background = isBw ? "#111827" : "var(--surface-2)";
+          bwBtn.style.color = isBw ? "#FFFFFF" : "var(--ink)";
         }
         const prBtn = $("#doRealPrintBtn");
         if (prBtn) prBtn.textContent = t("pdf_share_print");
 
-        const pdfKpiAndChartHtml = isMedsOnlyPdf ? `
-            <div class="pdf-p-grid2" id="pdfMedsOnlyKpi">
-              <div class="pdf-p-card">
-                <div style="font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151">${escHtml(tPdf("pdf_meds_summary_title"))}</div>
-                <div style="font-size:${getActiveDrugs().length >= 2 ? "7.6px" : "8.6px"};font-weight:700;margin:2px 0;line-height:1.28">${escHtml(getActiveDrugs().length >= 2 ? formatActiveMedsPdfLine(lang) : `${dr.name} · ${doseLbl}`)}</div>
-                <div style="font-size:6.9px;color:#374151;line-height:1.4">
-                  ${oral30 && oral30.slotStr ? `<div>${escHtml(oral30.slotStr)}</div>` : ""}
-                  ${isOral ? `<div>${escHtml(L.ruleLblShort)}: <strong style="color:#111827">${escHtml(oral30.ruleLabel)}</strong></div>` : ""}
-                  <div>${escHtml(tPdf("pdf_meds_period"))}: <strong style="color:#111827">${escHtml(oral30 ? oral30.rangeStr : formatPdfSchedule(dr, lang))}</strong></div>
-                </div>
-              </div>
-              <div class="pdf-p-card">
-                <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151"><span>${escHtml(useCourseAdhPdf && oral30 ? oral30.boxTitle : L.adh)}</span><span style="color:#005FCC">${useCourseAdhPdf && oral30 ? oral30.pct + "%" : (adhPct != null ? adhPct + "%" : "—")}</span></div>
-                <div style="font-size:8.6px;font-weight:700;margin:2px 0">${useCourseAdhPdf && oral30 ? escHtml(oral30.kpiSubTxt) : `${shotsLogged}/8 ${L.onTime}`}</div>
-                <div class="pdf-p-bar" style="margin:3px 0"><div class="pdf-p-hatch-b" style="width:${useCourseAdhPdf && oral30 ? oral30.pct : (adhPct || 0)}%"></div></div>
-                <div style="font-size:6.8px;color:#374151">${escHtml(formatPdfSchedule(dr, lang))}</div>
-              </div>
-            </div>
-
-            <div class="pdf-p-h2"><span>${isOral ? L.pillLogTitle : L.shots}</span><span style="font-size:7px;color:#374151;font-weight:600">${escHtml(doseLbl)}</span></div>
-            <div class="pdf-p-box" style="padding:0;overflow:hidden;margin-bottom:7px">
-              <table class="pdf-p-tbl">
-                <thead><tr><th>${L.thDate}</th><th>${isOral ? escHtml(tPdf("pdf_th_slots")) : (useGroupedMedRows ? escHtml(tPdf("pdf_th_slots_sites")) : L.thDose)}</th><th>${useGroupedMedRows ? escHtml(tPdf("pdf_th_total")) : L.thZone}</th><th>${escHtml(tPdf("pdf_th_note"))}</th></tr></thead>
-                <tbody>${shotRowsHtml}</tbody>
-              </table>
-            </div>` : (() => {
-              const kpiCardsHtml = [];
-              if (pdfShowW) {
-                kpiCardsHtml.push(`
-                  <div class="pdf-p-card">
-                    <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151"><span>${L.goal}</span><span style="color:#005FCC">${diffVal}</span></div>
-                    <div style="font-size:8.6px;font-weight:700;margin:2px 0">${hasW ? (hasW2 ? `${fmtWPdf(firstW)} → ${fmtWPdf(lastW)}` : fmtWPdf(lastW)) : "—"}</div>
-                    <div class="pdf-p-bar"><div class="pdf-p-hatch-b" style="width:${pct}%"></div></div>
-                    <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:600"><span>${hasW2 ? `${pct}% ${L.goalOf}` : "—"}</span><span>${fmtWPdf(state.targetWeightKg)}</span></div>
-                  </div>`);
-              }
-              if (pdfShowW && !pdfShowG && !pdfShowB) {
-                kpiCardsHtml.push(`
-                  <div class="pdf-p-card">
-                    <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151"><span>${L.target}</span><span style="color:#15803D">${hasW2 ? pct + "%" : "—"}</span></div>
-                    <div style="font-size:8.6px;font-weight:700;margin:2px 0">${fmtWPdf(state.targetWeightKg)}</div>
-                    <div class="pdf-p-bar"><div class="pdf-p-hatch-g" style="width:${pct}%"></div></div>
-                    <div style="font-size:6.8px;font-weight:600">${L.goal}</div>
-                  </div>`);
-              }
-              if (pdfShowG) {
-                kpiCardsHtml.push(`
-                  <div class="pdf-p-card">
-                    <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151"><span>${L.glucose}</span><span style="color:#15803D">${hasG ? tirPct + "%" : "—"}</span></div>
-                    <div style="font-size:8.6px;font-weight:700;margin:2px 0">${hasG ? (gArr.length >= 2 ? `${fmtGPdf(gArr[0])} → ${fmtGPdf(gArr[gArr.length - 1])}` : fmtGPdf(gArr[0])) : "—"}</div>
-                    <div class="pdf-p-bar"><div class="pdf-p-hatch-g" style="width:${hasG ? tirPct : 0}%"></div><div class="pdf-p-rest"></div></div>
-                    <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:600"><span>${normRange}</span><span>${hasG ? (100 - tirPct) + "%" : "—"}</span></div>
-                  </div>`);
-              }
-              if (pdfShowB && bpPdf) {
-                const bpAvgStr = (bpPdf.avgSys != null && bpPdf.avgDia != null) ? `${bpPdf.avgSys}/${bpPdf.avgDia}` : "—";
-                const bpZonePdf = (bpPdf.avgSys != null && bpPdf.avgDia != null) ? getBpZone(bpPdf.avgSys, bpPdf.avgDia, false) : null;
-                const amTxt = (bpPdf.amSys != null && bpPdf.amDia != null) ? `${bpPdf.amSys}/${bpPdf.amDia}` : "—";
-                const pmTxt = (bpPdf.pmSys != null && bpPdf.pmDia != null) ? `${bpPdf.pmSys}/${bpPdf.pmDia}` : "—";
-                const pTxt = bpPdf.avgPulse != null ? `${bpPdf.avgPulse} ${tPdf("bp_bpm")}` : "—";
-                kpiCardsHtml.push(`
-                  <div class="pdf-p-card" id="pdfBpKpiCard">
-                    <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151"><span>${escHtml(tPdf("pdf_bp_title"))}</span><span style="color:${bpZonePdf ? bpZonePdf.color : "#374151"}">${bpZonePdf ? escHtml(tPdf(bpZonePdf.key)) : "—"}</span></div>
-                    <div style="font-size:8.6px;font-weight:700;margin:2px 0">${escHtml(bpAvgStr)} <span style="font-size:6.8px;font-weight:600;color:#374151">· ${escHtml(pTxt)}</span></div>
-                    <div style="font-size:6.5px;color:#374151;line-height:1.35">
-                      <div>${escHtml(tPdf("pdf_bp_m_e"))}: <strong style="color:#111827">${escHtml(amTxt)} / ${escHtml(pmTxt)}</strong></div>
-                    </div>
-                  </div>`);
-              }
-              kpiCardsHtml.push(`
-                <div class="pdf-p-card">
-                  <div style="display:flex;justify-content:space-between;font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151"><span>${L.adh}</span><span style="color:#005FCC">${useCourseAdhPdf && oral30 ? oral30.pct + "%" : (adhPct != null ? adhPct + "%" : "—")}</span></div>
-                  <div style="font-size:8.6px;font-weight:700;margin:2px 0">${useCourseAdhPdf && oral30 ? escHtml(oral30.kpiSubTxt) : `${shotsLogged}/8 <span style="font-weight:400;font-size:7px">${L.onTime}</span>`}</div>
-                  ${useCourseAdhPdf && oral30
-                    ? `<div class="pdf-p-bar" style="margin:3px 0"><div class="pdf-p-hatch-b" style="width:${oral30.pct}%"></div></div><div style="font-size:6.5px;color:#374151">${escHtml(oral30.rangeStr)}</div>`
-                    : `<div style="display:flex;justify-content:space-between;margin:3px 0">${[0,1,2,3,4,5,6,7].map((i) => `<span style="width:7.5px;height:7.5px;border-radius:50%;border:1px solid #111827;display:inline-block;background:${i < shotsLogged ? "#005FCC" : "#FFF"}"></span>`).join("")}</div><div style="font-size:6.5px;color:#374151">● · ○</div>`}
-                </div>`);
-
-              let chartSectionHtml = "";
-              if (pdfShowW && pdfShowB) {
-                chartSectionHtml = `
-                  <div class="pdf-p-h2"><span>${L.chart} · ${escHtml(tPdf("pdf_bp_chart"))}</span><span style="font-size:7px;color:#374151;font-weight:600">${doseLbl}</span></div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px">
-                    <div class="pdf-p-box" style="padding:4px 5px">
-                      <svg viewBox="0 0 320 74" width="100%" style="display:block">
-                        <line x1="16" y1="62" x2="310" y2="62" stroke="#111827" stroke-width="0.9" stroke-dasharray="4 2 1 2"/>
-                        <text x="18" y="59" font-size="6.8" font-weight="700" fill="#111827">${L.target}: ${fmtWPdf(state.targetWeightKg)}</text>
-                        ${pdfChartSvg}
-                      </svg>
-                    </div>
-                    <div class="pdf-p-box" id="pdfBpChartBox" style="padding:4px 5px">${buildPdfBpSvgHtml(bpPdf ? bpPdf.logs : [], 200, 74)}</div>
-                  </div>`;
-              } else if (pdfShowB && !pdfShowW) {
-                chartSectionHtml = `
-                  <div class="pdf-p-h2"><span>${escHtml(tPdf("pdf_bp_chart"))}</span><span style="font-size:7px;color:#374151;font-weight:600">${escHtml(tPdf("bp_mmhg"))}</span></div>
-                  <div class="pdf-p-box" id="pdfBpChartBox" style="margin-bottom:7px;padding:4px 6px">${buildPdfBpSvgHtml(bpPdf ? bpPdf.logs : [], 320, 74)}</div>`;
-              } else if (pdfShowW) {
-                chartSectionHtml = `
-                  <div class="pdf-p-h2"><span>${L.chart}</span><span style="font-size:7px;color:#374151;font-weight:600">${doseLbl}</span></div>
-                  <div class="pdf-p-box" style="margin-bottom:7px;padding:4px 6px">
-                    <svg viewBox="0 0 320 74" width="100%" style="display:block">
-                      <line x1="16" y1="62" x2="310" y2="62" stroke="#111827" stroke-width="0.9" stroke-dasharray="4 2 1 2"/>
-                      <text x="18" y="59" font-size="6.8" font-weight="700" fill="#111827">${L.target}: ${fmtWPdf(state.targetWeightKg)}</text>
-                      ${pdfChartSvg}
-                    </svg>
-                  </div>`;
-              } else {
-                chartSectionHtml = `
-                  <div class="pdf-p-h2"><span>${L.glucose}</span><span style="font-size:7px;color:#374151;font-weight:600">${normRange}</span></div>
-                  <div class="pdf-p-box" style="margin-bottom:7px;padding:4px 6px">${buildPdfGlucoseSvgHtml()}</div>`;
-              }
-
-              const bpRowsHtml = [0, 1, 2, 3].map((idx) => {
-                const b = bpRecent4[idx];
-                if (!b) return `<tr><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td><td style="color:#9CA3AF">—</td></tr>`;
-                const dt = formatCalendarShortYmd(b.ymd) || b.date || "—";
-                const z = getBpZone(b.sys, b.dia, false);
-                const valTxt = `${b.sys}/${b.dia}${b.pulse ? ` · ${b.pulse}` : ""}`;
-                const ctxTxt = `${getBpCtxLabel(b.ctx, lang)} · ${tPdf(z.key)}`;
-                return `<tr><td>${idx === 0 ? `<strong>${escHtml(dt)}</strong>` : escHtml(dt)}</td><td><strong>${escHtml(valTxt)}</strong></td><td style="color:${z.color};font-weight:600">${escHtml(ctxTxt)}</td></tr>`;
-              }).join("");
-
-              const rightMidHtml = pdfShowB ? `
-                <div class="pdf-p-box" id="pdfBpTableBox" style="padding:0;overflow:hidden">
-                  <table class="pdf-p-tbl">
-                    <thead><tr><th>${L.thDate}</th><th>${escHtml(tPdf("pdf_bp_th_bp"))}</th><th>${escHtml(tPdf("pdf_bp_th_ctx"))}</th></tr></thead>
-                    <tbody>${bpRowsHtml}</tbody>
-                  </table>
-                </div>` : (isOral ? `
-                <div class="pdf-p-box pdf-oral-adh-box" style="display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px">
-                  <div style="font-size:6.8px;font-weight:700;text-transform:uppercase;color:#374151">${escHtml(oral30.boxTitle)}</div>
-                  <div style="font-size:15px;font-weight:800;color:#005FCC;line-height:1.1;margin:2px 0">${oral30.pct}%</div>
-                  <div class="pdf-p-bar" style="margin:2px 0 4px"><div class="pdf-p-hatch-b" style="width:${oral30.pct}%"></div></div>
-                  <div style="display:flex;flex-direction:column;gap:2px;font-size:6.9px;color:#374151">
-                    <div style="display:flex;justify-content:space-between;gap:4px"><span>${oral30.isShortCourse ? escHtml(tPdf("adherence")) : L.daysLoggedLbl}</span><strong style="color:#111827">${escHtml(oral30.kpiSubTxt)}</strong></div>
-                    <div style="display:flex;justify-content:space-between;gap:4px"><span>${L.doseLblShort}</span><strong style="color:#111827;text-align:right">${escHtml(doseLbl)}${oral30.slotStr ? ` · ${escHtml(oral30.slotStr)}` : ""}</strong></div>
-                    <div style="display:flex;justify-content:space-between;gap:4px"><span>${L.ruleLblShort}</span><strong style="color:#111827;text-align:right">${escHtml(oral30.ruleLabel)}</strong></div>
-                  </div>
-                </div>` : `
-                <div class="pdf-p-box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px">
-                  <div style="font-size:6.8px;font-weight:700;text-transform:uppercase">${L.mapTitle}</div>
-                  <svg viewBox="126 155 198 250" width="66" height="82" overflow="hidden" style="display:block;overflow:hidden">
-                    <path d="${silPath}" fill="#1F2937" fill-rule="evenodd"/>
-                    ${_mapMarkers}
-                  </svg>
-                  <div style="font-size:6.6px;font-weight:600;text-align:center">${L.mapCap}</div>
-                </div>`);
-
-              return `
-                <div style="display:grid;grid-template-columns:repeat(${kpiCardsHtml.length},1fr);gap:5px;margin-bottom:7px">${kpiCardsHtml.join("")}</div>
-                ${chartSectionHtml}
-                <div class="pdf-p-h2"><span>${isOral ? L.pillLogTitle : L.shots}${pdfShowB ? ` · ${escHtml(tPdf("pdf_bp_log"))}` : ""}</span><span style="font-size:7px;color:#374151;font-weight:600">①–④</span></div>
-                <div class="pdf-p-mid" style="${pdfShowB ? "grid-template-columns:1.15fr 1fr" : ""}">
-                  <div class="pdf-p-box" style="padding:0;overflow:hidden">
-                    <table class="pdf-p-tbl">
-                      <thead><tr><th>${lang === "ru" ? "№" : "#"}</th><th>${L.thDate}</th><th>${isOral ? escHtml(tPdf("pdf_th_slots")) : (useGroupedMedRows ? escHtml(tPdf("pdf_th_slots_sites")) : L.thDose)}</th><th>${useGroupedMedRows ? escHtml(tPdf("pdf_th_total")) : L.thZone}</th></tr></thead>
-                      <tbody>${shotRowsHtml}</tbody>
-                    </table>
-                  </div>
-                  ${rightMidHtml}
-                </div>`;
-            })();
-
         body.innerHTML = `
           <div class="pdf-meta-bar" style="font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;font-weight:600">
-            <span>${paperFormat} · ${(REPORT_LANG_META.find(x=>x.code===lang)||{native:lang}).native}</span>
-            <span>${state.pdfBwMode ? t("bw_print") : t("color_version")}</span>
+            <span>${paperFormat} · ${(REPORT_LANG_META.find(x => x.code === lang) || { native: lang }).native}</span>
+            <span>${isBw ? t("bw_print") : t("color_version")}</span>
           </div>
-          <div class="pdf-paper ${state.pdfBwMode ? "is-bw" : ""}">
-            <div class="pdf-p-head">
-              <div style="display:flex;align-items:center;gap:6px">
-                <svg width="22" height="22" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#005FCC" stroke="#111827" stroke-width="3"/><path d="M13 38 C18 48, 28 48, 32 32 C36 16, 46 16, 51 26" fill="none" stroke="#FFF" stroke-width="6.5" stroke-linecap="round"/></svg>
-                <div>
-                  <div style="font-size:11.2px;font-weight:700;line-height:1.1">${L.title}</div>
-                  <div style="font-size:7.5px;color:#374151;font-weight:600">Steady · ${escHtml(formatActiveMedsPdfLine(lang))} · ${paperFormat}</div>
+          <div class="pdf-paper${isBw ? " is-bw" : ""}" id="pdfLabSheet">
+            <div class="lab-head">
+              <div class="lab-head-l">
+                <svg width="30" height="30" viewBox="0 0 64 64" style="flex-shrink:0"><rect x="2" y="2" width="60" height="60" rx="14" fill="${colPrimary}"/><path d="M13 38 C18 48, 28 48, 32 32 C36 16, 46 16, 51 26" fill="none" stroke="#FFF" stroke-width="6.5" stroke-linecap="round"/></svg>
+                <div style="min-width:0">
+                  <div class="lab-title">${escHtml(L.title)}</div>
+                  <div class="lab-sub">Steady · ${escHtml(M.periodLabel)} · ${escHtml(L.localTag)}</div>
                 </div>
               </div>
-              <div style="text-align:right;font-size:7.4px;line-height:1.6;white-space:nowrap">
-                <div>${L.patient}: ___________</div>
-                <div>${L.visitDate}: ${state.nextVisitDate ? state.nextVisitDate.split("-").reverse().join(".") : "___________"}</div>
+              <div class="lab-head-r">
+                <div>${escHtml(L.patient)}: ______________</div>
+                <div>${escHtml(L.visitDate)}: <strong>${escHtml(M.visitDateStr)}</strong></div>
               </div>
             </div>
 
-            ${pdfKpiAndChartHtml}
+            <div class="lab-therapy">
+              <div class="lab-therapy-l"><span class="lab-therapy-lbl">${escHtml(L.therapyLbl)}:</span>${escHtml(M.therapyLine)}</div>
+              <div class="lab-therapy-r">${escHtml(M.normsLine)}</div>
+            </div>
 
-            <div class="pdf-p-two">
-              <div class="pdf-p-box">
-                <div style="font-size:7.8px;font-weight:700;border-bottom:1px solid #D1D5DB;padding-bottom:2px;margin-bottom:3px">${L.sym}</div>
+            ${kpiStripHtml}
+            ${chartsHtml}
+            ${tablesHtml}
+
+            <div class="lab-bottom">
+              <div class="lab-bottom-col" id="pdfSymCol">
+                <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.sym)}</span></div>
                 ${symRowsHtml}
               </div>
-              <div class="pdf-p-box">
-                <div style="font-size:7.8px;font-weight:700;border-bottom:1px solid #D1D5DB;padding-bottom:2px;margin-bottom:3px">${L.plan}</div>
-                <div style="font-size:7.6px;margin-bottom:2px">☐ ${L.c1} (${doseLbl})</div>
-                <div style="font-size:7.6px;margin-bottom:2px">☐ ${L.c2}</div>
-                <div style="font-size:7.6px;margin-bottom:3px">☐ ${L.c3}</div>
-                <div style="font-size:7.1px;color:#374151">${L.note} ${[state.visitNote && state.visitNote.trim(), ...(Array.isArray(state.visitMemos) ? state.visitMemos.map(tPdf) : [])].filter(Boolean).join(" · ") || "____________"}</div>
+              <div class="lab-bottom-col" id="pdfPlanCol">
+                <div class="lab-sec-head"><span class="lab-sec-t">${escHtml(L.plan)}</span></div>
+                <div class="lab-plan-checks">
+                  <span>☐ ${escHtml(L.c1)}</span>
+                  <span>☐ ${escHtml(L.c2)}</span>
+                  <span>☐ ${escHtml(L.c3)}</span>
+                </div>
+                ${M.noteTxt ? `<div class="lab-plan-note"><strong>${escHtml(L.note)}</strong> ${escHtml(M.noteTxt)}</div>` : ""}
+                <div class="lab-write-line" aria-hidden="true"></div>
+                <div class="lab-write-line" aria-hidden="true"></div>
               </div>
             </div>
 
-            <div style="margin-top:6px;padding-top:4px;border-top:0.5px solid #D1D5DB;font-size:6.4px;color:#6B7280;line-height:1.35">${escHtml(tPdf("pdf_disclaimer"))}</div>
-          </div>
-        `;
+            <div class="lab-foot">
+              <span>${escHtml(L.footerLeft)}</span>
+              <span style="white-space:nowrap">${escHtml(L.pageOf)} · ${paperFormat}</span>
+            </div>
+          </div>`;
       }
 
       function buildSinglePagePdfFromJpeg(jpegBytes, imgW, imgH, pageWpt, pageHpt) {
@@ -6940,54 +7345,8 @@
 
       function renderDoctorPdfCanvas() {
         const lang = activeReportLang();
-        const L = PDF_I18N[lang] || PDF_I18N.en;
-        const isBw = !!state.pdfBwMode;
-        const tPdf = (k) => (I18N[lang] && I18N[lang][k]) || (I18N.en && I18N.en[k]) || k;
-        const wuPdf = state.usUnits ? "lbs" : (lang === "ru" ? "кг" : "kg");
-        const guPdf = state.usUnits ? "mg/dL" : (lang === "ru" ? "ммоль/л" : "mmol/L");
-        const fmtWPdf = (kg) => (kg == null || isNaN(kg)) ? "—" : (state.usUnits ? `${(kg * 2.20462).toFixed(1)} lbs` : `${Number(kg).toFixed(1)} ${wuPdf}`);
-        const fmtGPdf = (m) => (m == null || isNaN(m)) ? "—" : (state.usUnits ? `${Math.round(m * 18)} mg/dL` : `${Number(m).toFixed(1)} ${guPdf}`);
-        const ldPdf = (s) => {
-          const raw = String(s == null ? "" : s);
-          if (raw === "maint") return tPdf("titration_maint");
-          return raw
-            .replace(/\bmcg\b|мкг|µg/gi, tPdf("unit_mcg"))
-            .replace(/\b(?:tab|tabs|tabl\.?|comp\.?|cpr)\b|шт\.?/gi, tPdf("unit_tab"))
-            .replace(/\bmg\b|мг/gi, lang === "ru" ? "мг" : "mg")
-            .replace(/\bml\b|мл/gi, tPdf("unit_ml"))
-            .replace(/(\d)\s*(?:u|ед\.?|Ü|j\.?)\b/gi, "$1 " + tPdf("unit_u"))
-            .replace(/Таблетка|Pill|Comprimido|Tablette|Comprimé|Compressa|Tablet|Tabletka|Hap/gi, tPdf("pill"))
-            .replace(/Укол 1 раз\/нед/g, tPdf("drugTypeWeekly"))
-            .replace(/Ежедневно/g, tPdf("drugTypeDaily"));
-        };
-        const dr = state.drugs[state.drugIdx] || { name: "GLP-1", dose: "" };
-        const isOral = !!(dr && dr.isPill);
-        const isShortShotPdf = !!(!isOral && dr && Number(dr.courseDays) > 0);
-        const isMultiShotPdf = !!(!isOral && dr && typeof getMedTimesPerDay === "function" && getMedTimesPerDay(dr) >= 2);
-        const useCourseAdhPdf = isOral || isShortShotPdf;
-        const useGroupedMedRows = isOral || isShortShotPdf || isMultiShotPdf;
-        const doseLbl = ldPdf(dr.dose || "");
-        const oral30 = useGroupedMedRows ? getOralAdherence30(dr, lang) : null;
-        const ws = Array.isArray(state.weightsKg) ? state.weightsKg : [];
-        const hasW = ws.length > 0;
-        const hasW2 = ws.length >= 2;
-        const firstW = hasW ? ws[0] : null;
-        const lastW = hasW ? ws[ws.length - 1] : null;
-        const diffKg = hasW2 ? (lastW - firstW) : null;
-        const diffVal = hasW2 ? ((diffKg > 0 ? "+" : "") + (state.usUnits ? (diffKg * 2.20462).toFixed(1) : diffKg.toFixed(1))) : "—";
-        const pct = (hasW2 && state.targetWeightKg != null)
-          ? Math.max(0, Math.min(100, Math.round(((firstW - lastW) / Math.max(0.1, firstW - state.targetWeightKg)) * 100)))
-          : 0;
-        const gArr = Array.isArray(state.glucoseMmol) ? state.glucoseMmol : [];
-        const hasG = gArr.length > 0;
-        const _pdfNorms = getNorms();
-        const inNormG = hasG ? gArr.filter((v) => v >= _pdfNorms.glucMinMmol && v <= _pdfNorms.glucMaxMmol).length : 0;
-        const tirPct = hasG ? Math.round((inNormG / gArr.length) * 100) : 0;
-        const shotLogs = (Array.isArray(state.journal) ? state.journal : []).filter((j) => j.kind === "shot");
-        const shotsLogged = Math.min(8, shotLogs.length);
-        const adhPct = shotLogs.length ? Math.min(100, Math.round((shotsLogged / 8) * 100)) : null;
-        const paperFormat = state.usUnits ? "US Letter" : "A4";
-        const normRange = state.usUnits ? "72–126" : "4.0–7.0";
+        const M = collectDoctorReportModel(lang);
+        const { L, isBw, tPdf, fmtWPdf, fmtGPdf, paperFormat, norms } = M;
 
         // 200 DPI single-page canvas (A4: 1654x2339, US Letter: 1700x2200)
         const W = state.usUnits ? 1700 : 1654;
@@ -7000,6 +7359,17 @@
         const ctx = canvas.getContext("2d");
         const F = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif';
 
+        const colInk = "#111827";
+        const colSec = "#4B5563";
+        const colMuted = "#64748B";
+        const colRuleStrong = "#111827";
+        const colRuleMed = "#C7D0DC";
+        const colRuleLight = "#E2E7EE";
+        const colPrimary = isBw ? "#111827" : "#005FCC";
+        const colGreen = isBw ? "#374151" : "#15803D";
+        const colAmber = isBw ? "#4B5563" : "#B45309";
+        const colViolet = isBw ? "#111827" : "#6D28D9";
+
         const rrect = (x, y, w, h, r) => {
           ctx.beginPath();
           ctx.moveTo(x + r, y);
@@ -7008,6 +7378,14 @@
           ctx.arcTo(x, y + h, x, y, r);
           ctx.arcTo(x, y, x + w, y, r);
           ctx.closePath();
+        };
+        const hLine = (x1, y1, x2, col, lw) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y1);
+          ctx.stroke();
         };
         const wrapLines = (text, maxW, maxLines) => {
           const words = String(text || "").split(/\s+/).filter(Boolean);
@@ -7026,925 +7404,473 @@
           if (cur && lines.length < maxLines) lines.push(cur);
           return lines;
         };
-        const drawHatchBar = (x, y, w, h, fillPct, c1, c2, dottedRest) => {
-          ctx.save();
-          rrect(x, y, w, h, 8);
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fill();
-          ctx.clip();
-          const fw = Math.max(0, Math.min(w, (w * fillPct) / 100));
-          if (fw > 0) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(x, y, fw, h);
-            ctx.clip();
-            ctx.fillStyle = c2;
-            ctx.fillRect(x, y, fw, h);
-            ctx.strokeStyle = c1;
-            ctx.lineWidth = 4;
-            for (let sx = x - h; sx < x + fw + h; sx += 14) {
-              ctx.beginPath();
-              ctx.moveTo(sx, y + h);
-              ctx.lineTo(sx + h, y);
-              ctx.stroke();
-            }
-            ctx.restore();
-            ctx.strokeStyle = "#111827";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(x + fw, y);
-            ctx.lineTo(x + fw, y + h);
-            ctx.stroke();
-          }
-          if (dottedRest && fw < w) {
-            ctx.fillStyle = "#9CA3AF";
-            for (let dx = x + fw + 8; dx < x + w - 4; dx += 12) {
-              for (let dy = y + 8; dy < y + h - 4; dy += 10) {
-                ctx.beginPath();
-                ctx.arc(dx, dy, 1.8, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-          }
-          ctx.restore();
-          ctx.save();
-          rrect(x, y, w, h, 8);
-          ctx.strokeStyle = "#111827";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          ctx.restore();
-        };
 
         // White page background
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, W, H);
+        ctx.textBaseline = "top";
+        ctx.textAlign = "left";
 
         const padX = 96;
         const CW = W - padX * 2;
-        let y = 92;
+        let y = 84;
 
-        // 1. Header
+        // 1. Header (30px icon scaled ~2.4x = 72px)
         ctx.save();
-        rrect(padX, y, 76, 76, 18);
-        ctx.fillStyle = "#005FCC";
+        rrect(padX, y, 72, 72, 17);
+        ctx.fillStyle = colPrimary;
         ctx.fill();
-        ctx.strokeStyle = "#111827";
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
         ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 8;
+        ctx.lineWidth = 7.5;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(padX + 15, y + 45);
-        ctx.bezierCurveTo(padX + 21, y + 57, padX + 33, y + 57, padX + 38, y + 38);
-        ctx.bezierCurveTo(padX + 43, y + 19, padX + 55, y + 19, padX + 61, y + 31);
+        ctx.moveTo(padX + 14, y + 43);
+        ctx.bezierCurveTo(padX + 20, y + 54, padX + 31, y + 54, padX + 36, y + 36);
+        ctx.bezierCurveTo(padX + 41, y + 18, padX + 52, y + 18, padX + 58, y + 29);
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = "#111827";
-        ctx.font = `700 38px ${F}`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText(L.title, padX + 96, y + 4, CW - 480);
-        ctx.fillStyle = "#374151";
-        ctx.font = `600 24px ${F}`;
-        ctx.fillText(`Steady · ${formatActiveMedsPdfLine(lang)} · ${paperFormat}`, padX + 96, y + 50, CW - 480);
+        ctx.fillStyle = colInk;
+        ctx.font = `800 36px ${F}`;
+        ctx.fillText(L.title, padX + 92, y + 3, CW - 470);
+        ctx.fillStyle = colSec;
+        ctx.font = `600 22px ${F}`;
+        ctx.fillText(`Steady · ${M.periodLabel} · ${L.localTag}`, padX + 92, y + 46, CW - 470);
 
-        ctx.fillStyle = "#111827";
-        ctx.font = `500 23px ${F}`;
+        ctx.fillStyle = colSec;
+        ctx.font = `500 22px ${F}`;
         ctx.textAlign = "right";
         ctx.fillText(`${L.patient}: _______________`, W - padX, y + 6);
-        const visitStr = state.nextVisitDate ? state.nextVisitDate.split("-").reverse().join(".") : "_______________";
-        ctx.fillText(`${L.visitDate}: ${visitStr}`, W - padX, y + 44);
+        ctx.fillStyle = colInk;
+        ctx.font = `600 22px ${F}`;
+        ctx.fillText(`${L.visitDate}: ${M.visitDateStr}`, W - padX, y + 42);
         ctx.textAlign = "left";
+        y += 94;
 
-        y += 98;
-        ctx.strokeStyle = "#111827";
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(padX, y);
-        ctx.lineTo(W - padX, y);
+        // Therapy strip (#F6F8FB color / #F3F4F6 B/W, 1px border)
+        const thH = 60;
+        rrect(padX, y, CW, thH, 8);
+        ctx.fillStyle = isBw ? "#F3F4F6" : "#F6F8FB";
+        ctx.fill();
+        ctx.strokeStyle = isBw ? "#CBD5E1" : "#DDE3EC";
+        ctx.lineWidth = 2;
         ctx.stroke();
-        y += 30;
 
-        const isMedsOnlyCanvas = isMedsOnly();
-        const cShowW = hasWeight();
-        const cShowG = hasGlucose();
-        const cShowB = hasBP();
-        const bpCanvas = cShowB ? getBpStats(30) : null;
-        const bpCanvas4 = bpCanvas ? bpCanvas.logs.slice(-4).reverse() : [];
-        const drawCardFrame = (x, cy, cw, ch) => {
-          rrect(x, cy, cw, ch, 16);
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fill();
-          ctx.strokeStyle = "#1F2937";
-          ctx.lineWidth = 2.6;
-          ctx.stroke();
-        };
-        const drawSecHead = (leftTxt, rightTxt) => {
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 29px ${F}`;
-          ctx.fillText(leftTxt, padX, y);
-          ctx.fillStyle = "#374151";
-          ctx.font = `600 22px ${F}`;
-          ctx.textAlign = "right";
-          ctx.fillText(rightTxt, W - padX, y + 5);
-          ctx.textAlign = "left";
-          y += 38;
-          ctx.strokeStyle = "#111827";
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.moveTo(padX, y);
-          ctx.lineTo(W - padX, y);
-          ctx.stroke();
-          y += 18;
-        };
+        ctx.textBaseline = "middle";
+        const thMidY = y + thH / 2;
+        ctx.fillStyle = colSec;
+        ctx.font = `700 18px ${F}`;
+        const lblW = ctx.measureText(L.therapyLbl.toUpperCase() + ": ").width;
+        ctx.fillText(L.therapyLbl.toUpperCase() + ": ", padX + 20, thMidY);
+        ctx.fillStyle = colInk;
+        ctx.font = `600 21px ${F}`;
+        ctx.fillText(M.therapyLine, padX + 20 + lblW, thMidY, CW - lblW - 390);
+        ctx.fillStyle = colSec;
+        ctx.font = `600 20px ${F}`;
+        ctx.textAlign = "right";
+        ctx.fillText(M.normsLine, W - padX - 20, thMidY, 360);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        y += thH + 28;
 
-        if (isMedsOnlyCanvas) {
-          // 2. Two medication-focused KPI cards (no weight/BMI or glucose)
-          const gap2 = 24;
-          const cardW2 = (CW - gap2) / 2;
-          const cardH2 = 228;
-
-          // Left Card: Course / Schedule summary
-          drawCardFrame(padX, y, cardW2, cardH2);
-          ctx.fillStyle = "#374151";
-          ctx.font = `700 20px ${F}`;
-          ctx.fillText(tPdf("pdf_meds_summary_title").toUpperCase(), padX + 24, y + 22, cardW2 - 48);
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 ${getActiveDrugs().length >= 2 ? 24 : 30}px ${F}`;
-          ctx.fillText(getActiveDrugs().length >= 2 ? formatActiveMedsPdfLine(lang) : `${dr.name} · ${doseLbl}`, padX + 24, y + 58, cardW2 - 48);
-          ctx.fillStyle = "#374151";
-          ctx.font = `600 21px ${F}`;
-          let infoY = y + 106;
-          if (oral30 && oral30.slotStr) {
-            ctx.fillText(oral30.slotStr, padX + 24, infoY, cardW2 - 48);
-            infoY += 34;
+        // 2. Frameless Laboratory KPI Strip (1.5px top rule, 1px bottom rule, thin vertical dividers)
+        const kpiH = 166;
+        hLine(padX, y, W - padX, colRuleStrong, 3.6);
+        const colW = CW / M.kpis.length;
+        M.kpis.forEach((k, idx) => {
+          const kx = padX + idx * colW;
+          if (idx > 0) {
+            ctx.strokeStyle = colRuleLight;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(kx, y + 14);
+            ctx.lineTo(kx, y + kpiH - 14);
+            ctx.stroke();
           }
-          if (isOral) {
-            ctx.fillText(`${L.ruleLblShort}: ${oral30.ruleLabel}`, padX + 24, infoY, cardW2 - 48);
-            infoY += 34;
-          }
-          ctx.fillText(`${tPdf("pdf_meds_period")}: ${oral30 ? oral30.rangeStr : formatPdfSchedule(dr, lang)}`, padX + 24, infoY, cardW2 - 48);
-
-          // Right Card: Adherence / Course Slots KPI
-          const rx2 = padX + cardW2 + gap2;
-          drawCardFrame(rx2, y, cardW2, cardH2);
-          ctx.fillStyle = "#374151";
+          const insetL = idx === 0 ? 4 : 22;
+          const maxW = colW - insetL - 16;
+          ctx.fillStyle = colSec;
           ctx.font = `700 20px ${F}`;
-          ctx.fillText((useCourseAdhPdf && oral30 ? oral30.boxTitle : L.adh).toUpperCase(), rx2 + 24, y + 22, cardW2 - 130);
-          ctx.fillStyle = "#005FCC";
-          ctx.textAlign = "right";
-          ctx.font = `800 34px ${F}`;
-          ctx.fillText(useCourseAdhPdf && oral30 ? `${oral30.pct}%` : (adhPct != null ? `${adhPct}%` : "—"), rx2 + cardW2 - 24, y + 18);
-          ctx.textAlign = "left";
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 29px ${F}`;
-          ctx.fillText(useCourseAdhPdf && oral30 ? oral30.kpiSubTxt : `${shotsLogged}/8 ${L.onTime}`, rx2 + 24, y + 66, cardW2 - 48);
-          drawHatchBar(rx2 + 24, y + 118, cardW2 - 48, 28, useCourseAdhPdf && oral30 ? oral30.pct : (adhPct || 0), "#005FCC", "#3B82F6", false);
-          ctx.fillStyle = "#374151";
+          ctx.fillText(k.label.toUpperCase(), kx + insetL, y + 20, maxW);
+          ctx.fillStyle = k.accent;
+          ctx.font = `800 ${M.kpis.length >= 4 ? 40 : 44}px ${F}`;
+          ctx.fillText(k.val, kx + insetL, y + 54, maxW);
+          ctx.fillStyle = colSec;
           ctx.font = `600 20px ${F}`;
-          ctx.fillText(formatPdfSchedule(dr, lang), rx2 + 24, y + 166, cardW2 - 48);
-
-          y += cardH2 + 40;
-
-          // 3. Expanded full-width daily intake & notes table (up to 8 rows)
-          drawSecHead(isOral ? L.pillLogTitle : L.shots, doseLbl);
-          const fullMidH = state.usUnits ? 720 : 790;
-          drawCardFrame(padX, y, CW, fullMidH);
-          ctx.save();
-          rrect(padX + 2, y + 2, CW - 4, 62, 14);
-          ctx.fillStyle = "#F3F4F6";
-          ctx.fill();
-          ctx.restore();
-          ctx.strokeStyle = "#1F2937";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(padX, y + 64);
-          ctx.lineTo(padX + CW, y + 64);
-          ctx.stroke();
-
-          const fCols = [padX + 24, padX + 230, padX + 740, padX + 1020];
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 22px ${F}`;
-          ctx.fillText(L.thDate, fCols[0], y + 20);
-          ctx.fillText(isOral ? tPdf("pdf_th_slots") : (useGroupedMedRows ? tPdf("pdf_th_slots_sites") : L.thDose), fCols[1], y + 20);
-          ctx.fillText(useGroupedMedRows ? tPdf("pdf_th_total") : L.thZone, fCols[2], y + 20);
-          ctx.fillText(tPdf("pdf_th_note"), fCols[3], y + 20);
-
-          const oralRowsFull = useGroupedMedRows
-            ? (isOral ? getGroupedPillLogsForPdf(dr, lang, 8) : getGroupedShotLogsForPdf(dr, lang, 8))
-            : null;
-          const rowCnt = 8;
-          const rowH = (fullMidH - 64) / rowCnt;
-          for (let idx = 0; idx < rowCnt; idx++) {
-            const ry = y + 64 + idx * rowH;
-            if (idx > 0) {
-              ctx.strokeStyle = "#D1D5DB";
-              ctx.lineWidth = 1.6;
-              ctx.beginPath();
-              ctx.moveTo(padX + 12, ry);
-              ctx.lineTo(padX + CW - 12, ry);
-              ctx.stroke();
-            }
-            const cyRow = ry + rowH / 2;
-            ctx.textBaseline = "middle";
-            if (useGroupedMedRows && oralRowsFull) {
-              const gRow = oralRowsFull[idx];
-              if (gRow) {
-                ctx.fillStyle = "#111827";
-                ctx.font = `${idx === 0 ? "700" : "500"} 22px ${F}`;
-                ctx.fillText(gRow.dateTxt, fCols[0], cyRow, fCols[1] - fCols[0] - 16);
-                ctx.font = `500 22px ${F}`;
-                ctx.fillText(gRow.slotsTxt, fCols[1], cyRow, fCols[2] - fCols[1] - 16);
-                ctx.fillText(gRow.totalTxt, fCols[2], cyRow, fCols[3] - fCols[2] - 16);
-                ctx.fillStyle = "#374151";
-                ctx.fillText(gRow.noteTxt, fCols[3], cyRow, padX + CW - fCols[3] - 20);
-              } else {
-                ctx.fillStyle = "#9CA3AF";
-                ctx.font = `500 22px ${F}`;
-                fCols.forEach((cx) => ctx.fillText("—", cx, cyRow));
-              }
-            } else {
-              const item = shotLogs[idx];
-              if (item) {
-                const rawDose = (item.doseRaw && item.doseRaw !== "Pill") ? item.doseRaw : (dr.dose || "");
-                ctx.fillStyle = "#111827";
-                ctx.font = `${idx === 0 ? "700" : "500"} 22px ${F}`;
-                ctx.fillText(formatPdfShotDate(item, lang), fCols[0], cyRow, fCols[1] - fCols[0] - 16);
-                ctx.font = `500 22px ${F}`;
-                ctx.fillText(ldPdf(rawDose), fCols[1], cyRow, fCols[2] - fCols[1] - 16);
-                ctx.fillText(resolvePdfShotZone(item, lang), fCols[2], cyRow, fCols[3] - fCols[2] - 16);
-                ctx.fillStyle = "#374151";
-                ctx.fillText(item.note || "—", fCols[3], cyRow, padX + CW - fCols[3] - 20);
-              } else {
-                ctx.fillStyle = "#9CA3AF";
-                ctx.font = `500 22px ${F}`;
-                fCols.forEach((cx) => ctx.fillText("—", cx, cyRow));
-              }
-            }
-            ctx.textBaseline = "top";
-          }
-          y += fullMidH + 34;
-        } else {
-        // 2. Modular KPI cards (2, 3, or 4 cards depending on active modules)
-        const kpiList = [];
-        if (cShowW) kpiList.push("weight");
-        if (cShowW && !cShowG && !cShowB) kpiList.push("target");
-        if (cShowG) kpiList.push("glucose");
-        if (cShowB) kpiList.push("bp");
-        kpiList.push("adh");
-
-        const gapK = kpiList.length >= 4 ? 16 : 22;
-        const cardWK = (CW - gapK * (kpiList.length - 1)) / kpiList.length;
-        const cardHK = 196;
-        const kPad = kpiList.length >= 4 ? 16 : 22;
-        const kTitleFs = kpiList.length >= 4 ? 17 : 20;
-        const kValFs = kpiList.length >= 4 ? 24 : 29;
-        const kSubFs = kpiList.length >= 4 ? 17 : 20;
-
-        kpiList.forEach((kind, kIdx) => {
-          const kx = padX + (cardWK + gapK) * kIdx;
-          drawCardFrame(kx, y, cardWK, cardHK);
-          if (kind === "weight") {
-            ctx.fillStyle = "#374151";
-            ctx.font = `700 ${kTitleFs}px ${F}`;
-            ctx.fillText(L.goal.toUpperCase(), kx + kPad, y + 20, cardWK - kPad * 2 - 80);
-            ctx.fillStyle = "#005FCC";
-            ctx.textAlign = "right";
-            ctx.fillText(diffVal, kx + cardWK - kPad, y + 20);
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 ${kValFs}px ${F}`;
-            ctx.fillText(hasW ? (hasW2 ? `${fmtWPdf(firstW)} → ${fmtWPdf(lastW)}` : fmtWPdf(lastW)) : "—", kx + kPad, y + 58, cardWK - kPad * 2);
-            drawHatchBar(kx + kPad, y + 106, cardWK - kPad * 2, 26, pct, "#005FCC", "#3B82F6", false);
-            ctx.fillStyle = "#111827";
-            ctx.font = `600 ${kSubFs}px ${F}`;
-            ctx.fillText(hasW2 ? `${pct}% ${L.goalOf}` : "—", kx + kPad, y + 148, cardWK - kPad * 2 - 90);
-            ctx.textAlign = "right";
-            ctx.fillText(fmtWPdf(state.targetWeightKg), kx + cardWK - kPad, y + 148);
-            ctx.textAlign = "left";
-          } else if (kind === "target") {
-            ctx.fillStyle = "#374151";
-            ctx.font = `700 ${kTitleFs}px ${F}`;
-            ctx.fillText(L.target.toUpperCase(), kx + kPad, y + 20, cardWK - kPad * 2 - 70);
-            ctx.fillStyle = "#15803D";
-            ctx.textAlign = "right";
-            ctx.fillText(hasW2 ? `${pct}%` : "—", kx + cardWK - kPad, y + 20);
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 ${kValFs}px ${F}`;
-            ctx.fillText(fmtWPdf(state.targetWeightKg), kx + kPad, y + 58, cardWK - kPad * 2);
-            drawHatchBar(kx + kPad, y + 106, cardWK - kPad * 2, 26, pct, "#15803D", "#4ADE80", false);
-            ctx.fillStyle = "#111827";
-            ctx.font = `600 ${kSubFs}px ${F}`;
-            ctx.fillText(L.goal, kx + kPad, y + 148, cardWK - kPad * 2);
-          } else if (kind === "glucose") {
-            ctx.fillStyle = "#374151";
-            ctx.font = `700 ${kTitleFs}px ${F}`;
-            ctx.fillText(L.glucose.toUpperCase(), kx + kPad, y + 20, cardWK - kPad * 2 - 70);
-            ctx.fillStyle = "#15803D";
-            ctx.textAlign = "right";
-            ctx.fillText(hasG ? `${tirPct}%` : "—", kx + cardWK - kPad, y + 20);
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 ${kValFs}px ${F}`;
-            ctx.fillText(hasG ? (gArr.length >= 2 ? `${fmtGPdf(gArr[0])} → ${fmtGPdf(gArr[gArr.length - 1])}` : fmtGPdf(gArr[0])) : "—", kx + kPad, y + 58, cardWK - kPad * 2);
-            drawHatchBar(kx + kPad, y + 106, cardWK - kPad * 2, 26, hasG ? tirPct : 0, "#15803D", "#4ADE80", true);
-            ctx.fillStyle = "#111827";
-            ctx.font = `600 ${kSubFs}px ${F}`;
-            ctx.fillText(normRange, kx + kPad, y + 148);
-            ctx.textAlign = "right";
-            ctx.fillText(hasG ? `${100 - tirPct}%` : "—", kx + cardWK - kPad, y + 148);
-            ctx.textAlign = "left";
-          } else if (kind === "bp" && bpCanvas) {
-            const zBp = (bpCanvas.avgSys != null && bpCanvas.avgDia != null) ? getBpZone(bpCanvas.avgSys, bpCanvas.avgDia, false) : null;
-            const avgBpStr = (bpCanvas.avgSys != null && bpCanvas.avgDia != null) ? `${bpCanvas.avgSys}/${bpCanvas.avgDia}` : "—";
-            const amStrC = (bpCanvas.amSys != null && bpCanvas.amDia != null) ? `${bpCanvas.amSys}/${bpCanvas.amDia}` : "—";
-            const pmStrC = (bpCanvas.pmSys != null && bpCanvas.pmDia != null) ? `${bpCanvas.pmSys}/${bpCanvas.pmDia}` : "—";
-            const pStrC = bpCanvas.avgPulse != null ? `${bpCanvas.avgPulse} ${tPdf("bp_bpm")}` : "—";
-            ctx.fillStyle = "#374151";
-            ctx.font = `700 ${kTitleFs}px ${F}`;
-            ctx.fillText(tPdf("pdf_bp_title").toUpperCase(), kx + kPad, y + 20, cardWK - kPad * 2 - 80);
-            ctx.fillStyle = zBp ? zBp.color : "#374151";
-            ctx.textAlign = "right";
-            ctx.fillText(zBp ? tPdf(zBp.key) : "—", kx + cardWK - kPad, y + 20);
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 ${kValFs}px ${F}`;
-            ctx.fillText(`${avgBpStr} · ${pStrC}`, kx + kPad, y + 58, cardWK - kPad * 2);
-            ctx.fillStyle = "#374151";
-            ctx.font = `600 ${kSubFs}px ${F}`;
-            ctx.fillText(`${tPdf("pdf_bp_m_e")}:`, kx + kPad, y + 112, cardWK - kPad * 2);
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 ${kSubFs + 1}px ${F}`;
-            ctx.fillText(`${amStrC}  /  ${pmStrC}`, kx + kPad, y + 144, cardWK - kPad * 2);
-          } else {
-            ctx.fillStyle = "#374151";
-            ctx.font = `700 ${kTitleFs}px ${F}`;
-            ctx.fillText(L.adh.toUpperCase(), kx + kPad, y + 20, cardWK - kPad * 2 - 70);
-            ctx.fillStyle = "#005FCC";
-            ctx.textAlign = "right";
-            ctx.fillText(useCourseAdhPdf && oral30 ? `${oral30.pct}%` : (adhPct != null ? `${adhPct}%` : "—"), kx + cardWK - kPad, y + 20);
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 ${kValFs}px ${F}`;
-            ctx.fillText(useCourseAdhPdf && oral30 ? oral30.kpiSubTxt : `${shotsLogged}/8 ${L.onTime}`, kx + kPad, y + 58, cardWK - kPad * 2);
-            if (useCourseAdhPdf && oral30) {
-              drawHatchBar(kx + kPad, y + 106, cardWK - kPad * 2, 26, oral30.pct, "#005FCC", "#3B82F6", false);
-              ctx.fillStyle = "#374151";
-              ctx.font = `600 ${kSubFs - 1}px ${F}`;
-              ctx.fillText(oral30.rangeStr, kx + kPad, y + 148, cardWK - kPad * 2);
-            } else {
-              const dotSpan = (cardWK - kPad * 2 - 22) / 7;
-              for (let i = 0; i < 8; i++) {
-                const dcx = kx + kPad + 11 + i * dotSpan;
-                const dcy = y + 120;
-                ctx.beginPath();
-                ctx.arc(dcx, dcy, kpiList.length >= 4 ? 9 : 12, 0, Math.PI * 2);
-                ctx.fillStyle = i < shotsLogged ? "#005FCC" : "#FFFFFF";
-                ctx.fill();
-                ctx.strokeStyle = "#111827";
-                ctx.lineWidth = 2.4;
-                ctx.stroke();
-              }
-              ctx.fillStyle = "#374151";
-              ctx.font = `600 ${kSubFs - 1}px ${F}`;
-              ctx.fillText("● · ○", kx + kPad, y + 150);
-            }
-          }
+          ctx.fillText(k.sub, kx + insetL, y + 118, maxW);
         });
+        y += kpiH;
+        hLine(padX, y, W - padX, colRuleMed, 2.2);
+        y += 38;
 
-        y += cardHK + 38;
+        // 3. Frameless Charts Section (2 cols with clean gap, or 1 wide)
+        const chartH = 320;
+        const drawSecLabel = (x, cy, w, leftTxt, rightTxt) => {
+          ctx.fillStyle = colInk;
+          ctx.font = `800 22px ${F}`;
+          ctx.fillText(leftTxt.toUpperCase(), x, cy, w - 120);
+          if (rightTxt) {
+            ctx.fillStyle = colSec;
+            ctx.font = `600 19px ${F}`;
+            ctx.textAlign = "right";
+            ctx.fillText(rightTxt, x + w, cy + 2, 140);
+            ctx.textAlign = "left";
+          }
+        };
 
-        // 3. Chart Area (Weight, BP 120/80, Side-by-Side Combo, or Glucose)
-        const chartH = 340;
-        const drawWeightChartBox = (bx, by, bw, bh) => {
-          drawCardFrame(bx, by, bw, bh);
-          const cPadL = bx + 44, cPadR = bx + bw - 44, cPadT = by + 54, cPadB = by + bh - 56;
-          const cPlotW = cPadR - cPadL, cPlotH = cPadB - cPadT;
-          ctx.save();
-          ctx.strokeStyle = "#111827";
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([12, 6, 3, 6]);
-          ctx.beginPath();
-          ctx.moveTo(cPadL, cPadB + 12);
-          ctx.lineTo(cPadR, cPadB + 12);
-          ctx.stroke();
-          ctx.restore();
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 20px ${F}`;
-          ctx.fillText(`${L.target}: ${fmtWPdf(state.targetWeightKg)}`, cPadL + 6, cPadB - 18, cPlotW - 12);
-          if (hasW2) {
-            const allDosesPdf = typeof resolveWeightDoses === "function" ? resolveWeightDoses() : ws.map(() => "");
-            const dMapPdf = typeof buildDoseColorMap === "function" ? buildDoseColorMap(allDosesPdf, false) : null;
-            const minW = Math.min(...ws, state.targetWeightKg != null ? state.targetWeightKg : ws[0]) - 0.8;
-            const maxW = Math.max(...ws) + 0.8;
-            const spanW = Math.max(0.5, maxW - minW);
-            const pts = ws.map((v, i) => [cPadL + (i / Math.max(1, ws.length - 1)) * cPlotW, cPadT + (1 - (v - minW) / spanW) * (cPlotH - 18)]);
-            for (let i = 0; i < pts.length - 1; i++) {
-              const dk = dMapPdf ? (parseDoseMeta(allDosesPdf[i + 1] || allDosesPdf[i]).key) : "";
-              ctx.strokeStyle = (dMapPdf && dMapPdf.byKey.get(dk)?.color) || "#005FCC";
-              ctx.lineWidth = 6;
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(pts[i][0], pts[i][1]);
-              ctx.lineTo(pts[i + 1][0], pts[i + 1][1]);
-              ctx.stroke();
+        const drawWeightCanvas = (bx, by, bw, bh) => {
+          drawSecLabel(bx, by, bw, L.chart, M.wuPdf);
+          const pL = bx + 12, pR = bx + bw - 12, pT = by + 56, pB = by + bh - 34;
+          const pW = pR - pL, pH = pB - pT;
+          if (M.hasW2) {
+            const targetW = state.targetWeightKg != null ? state.targetWeightKg : null;
+            const minW = Math.min(...M.ws, targetW != null ? targetW : M.ws[0]) - 0.8;
+            const maxW = Math.max(...M.ws) + 0.8;
+            const span = Math.max(0.5, maxW - minW);
+            const yOf = (v) => pT + (1 - (v - minW) / span) * pH;
+            const yTgt = targetW != null ? Math.min(pB + 6, yOf(targetW)) : (pB + 4);
+            ctx.save();
+            ctx.setLineDash([10, 8]);
+            ctx.strokeStyle = colMuted;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(pL, yTgt); ctx.lineTo(pR, yTgt); ctx.stroke();
+            ctx.restore();
+            if (targetW != null) {
+              ctx.fillStyle = colSec;
+              ctx.font = `700 19px ${F}`;
+              ctx.fillText(`${L.target}: ${fmtWPdf(targetW)}`, pL, yTgt - 26, pW);
             }
+            const pts = M.ws.map((v, i) => [pL + (i / Math.max(1, M.ws.length - 1)) * pW, yOf(v)]);
+            ctx.strokeStyle = colPrimary;
+            ctx.lineWidth = 5;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+            ctx.stroke();
             pts.forEach(([px, py], i) => {
-              const dk = dMapPdf ? parseDoseMeta(allDosesPdf[i]).key : "";
-              const pCol = (dMapPdf && dMapPdf.byKey.get(dk)?.color) || "#005FCC";
               const isLast = i === pts.length - 1;
+              if (!isLast && i !== 0 && i % Math.max(1, Math.floor(pts.length / 6)) !== 0) return;
               ctx.beginPath();
-              ctx.arc(px, py, isLast ? 9 : 7, 0, Math.PI * 2);
-              ctx.fillStyle = isLast ? pCol : "#FFFFFF";
+              ctx.arc(px, py, isLast ? 8 : 5.5, 0, Math.PI * 2);
+              ctx.fillStyle = isLast ? colPrimary : "#FFFFFF";
               ctx.fill();
-              ctx.strokeStyle = isLast ? "#111827" : pCol;
-              ctx.lineWidth = 3.2;
+              ctx.strokeStyle = colPrimary;
+              ctx.lineWidth = 3;
               ctx.stroke();
             });
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 21px ${F}`;
-            ctx.fillText(fmtWPdf(firstW), cPadL, by + 18);
-            ctx.fillStyle = "#005FCC";
+            ctx.fillStyle = colInk;
+            ctx.font = `700 20px ${F}`;
+            ctx.fillText(fmtWPdf(M.firstW), pL, by + 30);
+            ctx.fillStyle = colPrimary;
+            ctx.font = `800 21px ${F}`;
             ctx.textAlign = "right";
-            ctx.fillText(fmtWPdf(lastW), cPadR, Math.max(by + 18, pts[pts.length - 1][1] - 32));
-            ctx.textAlign = "left";
-          } else if (hasW) {
-            ctx.beginPath();
-            ctx.arc(bx + bw / 2, by + bh / 2 - 12, 10, 0, Math.PI * 2);
-            ctx.fillStyle = "#005FCC";
-            ctx.fill();
-            ctx.fillStyle = "#005FCC";
-            ctx.font = `700 24px ${F}`;
-            ctx.textAlign = "center";
-            ctx.fillText(fmtWPdf(lastW), bx + bw / 2, by + bh / 2 - 50);
+            ctx.fillText(fmtWPdf(M.lastW), pR, Math.max(by + 28, pts[pts.length - 1][1] - 44));
             ctx.textAlign = "left";
           } else {
-            ctx.fillStyle = "#6B7280";
-            ctx.font = `600 26px ${F}`;
+            ctx.fillStyle = colSec;
+            ctx.font = `600 24px ${F}`;
             ctx.textAlign = "center";
-            ctx.fillText("—", bx + bw / 2, by + bh / 2 - 16);
+            ctx.fillText(M.hasW ? fmtWPdf(M.lastW) : "—", bx + bw / 2, by + bh / 2);
             ctx.textAlign = "left";
           }
         };
 
-        const drawBpChartBox = (bx, by, bw, bh, logs) => {
-          drawCardFrame(bx, by, bw, bh);
-          const bPadL = bx + 78, bPadR = bx + bw - 34, bPadT = by + 34, bPadB = by + bh - 46;
-          const bPlotW = bPadR - bPadL, bPlotH = bPadB - bPadT;
+        const drawBpCanvas = (bx, by, bw, bh, logs) => {
+          drawSecLabel(bx, by, bw, tPdf("pdf_bp_chart"), tPdf("bp_mmhg"));
+          const pL = bx + 56, pR = bx + bw - 8, pT = by + 48, pB = by + bh - 34;
+          const pW = pR - pL, pH = pB - pT;
           const show = (logs || []).slice(-14);
           const allSys = show.map((l) => Number(l.sys)).filter(isFinite);
           const allDia = show.map((l) => Number(l.dia)).filter(isFinite);
-          const minV = Math.min(60, ...(allDia.length ? allDia : [65])) - 8;
-          const maxV = Math.max(150, ...(allSys.length ? allSys : [145])) + 8;
-          const yOf = (v) => bPadT + (1 - (v - minV) / Math.max(20, maxV - minV)) * bPlotH;
-          const y120 = yOf(120), y80 = yOf(80);
-
-          // Dashed 120 & 80 reference lines
+          const minV = Math.min(norms.bpMinDia, ...(allDia.length ? allDia : [65])) - 8;
+          const maxV = Math.max(norms.bpMaxSys + 20, ...(allSys.length ? allSys : [140])) + 6;
+          const yOf = (v) => pT + (1 - (v - minV) / Math.max(20, maxV - minV)) * pH;
+          const yHi = yOf(norms.bpMaxSys), yLo = yOf(norms.bpMaxDia);
           ctx.save();
-          ctx.setLineDash([10, 8]);
-          ctx.lineWidth = 2.6;
-          ctx.strokeStyle = "#E2A857";
-          ctx.beginPath(); ctx.moveTo(bPadL, y120); ctx.lineTo(bPadR, y120); ctx.stroke();
-          ctx.strokeStyle = "#58B58A";
-          ctx.beginPath(); ctx.moveTo(bPadL, y80); ctx.lineTo(bPadR, y80); ctx.stroke();
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = isBw ? "#4B5563" : colAmber;
+          ctx.beginPath(); ctx.moveTo(pL, yHi); ctx.lineTo(pR, yHi); ctx.stroke();
+          ctx.strokeStyle = isBw ? "#64748B" : colGreen;
+          ctx.beginPath(); ctx.moveTo(pL, yLo); ctx.lineTo(pR, yLo); ctx.stroke();
           ctx.restore();
-
-          ctx.fillStyle = "#374151";
-          ctx.font = `700 20px ${F}`;
+          ctx.fillStyle = colSec;
+          ctx.font = `700 18px ${F}`;
           ctx.textAlign = "right";
-          ctx.fillText("120", bPadL - 12, y120 - 11);
-          ctx.fillText("80", bPadL - 12, y80 - 11);
+          ctx.fillText(String(norms.bpMaxSys), pL - 10, yHi - 9);
+          ctx.fillText(String(norms.bpMaxDia), pL - 10, yLo - 9);
           ctx.textAlign = "left";
-
           if (show.length) {
-            const step = bPlotW / Math.max(1, show.length);
-            const barW = Math.max(14, Math.min(34, step * 0.54));
+            const step = pW / Math.max(1, show.length);
+            const barW = Math.max(12, Math.min(28, step * 0.52));
             show.forEach((l, i) => {
-              const cx = bPadL + step * i + step / 2;
+              const cx = pL + step * i + step / 2;
               const yt = yOf(Number(l.sys)), yb = yOf(Number(l.dia));
               const z = getBpZone(l.sys, l.dia, false);
-              rrect(cx - barW / 2, yt, barW, Math.max(14, yb - yt), barW / 2);
-              ctx.fillStyle = z.color;
+              rrect(cx - barW / 2, yt, barW, Math.max(12, yb - yt), barW / 2);
+              ctx.fillStyle = isBw ? (z.id === "norm" ? "#4B5563" : "#111827") : z.color;
               ctx.fill();
             });
-            const fLbl = formatCalendarShortYmd(show[0].ymd) || show[0].date || "";
-            const lLbl = show.length > 1 ? (formatCalendarShortYmd(show[show.length - 1].ymd) || show[show.length - 1].date || "") : "";
-            ctx.fillStyle = "#6B7280";
-            ctx.font = `600 19px ${F}`;
-            if (fLbl) ctx.fillText(fLbl, bPadL, bPadB + 10);
-            if (lLbl) { ctx.textAlign = "right"; ctx.fillText(lLbl, bPadR, bPadB + 10); ctx.textAlign = "left"; }
           } else {
-            ctx.fillStyle = "#6B7280";
-            ctx.font = `600 26px ${F}`;
+            ctx.fillStyle = colSec;
+            ctx.font = `600 24px ${F}`;
             ctx.textAlign = "center";
-            ctx.fillText("—", bx + bw / 2, by + bh / 2 - 14);
+            ctx.fillText("—", bx + bw / 2, by + bh / 2);
             ctx.textAlign = "left";
           }
         };
 
-        if (cShowW && cShowB) {
-          drawSecHead(`${L.chart} · ${tPdf("pdf_bp_chart")}`, doseLbl);
-          const cGap = 24;
-          const halfW = (CW - cGap) / 2;
-          drawWeightChartBox(padX, y, halfW, chartH);
-          drawBpChartBox(padX + halfW + cGap, y, halfW, chartH, bpCanvas ? bpCanvas.logs : []);
-        } else if (cShowB && !cShowW) {
-          drawSecHead(tPdf("pdf_bp_chart"), tPdf("bp_mmhg"));
-          drawBpChartBox(padX, y, CW, chartH, bpCanvas ? bpCanvas.logs : []);
-        } else if (cShowW) {
-          drawSecHead(L.chart, doseLbl);
-          drawWeightChartBox(padX, y, CW, chartH);
-        } else {
-          drawSecHead(L.glucose, normRange);
-          drawCardFrame(padX, y, CW, chartH);
-          if (gArr.length >= 2) {
-            const gPadL = padX + 52, gPadR = W - padX - 52, gPadT = y + 56, gPadB = y + chartH - 56;
-            const minG = Math.min(...gArr, 3.9) - 0.5, maxG = Math.max(...gArr, 7.5) + 0.5;
-            const gPts = gArr.map((v, i) => [gPadL + (i / Math.max(1, gArr.length - 1)) * (gPadR - gPadL), gPadT + (1 - (v - minG) / Math.max(1, maxG - minG)) * (gPadB - gPadT)]);
-            ctx.strokeStyle = "#6D28D9"; ctx.lineWidth = 6; ctx.beginPath();
-            gPts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
-            ctx.stroke();
-            gPts.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#6D28D9"; ctx.lineWidth = 3.5; ctx.stroke(); });
-            ctx.fillStyle = "#111827"; ctx.font = `700 22px ${F}`; ctx.fillText(fmtGPdf(gArr[0]), gPadL, y + 18);
-            ctx.fillStyle = "#6D28D9"; ctx.textAlign = "right"; ctx.fillText(fmtGPdf(gArr[gArr.length - 1]), gPadR, y + 18); ctx.textAlign = "left";
-          } else {
-            ctx.fillStyle = "#6B7280"; ctx.font = `600 26px ${F}`; ctx.textAlign = "center";
-            ctx.fillText(hasG ? fmtGPdf(gArr[0]) : "—", padX + CW / 2, y + chartH / 2 - 14); ctx.textAlign = "left";
-          }
-        }
-        y += chartH + 40;
-
-        // 4. Recent Shots / Intake Table + BP Log (if hasBP) OR Oral Adherence OR Injection Site Map
-        drawSecHead(`${isOral ? L.pillLogTitle : L.shots}${cShowB ? ` · ${tPdf("pdf_bp_log")}` : ""}`, "①–④");
-        const midGap = 24;
-        const tblW = Math.round(CW * (cShowB ? 0.54 : 0.63));
-        const mapW = CW - tblW - midGap;
-        const midH = 440;
-
-        // Table box
-        drawCardFrame(padX, y, tblW, midH);
-        ctx.save();
-        rrect(padX + 2, y + 2, tblW - 4, 62, 14);
-        ctx.fillStyle = "#F3F4F6";
-        ctx.fill();
-        ctx.restore();
-        ctx.strokeStyle = "#1F2937";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(padX, y + 64);
-        ctx.lineTo(padX + tblW, y + 64);
-        ctx.stroke();
-
-        const cols = cShowB
-          ? [padX + 18, padX + 76, padX + 230, padX + 465]
-          : (useGroupedMedRows ? [padX + 22, padX + 94, padX + 280, padX + 575] : [padX + 22, padX + 94, padX + 350, padX + 545]);
-        ctx.fillStyle = "#111827";
-        ctx.font = `700 ${cShowB ? 20 : 22}px ${F}`;
-        ctx.fillText(lang === "ru" ? "№" : "#", cols[0], y + 20);
-        ctx.fillText(L.thDate, cols[1], y + 20);
-        ctx.fillText(isOral ? tPdf("pdf_th_slots") : (useGroupedMedRows ? tPdf("pdf_th_slots_sites") : L.thDose), cols[2], y + 20);
-        ctx.fillText(useGroupedMedRows ? tPdf("pdf_th_total") : L.thZone, cols[3], y + 20);
-
-        const oralGroupedCanvas = useGroupedMedRows
-          ? (isOral ? getGroupedPillLogsForPdf(dr, lang, 4) : getGroupedShotLogsForPdf(dr, lang, 4))
-          : null;
-        const rowH = (midH - 64) / 4;
-        for (let idx = 0; idx < 4; idx++) {
-          const ry = y + 64 + idx * rowH;
-          if (idx > 0) {
-            ctx.strokeStyle = "#D1D5DB";
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(padX + 12, ry);
-            ctx.lineTo(padX + tblW - 12, ry);
-            ctx.stroke();
-          }
-          const cyRow = ry + rowH / 2;
-          const hasRow = useGroupedMedRows && oralGroupedCanvas ? !!oralGroupedCanvas[idx] : !!shotLogs[idx];
-          ctx.beginPath();
-          ctx.arc(cols[0] + 14, cyRow, 15, 0, Math.PI * 2);
-          ctx.fillStyle = idx === 0 && hasRow ? "#005FCC" : "#FFFFFF";
-          ctx.fill();
-          ctx.strokeStyle = "#111827";
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-          ctx.fillStyle = idx === 0 && hasRow ? "#FFFFFF" : "#111827";
-          ctx.font = `700 20px ${F}`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(String(idx + 1), cols[0] + 14, cyRow + 1);
-          ctx.textAlign = "left";
-
-          if (useGroupedMedRows && oralGroupedCanvas) {
-            const gRow = oralGroupedCanvas[idx];
-            if (gRow) {
-              ctx.fillStyle = "#111827";
-              ctx.font = `${idx === 0 ? "700" : "500"} 21px ${F}`;
-              ctx.fillText(gRow.dateTxt, cols[1], cyRow, cols[2] - cols[1] - 10);
-              ctx.font = `500 21px ${F}`;
-              ctx.fillText(gRow.slotsTxt, cols[2], cyRow, cols[3] - cols[2] - 10);
-              ctx.fillText(gRow.totalTxt, cols[3], cyRow, padX + tblW - cols[3] - 12);
-            } else {
-              ctx.fillStyle = "#9CA3AF";
-              ctx.font = `500 21px ${F}`;
-              ctx.fillText("—", cols[1], cyRow);
-              ctx.fillText("—", cols[2], cyRow);
-              ctx.fillText("—", cols[3], cyRow);
-            }
-            ctx.textBaseline = "top";
-            continue;
-          }
-
-          const item = shotLogs[idx];
-          if (item) {
-            const rawDose = (item.doseRaw && item.doseRaw !== "Pill")
-              ? item.doseRaw
-              : (item.isPill
-                ? (item.sub && item.sub !== "Pill" ? item.sub : (dr && dr.dose && dr.dose !== "Pill" ? dr.dose : tPdf("pill")))
-                : (item.title && item.title.includes("·") ? item.title.split("·").pop().trim() : (dr.dose || "")));
-            const doseTxt = ldPdf(rawDose);
-            const zoneTxt = resolvePdfShotZone(item, lang);
-            const dateTxt = formatPdfShotDate(item, lang);
-            ctx.fillStyle = "#111827";
-            ctx.font = `${idx === 0 ? "700" : "500"} 22px ${F}`;
-            ctx.fillText(dateTxt, cols[1], cyRow, cols[2] - cols[1] - 12);
-            ctx.font = `500 22px ${F}`;
-            ctx.fillText(doseTxt, cols[2], cyRow, cols[3] - cols[2] - 12);
-            ctx.fillText(zoneTxt, cols[3], cyRow, padX + tblW - cols[3] - 14);
-          } else {
-            ctx.fillStyle = "#9CA3AF";
-            ctx.font = `500 22px ${F}`;
-            ctx.fillText("—", cols[1], cyRow);
-            ctx.fillText("—", cols[2], cyRow);
-            ctx.fillText("—", cols[3], cyRow);
-          }
-          ctx.textBaseline = "top";
-        }
-
-        // Right mid box: BP Log Table (when hasBP) OR 30-Day Oral Adherence OR Injection Site Map
-        const mapX = padX + tblW + midGap;
-        drawCardFrame(mapX, y, mapW, midH);
-        if (cShowB) {
-          ctx.save();
-          rrect(mapX + 2, y + 2, mapW - 4, 62, 14);
-          ctx.fillStyle = "#F3F4F6";
-          ctx.fill();
-          ctx.restore();
-          ctx.strokeStyle = "#1F2937";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(mapX, y + 64);
-          ctx.lineTo(mapX + mapW, y + 64);
-          ctx.stroke();
-          const bCols = [mapX + 18, mapX + 150, mapX + 345];
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 20px ${F}`;
-          ctx.fillText(L.thDate, bCols[0], y + 20);
-          ctx.fillText(tPdf("pdf_bp_th_bp"), bCols[1], y + 20);
-          ctx.fillText(tPdf("pdf_bp_th_ctx"), bCols[2], y + 20);
-          for (let idx = 0; idx < 4; idx++) {
-            const ry = y + 64 + idx * rowH;
-            if (idx > 0) {
-              ctx.strokeStyle = "#D1D5DB";
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.moveTo(mapX + 12, ry);
-              ctx.lineTo(mapX + mapW - 12, ry);
-              ctx.stroke();
-            }
-            const cyRow = ry + rowH / 2;
-            ctx.textBaseline = "middle";
-            const b = bpCanvas4[idx];
-            if (b) {
-              const dt = formatCalendarShortYmd(b.ymd) || b.date || "—";
-              const z = getBpZone(b.sys, b.dia, false);
-              const valTxt = `${b.sys}/${b.dia}${b.pulse ? ` · ${b.pulse}` : ""}`;
-              const ctxTxt = `${getBpCtxLabel(b.ctx, lang)} · ${tPdf(z.key)}`;
-              ctx.fillStyle = "#111827";
-              ctx.font = `${idx === 0 ? "700" : "500"} 20px ${F}`;
-              ctx.fillText(dt, bCols[0], cyRow, bCols[1] - bCols[0] - 10);
-              ctx.font = `700 20px ${F}`;
-              ctx.fillText(valTxt, bCols[1], cyRow, bCols[2] - bCols[1] - 10);
-              ctx.fillStyle = z.color;
-              ctx.font = `600 19px ${F}`;
-              ctx.fillText(ctxTxt, bCols[2], cyRow, mapX + mapW - bCols[2] - 14);
-            } else {
-              ctx.fillStyle = "#9CA3AF";
-              ctx.font = `500 20px ${F}`;
-              bCols.forEach((cx) => ctx.fillText("—", cx, cyRow));
-            }
-            ctx.textBaseline = "top";
-          }
-        } else if (isOral) {
-          ctx.fillStyle = "#374151";
-          ctx.font = `700 21px ${F}`;
-          ctx.textAlign = "left";
-          ctx.fillText((oral30.boxTitle || L.adh30Title).toUpperCase(), mapX + 26, y + 26, mapW - 52);
-
-          ctx.fillStyle = "#005FCC";
-          ctx.font = `800 62px ${F}`;
-          ctx.fillText(`${oral30.pct}%`, mapX + 26, y + 66);
-
-          drawHatchBar(mapX + 26, y + 148, mapW - 52, 28, oral30.pct, "#005FCC", "#3B82F6", false);
-
-          const doseAndSlots = oral30.slotStr ? `${doseLbl || "—"} · ${oral30.slotStr}` : (doseLbl || "—");
-          const rows30 = [
-            [oral30.isShortCourse ? tPdf("adherence") : L.daysLoggedLbl, oral30.kpiSubTxt],
-            [L.doseLblShort, doseAndSlots]
-          ];
-          rows30.forEach(([kTxt, vTxt], rIdx) => {
-            const rTop = y + 206 + rIdx * 58;
-            if (rIdx > 0) {
-              ctx.strokeStyle = "#E5E7EB";
-              ctx.lineWidth = 1.6;
-              ctx.beginPath();
-              ctx.moveTo(mapX + 26, rTop - 14);
-              ctx.lineTo(mapX + mapW - 26, rTop - 14);
-              ctx.stroke();
-            }
-            ctx.fillStyle = "#4B5563";
-            ctx.font = `600 21px ${F}`;
-            ctx.textAlign = "left";
-            ctx.fillText(kTxt, mapX + 26, rTop, (mapW - 52) * 0.56);
-            ctx.fillStyle = "#111827";
-            ctx.font = `700 22px ${F}`;
+        const drawGlucoseCanvas = (bx, by, bw, bh) => {
+          drawSecLabel(bx, by, bw, L.kpiGlucose, M.guPdf);
+          const pL = bx + 52, pR = bx + bw - 8, pT = by + 48, pB = by + bh - 34;
+          const pW = pR - pL, pH = pB - pT;
+          if (M.gArr.length >= 2) {
+            const minG = Math.min(...M.gArr, norms.glucMinMmol) - 0.5;
+            const maxG = Math.max(...M.gArr, norms.glucMaxMmol) + 0.5;
+            const yOf = (v) => pT + (1 - (v - minG) / Math.max(1, maxG - minG)) * pH;
+            const yMax = yOf(norms.glucMaxMmol);
+            ctx.save();
+            ctx.setLineDash([8, 6]);
+            ctx.strokeStyle = colMuted;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(pL, yMax); ctx.lineTo(pR, yMax); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = colSec;
+            ctx.font = `700 18px ${F}`;
             ctx.textAlign = "right";
-            ctx.fillText(vTxt, mapX + mapW - 26, rTop, (mapW - 52) * 0.48);
-          });
-          // Rule block (full width, 2-line wrap so localized & custom intake rules never compress)
-          const ruleTop = y + 322;
-          ctx.strokeStyle = "#E5E7EB";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(mapX + 26, ruleTop - 14);
-          ctx.lineTo(mapX + mapW - 26, ruleTop - 14);
-          ctx.stroke();
-          ctx.textAlign = "left";
-          ctx.fillStyle = "#4B5563";
-          ctx.font = `600 19px ${F}`;
-          ctx.fillText(L.ruleLblShort, mapX + 26, ruleTop);
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 20px ${F}`;
-          const ruleLines = wrapLines(oral30.ruleLabel || "—", mapW - 52, 2);
-          ruleLines.forEach((ln, lIdx) => {
-            ctx.fillText(ln, mapX + 26, ruleTop + 26 + lIdx * 26, mapW - 52);
-          });
-          ctx.textAlign = "left";
-        } else {
-          ctx.fillStyle = "#111827";
-          ctx.font = `700 21px ${F}`;
-          ctx.textAlign = "center";
-          ctx.fillText(L.mapTitle.toUpperCase(), mapX + mapW / 2, y + 20, mapW - 24);
-
-          const _isMale = state.silhouette === "male";
-          const _silKey = _isMale ? "maleFrontLine" : "femaleFrontLine";
-          const _lastIdx = state.lastSiteIdx % SITES.length;
-          const _lastSite = SITES[_lastIdx];
-          const _backSide = _lastSite && _lastSite.view === "back";
-          const _siteCoord = (st) => {
-            if (_isMale && st.id === "gl_l") return [190, 288];
-            if (_isMale && st.id === "gl_r") return [260, 288];
-            return [st.cx, st.cy];
-          };
-          const silPath = _backSide
-            ? (_isMale ? SIL_PATHS.maleBackFill : SIL_PATHS.femFillBack)
-            : (PDF_SIL_PATHS[_silKey] || "");
-          const markers = _backSide
-            ? [[..._siteCoord(_lastSite), 1], [..._siteCoord(SITES[_lastIdx === 6 ? 7 : 6]), 2]]
-            : [[204, 242, 4], [246, 242, 3], [255, 348, 2], [195, 348, 1]];
-
-          const vbX = 126, vbY = 155, vbW = 198, vbH = 250;
-          const drawSilH = 310;
-          const drawSilW = drawSilH * (vbW / vbH);
-          const silOffX = mapX + (mapW - drawSilW) / 2;
-          const silOffY = y + 62;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(silOffX, silOffY, drawSilW, drawSilH);
-          ctx.clip();
-          ctx.translate(silOffX, silOffY);
-          ctx.scale(drawSilW / vbW, drawSilH / vbH);
-          ctx.translate(-vbX, -vbY);
-          if (silPath && typeof Path2D !== "undefined") {
-            ctx.fillStyle = "#1F2937";
-            ctx.fill(new Path2D(silPath), "evenodd");
-          }
-          markers.forEach(([mcx, mcy, mn]) => {
+            ctx.fillText(M.gMaxStr, pL - 10, yMax - 9);
+            ctx.textAlign = "left";
+            const pts = M.gArr.map((v, i) => [pL + (i / Math.max(1, M.gArr.length - 1)) * pW, yOf(v)]);
+            ctx.strokeStyle = colViolet;
+            ctx.lineWidth = 4.5;
             ctx.beginPath();
-            ctx.arc(mcx, mcy, mn === 1 ? 15 : 14, 0, Math.PI * 2);
-            ctx.fillStyle = mn === 1 ? "#005FCC" : "#FFFFFF";
-            ctx.fill();
-            ctx.strokeStyle = "#111827";
-            ctx.lineWidth = 2.6;
+            pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
             ctx.stroke();
-            ctx.fillStyle = mn === 1 ? "#FFFFFF" : "#111827";
-            ctx.font = `700 15px ${F}`;
+            pts.forEach(([px, py], i) => {
+              if (i !== 0 && i !== pts.length - 1 && i % Math.max(1, Math.floor(pts.length / 6)) !== 0) return;
+              ctx.beginPath();
+              ctx.arc(px, py, 6, 0, Math.PI * 2);
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fill();
+              ctx.strokeStyle = colViolet;
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            });
+          } else {
+            ctx.fillStyle = colSec;
+            ctx.font = `600 24px ${F}`;
             ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(String(mn), mcx, mcy + 1);
-          });
-          ctx.restore();
-
-          ctx.fillStyle = "#111827";
-          ctx.font = `600 20px ${F}`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "top";
-          ctx.fillText(L.mapCap, mapX + mapW / 2, y + midH - 44, mapW - 24);
-          ctx.textAlign = "left";
-        }
-
-        y += midH + 34;
-        } // end else (!isMedsOnlyCanvas)
-
-        // 5. Two bottom boxes: Symptoms & Clinical Plan
-        const botGap = 24;
-        const symW = Math.round(CW * 0.50) - botGap / 2;
-        const planW = CW - symW - botGap;
-        const botH = 380;
-
-        // Symptoms box
-        drawCardFrame(padX, y, symW, botH);
-        ctx.fillStyle = "#111827";
-        ctx.font = `700 25px ${F}`;
-        ctx.fillText(L.sym, padX + 24, y + 22, symW - 48);
-        ctx.strokeStyle = "#D1D5DB";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(padX + 24, y + 60);
-        ctx.lineTo(padX + symW - 24, y + 60);
-        ctx.stroke();
-        if (state.todaySymptoms.length) {
-          state.todaySymptoms.slice(0, 5).forEach((s, i) => {
-            const sy = y + 82 + i * 48;
-            ctx.fillStyle = "#111827";
-            ctx.font = `500 24px ${F}`;
-            ctx.fillText(symLabel(s, lang), padX + 24, sy, symW - 90);
-            ctx.font = `700 24px ${F}`;
-            ctx.textAlign = "right";
-            ctx.fillText("✓", padX + symW - 24, sy);
+            ctx.fillText(M.hasG ? fmtGPdf(M.gArr[0]) : "—", bx + bw / 2, by + bh / 2);
             ctx.textAlign = "left";
-          });
-        } else {
-          ctx.fillStyle = "#374151";
-          ctx.font = `500 24px ${F}`;
-          ctx.fillText(L.none, padX + 24, y + 86, symW - 48);
-        }
-
-        // Clinical Plan box
-        const planX = padX + symW + botGap;
-        drawCardFrame(planX, y, planW, botH);
-        ctx.fillStyle = "#111827";
-        ctx.font = `700 25px ${F}`;
-        ctx.fillText(L.plan, planX + 24, y + 22, planW - 48);
-        ctx.strokeStyle = "#D1D5DB";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(planX + 24, y + 60);
-        ctx.lineTo(planX + planW - 24, y + 60);
-        ctx.stroke();
-
-        const planItems = [`☐ ${L.c1} (${doseLbl})`, `☐ ${L.c2}`, `☐ ${L.c3}`];
-        ctx.fillStyle = "#111827";
-        ctx.font = `500 23px ${F}`;
-        planItems.forEach((txt, i) => {
-          ctx.fillText(txt, planX + 24, y + 80 + i * 46, planW - 48);
-        });
-        const memoJoined = [state.visitNote && state.visitNote.trim(), ...(Array.isArray(state.visitMemos) ? state.visitMemos.map(tPdf) : [])].filter(Boolean).join(" · ") || "____________";
-        ctx.fillStyle = "#374151";
-        ctx.font = `500 21px ${F}`;
-        const noteLines = wrapLines(`${L.note} ${memoJoined}`, planW - 48, 4);
-        noteLines.forEach((ln, i) => {
-          ctx.fillText(ln, planX + 24, y + 232 + i * 32, planW - 48);
-        });
-
-        // 6. Medical disclaimer footer
-        const footY = H - 154;
-        ctx.strokeStyle = "#D1D5DB";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(padX, footY);
-        ctx.lineTo(W - padX, footY);
-        ctx.stroke();
-        ctx.fillStyle = "#6B7280";
-        ctx.font = `500 20px ${F}`;
-        const discLines = wrapLines(tPdf("pdf_disclaimer"), CW, 2);
-        discLines.forEach((ln, i) => {
-          ctx.fillText(ln, padX, footY + 18 + i * 28, CW);
-        });
-
-        // B/W toner-safe conversion (pixel-level for 100% iOS Safari compatibility)
-        if (isBw) {
-          const imgData = ctx.getImageData(0, 0, W, H);
-          const d = imgData.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const g = Math.min(255, Math.max(0, Math.round((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * 1.03)));
-            d[i] = d[i + 1] = d[i + 2] = g;
           }
-          ctx.putImageData(imgData, 0, 0);
+        };
+
+        const chartDrawers = [];
+        if (M.pdfShowW) chartDrawers.push((x, cy, w, h) => drawWeightCanvas(x, cy, w, h));
+        if (M.pdfShowB) chartDrawers.push((x, cy, w, h) => drawBpCanvas(x, cy, w, h, M.bpPdf ? M.bpPdf.logs : []));
+        else if (M.pdfShowG) chartDrawers.push((x, cy, w, h) => drawGlucoseCanvas(x, cy, w, h));
+
+        if (chartDrawers.length === 2) {
+          const cGap = 44;
+          const halfW = (CW - cGap) / 2;
+          chartDrawers[0](padX, y, halfW, chartH);
+          chartDrawers[1](padX + halfW + cGap, y, halfW, chartH);
+          y += chartH + 28;
+        } else if (chartDrawers.length === 1) {
+          chartDrawers[0](padX, y, CW, chartH);
+          y += chartH + 28;
         }
+
+        // 4. Laboratory Tables Section (top hairline, no boxes, no vertical borders)
+        hLine(padX, y, W - padX, colRuleLight, 2.2);
+        y += 28;
+        const tblGap = 44;
+        const hasRightTbl = M.pdfShowB || (!M.isMedsOnlyPdf && (!M.isOral || !!M.oral30));
+        const leftTblW = hasRightTbl ? Math.round(CW * 0.54) : CW;
+        const rightTblW = hasRightTbl ? (CW - leftTblW - tblGap) : 0;
+        const tblRows = M.isMedsOnlyPdf ? 7 : 5;
+        const rowH = 62;
+        const tblHeadH = 44;
+
+        // Left table: Recent Intakes (Date+HH:MM | Med+Dose | Site/Status)
+        drawSecLabel(padX, y, leftTblW, L.shots, String(M.recentIntakes.length));
+        const thY = y + 38;
+        ctx.fillStyle = colSec;
+        ctx.font = `700 18px ${F}`;
+        const lColX = [padX, padX + Math.round(leftTblW * 0.34), padX + Math.round(leftTblW * 0.72)];
+        ctx.fillText(L.thDateTime.toUpperCase(), lColX[0], thY, lColX[1] - lColX[0] - 10);
+        ctx.fillText(L.thMedDose.toUpperCase(), lColX[1], thY, lColX[2] - lColX[1] - 10);
+        ctx.fillText(L.thZoneStatus.toUpperCase(), lColX[2], thY, padX + leftTblW - lColX[2]);
+        hLine(padX, thY + 32, padX + leftTblW, colRuleMed, 2.2);
+
+        for (let i = 0; i < tblRows; i++) {
+          const ry = thY + tblHeadH + i * rowH;
+          if (i > 0) hLine(padX, ry, padX + leftTblW, colRuleLight, 1.6);
+          const cyR = ry + rowH / 2;
+          ctx.textBaseline = "middle";
+          const r = M.recentIntakes[i];
+          if (r) {
+            ctx.fillStyle = colInk;
+            ctx.font = `${i === 0 ? "700" : "500"} 20px ${F}`;
+            ctx.fillText(r.dateTime, lColX[0], cyR, lColX[1] - lColX[0] - 12);
+            ctx.font = `600 20px ${F}`;
+            ctx.fillText(r.medDose, lColX[1], cyR, lColX[2] - lColX[1] - 12);
+            ctx.fillStyle = colSec;
+            ctx.font = `500 20px ${F}`;
+            ctx.fillText(r.zoneStatus, lColX[2], cyR, padX + leftTblW - lColX[2]);
+          } else if (i < 4) {
+            ctx.fillStyle = colMuted;
+            ctx.font = `500 20px ${F}`;
+            lColX.forEach((cx) => ctx.fillText("—", cx, cyR));
+          }
+          ctx.textBaseline = "top";
+        }
+
+        // Right table: BP Diary OR Rotation Map OR Oral Rule Summary
+        if (hasRightTbl) {
+          const rx = padX + leftTblW + tblGap;
+          if (M.pdfShowB) {
+            drawSecLabel(rx, y, rightTblW, L.bpDiary, tPdf("bp_mmhg"));
+            ctx.fillStyle = colSec;
+            ctx.font = `700 18px ${F}`;
+            const bColX = [rx, rx + Math.round(rightTblW * 0.30), rx + Math.round(rightTblW * 0.64)];
+            ctx.fillText(L.thDate.toUpperCase(), bColX[0], thY, bColX[1] - bColX[0] - 10);
+            ctx.fillText(tPdf("pdf_bp_th_bp").toUpperCase(), bColX[1], thY, bColX[2] - bColX[1] - 10);
+            ctx.fillText(L.thStatus.toUpperCase(), bColX[2], thY, rx + rightTblW - bColX[2]);
+            hLine(rx, thY + 32, rx + rightTblW, colRuleMed, 2.2);
+            for (let i = 0; i < tblRows; i++) {
+              const ry = thY + tblHeadH + i * rowH;
+              if (i > 0) hLine(rx, ry, rx + rightTblW, colRuleLight, 1.6);
+              const cyR = ry + rowH / 2;
+              ctx.textBaseline = "middle";
+              const b = M.bpRecent[i];
+              if (b) {
+                ctx.fillStyle = colInk;
+                ctx.font = `${i === 0 ? "700" : "500"} 19px ${F}`;
+                ctx.fillText(b.date, bColX[0], cyR, bColX[1] - bColX[0] - 10);
+                ctx.font = `700 20px ${F}`;
+                ctx.fillText(b.val, bColX[1], cyR, bColX[2] - bColX[1] - 10);
+                ctx.fillStyle = b.color;
+                ctx.font = `600 19px ${F}`;
+                ctx.fillText(b.status, bColX[2], cyR, rx + rightTblW - bColX[2]);
+              } else if (i < 4) {
+                ctx.fillStyle = colMuted;
+                ctx.font = `500 19px ${F}`;
+                bColX.forEach((cx) => ctx.fillText("—", cx, cyR));
+              }
+              ctx.textBaseline = "top";
+            }
+          } else if (!M.isOral) {
+            drawSecLabel(rx, y, rightTblW, L.mapTitle, L.mapCap);
+            const _isMale = state.silhouette === "male";
+            const _silKey = _isMale ? "maleFrontLine" : "femaleFrontLine";
+            const _lastIdx = state.lastSiteIdx % SITES.length;
+            const _lastSite = SITES[_lastIdx];
+            const _backSide = _lastSite && _lastSite.view === "back";
+            const _siteCoord = (st) => (_isMale && st.id === "gl_l") ? [190, 288] : ((_isMale && st.id === "gl_r") ? [260, 288] : [st.cx, st.cy]);
+            const silPath = _backSide ? (_isMale ? SIL_PATHS.maleBackFill : SIL_PATHS.femFillBack) : (PDF_SIL_PATHS[_silKey] || "");
+            const markers = _backSide ? [[..._siteCoord(_lastSite), 1], [..._siteCoord(SITES[_lastIdx === 6 ? 7 : 6]), 2]] : [[204, 242, 4], [246, 242, 3], [255, 348, 2], [195, 348, 1]];
+            const vbX = 126, vbY = 155, vbW = 198, vbH = 250;
+            const drawH = 280, drawW = drawH * (vbW / vbH);
+            const ox = rx + (rightTblW - drawW) / 2, oy = y + 52;
+            ctx.save();
+            ctx.beginPath(); ctx.rect(ox, oy, drawW, drawH); ctx.clip();
+            ctx.translate(ox, oy); ctx.scale(drawW / vbW, drawH / vbH); ctx.translate(-vbX, -vbY);
+            if (silPath && typeof Path2D !== "undefined") { ctx.fillStyle = "#374151"; ctx.fill(new Path2D(silPath), "evenodd"); }
+            markers.forEach(([mcx, mcy, mn]) => {
+              ctx.beginPath(); ctx.arc(mcx, mcy, mn === 1 ? 15 : 14, 0, Math.PI * 2);
+              ctx.fillStyle = mn === 1 ? colPrimary : "#FFFFFF"; ctx.fill();
+              ctx.strokeStyle = colInk; ctx.lineWidth = 2.6; ctx.stroke();
+              ctx.fillStyle = mn === 1 ? "#FFFFFF" : colInk;
+              ctx.font = `700 15px ${F}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(String(mn), mcx, mcy + 1);
+            });
+            ctx.restore();
+            ctx.textAlign = "left"; ctx.textBaseline = "top";
+          } else if (M.oral30) {
+            drawSecLabel(rx, y, rightTblW, M.oral30.boxTitle, `${M.oral30.pct}%`);
+            const infoRows = [
+              [L.doseLblShort, M.doseLbl],
+              [L.ruleLblShort, M.oral30.ruleLabel],
+              [tPdf("pdf_meds_period"), M.oral30.rangeStr]
+            ];
+            infoRows.forEach(([kl, vl], ri) => {
+              const ry = thY + 12 + ri * 68;
+              if (ri > 0) hLine(rx, ry - 12, rx + rightTblW, colRuleLight, 1.6);
+              ctx.fillStyle = colSec; ctx.font = `600 20px ${F}`;
+              ctx.fillText(kl, rx, ry, rightTblW * 0.44);
+              ctx.fillStyle = colInk; ctx.font = `700 20px ${F}`; ctx.textAlign = "right";
+              ctx.fillText(vl || "—", rx + rightTblW, ry, rightTblW * 0.56);
+              ctx.textAlign = "left";
+            });
+          }
+        }
+        y = thY + tblHeadH + tblRows * rowH + 34;
+
+        // 5. Bottom Section: Well-being (left) & Doctor Plan + 2 Handwriting Lines (right)
+        hLine(padX, y, W - padX, colRuleLight, 2.2);
+        y += 28;
+        const botGap = 44;
+        const symW = Math.round(CW * 0.46);
+        const planX = padX + symW + botGap;
+        const planW = CW - symW - botGap;
+
+        drawSecLabel(padX, y, symW, L.sym, "");
+        M.symRows.forEach((sr, i) => {
+          const sy = y + 46 + i * 48;
+          if (i > 0) hLine(padX, sy - 10, padX + symW, "#F1F5F9", 1.5);
+          ctx.fillStyle = colInk;
+          ctx.font = `600 22px ${F}`;
+          ctx.fillText(sr.label, padX, sy, symW - 84);
+          ctx.fillStyle = colSec;
+          ctx.font = `700 22px ${F}`;
+          ctx.textAlign = "right";
+          ctx.fillText(sr.countTxt, padX + symW, sy);
+          ctx.textAlign = "left";
+        });
+
+        drawSecLabel(planX, y, planW, L.plan, "");
+        ctx.fillStyle = colInk;
+        ctx.font = `600 21px ${F}`;
+        const checksLine = `☐ ${L.c1}    ☐ ${L.c2}    ☐ ${L.c3}`;
+        ctx.fillText(checksLine, planX, y + 46, planW);
+
+        let lineY = y + 96;
+        if (M.noteTxt) {
+          ctx.fillStyle = colSec;
+          ctx.font = `500 20px ${F}`;
+          const nLines = wrapLines(`${L.note} ${M.noteTxt}`, planW, 3);
+          nLines.forEach((ln, i) => {
+            ctx.fillText(ln, planX, lineY + i * 28, planW);
+          });
+          lineY += nLines.length * 28 + 18;
+        } else {
+          lineY += 10;
+        }
+        // 2 thin dashed handwriting lines for doctor's pen notes
+        ctx.save();
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = "#94A3B8";
+        ctx.lineWidth = 2;
+        [0, 1].forEach((li) => {
+          const ly = lineY + li * 48;
+          ctx.beginPath();
+          ctx.moveTo(planX, ly);
+          ctx.lineTo(planX + planW, ly);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 6. Calm Laboratory Footer
+        const footY = H - 108;
+        hLine(padX, footY, W - padX, colRuleLight, 2);
+        ctx.fillStyle = colSec;
+        ctx.font = `600 19px ${F}`;
+        ctx.fillText(L.footerLeft, padX, footY + 20, CW - 280);
+        ctx.textAlign = "right";
+        ctx.fillText(`${L.pageOf} · ${paperFormat}`, W - padX, footY + 20);
+        ctx.textAlign = "left";
 
         return { canvas, W, H, pageWpt, pageHpt, lang, title: L.title };
       }
@@ -16411,7 +16337,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v90";
+      const APP_VERSION = "v91";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
