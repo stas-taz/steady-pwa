@@ -7723,7 +7723,7 @@
           <div class="pdf-paper${isBw ? " is-bw" : ""}" id="pdfLabSheet">
             <div class="lab-head">
               <div class="lab-head-l">
-                <svg width="30" height="30" viewBox="0 0 64 64" style="flex-shrink:0"><rect x="2" y="2" width="60" height="60" rx="14" fill="${colPrimary}"/><path d="M13 38 C18 48, 28 48, 32 32 C36 16, 46 16, 51 26" fill="none" stroke="#FFF" stroke-width="6.5" stroke-linecap="round"/></svg>
+                <img class="lab-brand-icon" src="icons/apple-touch-icon.png" alt="Steady" width="32" height="32" style="width:32px;height:32px;border-radius:8px;object-fit:cover;display:block;flex-shrink:0${isBw ? ";filter:grayscale(1) contrast(1.15)" : ""}">
                 <div style="min-width:0">
                   <div class="lab-title">${escHtml(L.title)}</div>
                   <div class="lab-sub">Steady · ${escHtml(M.periodLabel)} · ${escHtml(L.localTag)}</div>
@@ -7816,7 +7816,26 @@
         return new Blob(chunks, { type: "application/pdf" });
       }
 
-      function renderDoctorPdfCanvas() {
+      let _steadyPdfIconCache = null;
+      function loadSteadyPdfIcon() {
+        if (_steadyPdfIconCache && _steadyPdfIconCache.complete && _steadyPdfIconCache.naturalWidth > 0) {
+          return Promise.resolve(_steadyPdfIconCache);
+        }
+        return new Promise((resolve) => {
+          try {
+            const img = new Image();
+            img.decoding = "async";
+            img.onload = () => {
+              if (img.naturalWidth > 0) { _steadyPdfIconCache = img; resolve(img); }
+              else resolve(null);
+            };
+            img.onerror = () => resolve(null);
+            img.src = "icons/apple-touch-icon.png";
+          } catch (_) { resolve(null); }
+        });
+      }
+
+      function renderDoctorPdfCanvas(appIconImg) {
         const lang = activeReportLang();
         const M = collectDoctorReportModel(lang);
         const { L, isBw, tPdf, fmtWPdf, fmtGPdf, paperFormat, norms } = M;
@@ -7888,19 +7907,49 @@
         const CW = W - padX * 2;
         let y = 84;
 
-        // 1. Header (30px icon scaled ~2.4x = 72px)
+        // 1. Header (32px icon scaled 2.25x = 72px, ~23% border-radius)
         ctx.save();
-        rrect(padX, y, 72, 72, 17);
-        ctx.fillStyle = colPrimary;
-        ctx.fill();
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 7.5;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(padX + 14, y + 43);
-        ctx.bezierCurveTo(padX + 20, y + 54, padX + 31, y + 54, padX + 36, y + 36);
-        ctx.bezierCurveTo(padX + 41, y + 18, padX + 52, y + 18, padX + 58, y + 29);
-        ctx.stroke();
+        rrect(padX, y, 72, 72, 16.5);
+        ctx.clip();
+        if (appIconImg && appIconImg.naturalWidth > 0) {
+          if (isBw) {
+            let drewGray = false;
+            try {
+              const oc = document.createElement("canvas");
+              oc.width = 72; oc.height = 72;
+              const octx = oc.getContext("2d");
+              octx.drawImage(appIconImg, 0, 0, 72, 72);
+              const imgData = octx.getImageData(0, 0, 72, 72);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                const g = Math.max(0, Math.min(255, Math.round((lum - 128) * 1.15 + 128)));
+                d[i] = d[i + 1] = d[i + 2] = g;
+              }
+              octx.putImageData(imgData, 0, 0);
+              ctx.drawImage(oc, padX, y, 72, 72);
+              drewGray = true;
+            } catch (_) {}
+            if (!drewGray) {
+              try { ctx.filter = "grayscale(1) contrast(1.15)"; } catch (_) {}
+              ctx.drawImage(appIconImg, padX, y, 72, 72);
+              try { ctx.filter = "none"; } catch (_) {}
+            }
+          } else {
+            ctx.drawImage(appIconImg, padX, y, 72, 72);
+          }
+        } else {
+          ctx.fillStyle = colPrimary;
+          ctx.fillRect(padX, y, 72, 72);
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 7.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(padX + 14, y + 43);
+          ctx.bezierCurveTo(padX + 20, y + 54, padX + 31, y + 54, padX + 36, y + 36);
+          ctx.bezierCurveTo(padX + 41, y + 18, padX + 52, y + 18, padX + 58, y + 29);
+          ctx.stroke();
+        }
         ctx.restore();
 
         ctx.fillStyle = colInk;
@@ -8360,7 +8409,8 @@
       }
 
       async function generateDoctorPdfFile() {
-        const { canvas, W, H, pageWpt, pageHpt, lang, title } = renderDoctorPdfCanvas();
+        const appIconImg = await loadSteadyPdfIcon();
+        const { canvas, W, H, pageWpt, pageHpt, lang, title } = renderDoctorPdfCanvas(appIconImg);
         const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.90));
         if (!jpegBlob) throw new Error("JPEG encoding failed");
         const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
@@ -17232,7 +17282,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v95";
+      const APP_VERSION = "v96";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
