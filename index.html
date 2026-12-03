@@ -5006,6 +5006,93 @@
       margin-top: 4px; align-items: center; text-align: center;
     }
     .dev-demo-btn.is-danger .dev-demo-btn-t { color: var(--red); }
+    .dev-vip-card {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .dev-vip-head {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 9px;
+      letter-spacing: -0.01em;
+    }
+    .dev-vip-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .dev-vip-inp {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .dev-vip-inp:focus { border-color: var(--accent); }
+    .dev-vip-btn {
+      flex-shrink: 0;
+      height: 40px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dev-vip-btn:active { opacity: 0.84; }
+    .dev-vip-err {
+      margin-top: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--red);
+    }
+    .dev-vip-active {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dev-vip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .dev-vip-disable-btn {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--sep);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dev-vip-disable-btn:active { opacity: 0.8; }
 
     /* ---- v90: Journal Mode Switcher + Monthly Rhythm Ribbon Calendar (Variant B) ---- */
     .journal-mode-seg {
@@ -6283,6 +6370,7 @@
           <span class="dev-demo-btn-t" id="devTrialToggleTitle">Симулировать День 35 (триал истёк)</span>
           <span class="dev-demo-btn-s" id="devTrialToggleSub">Проверяет Soft Paywall и замки Pro без сброса дневника</span>
         </button>
+        <div class="dev-vip-card" id="devVipSection"></div>
         <button class="dev-demo-btn is-danger" id="devResetAllBtn" data-dev-reset="1" type="button">
           <span class="dev-demo-btn-t">Сбросить все данные</span>
         </button>
@@ -8797,6 +8885,7 @@
         proPlan: null,
         proExpiresAt: null,
         trialStartedAt: null,
+        testerVip: false,
         proPreviewMode: false,
         selectedPlan: "year",
         settingsSub: null,
@@ -10052,7 +10141,7 @@
             if (!silent) showToast(t("toast_pro"));
             render();
           } else {
-            if (data && data.isPro === false && state.isPro) {
+            if (data && data.isPro === false && state.isPro && !state.testerVip) {
               state.isPro = false;
               state.proExpiresAt = null;
               saveState();
@@ -10095,7 +10184,7 @@
             if (!silent) showToast(t("toast_pro"));
             render();
           } else {
-            if (data && data.isPro === false && state.isPro) {
+            if (data && data.isPro === false && state.isPro && !state.testerVip) {
               state.isPro = false;
               state.proExpiresAt = null;
               saveState();
@@ -17828,7 +17917,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v98";
+      const APP_VERSION = "v99";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -20441,6 +20530,11 @@
       }
 
       document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.target && e.target.id === "devVipPassInp") {
+          e.preventDefault();
+          handleDevVipUnlock();
+          return;
+        }
         if (e.key === "Escape") {
           const amSheet = $("#activeMedActionSheet");
           if (amSheet && !amSheet.hidden) { closeActiveMedActionSheet(); return; }
@@ -20466,6 +20560,123 @@
       });
 
       // ---- v86: Hidden Developer Demo Mode (5-tap on version or ?demo=combo|bp) ----
+      const TESTER_VIP_SHA256 = "7885d41f5e58a80a6925a7a03ff451d5282d449df2e4394b8b93f3513d3076ee";
+      async function sha256Hex(str) {
+        const bytes = new TextEncoder().encode(str);
+        if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
+          const buf = await crypto.subtle.digest("SHA-256", bytes);
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        // Pure-JS SHA-256 fallback for non-secure local contexts (e.g. file://)
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const bitLen = bytes.length * 8;
+        const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+        const msg = new Uint8Array(padLen);
+        msg.set(bytes);
+        msg[bytes.length] = 0x80;
+        const dv = new DataView(msg.buffer);
+        dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+        dv.setUint32(padLen - 4, bitLen >>> 0, false);
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        const W = new Uint32Array(64);
+        for (let off = 0; off < padLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+            const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+        }
+        return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+      }
+
+      function renderDevVipSection(errMsg = "") {
+        const host = $("#devVipSection");
+        if (!host) return;
+        const isLifetimePro = !!(state.isPro && state.proPlan === "lifetime");
+        if (isLifetimePro) {
+          host.innerHTML = `
+            <div class="dev-vip-head">Доступ для тестировщиков</div>
+            <div class="dev-vip-active">
+              <span class="dev-vip-badge">✓ Steady Pro активен (тестировщик)</span>
+              <button class="dev-vip-disable-btn" id="devVipDisableBtn" type="button">Отключить Pro</button>
+            </div>`;
+        } else {
+          host.innerHTML = `
+            <div class="dev-vip-head">Доступ для тестировщиков</div>
+            <div class="dev-vip-row">
+              <input class="dev-vip-inp" type="password" id="devVipPassInp" placeholder="Секретное слово" autocomplete="off" />
+              <button class="dev-vip-btn" id="devVipUnlockBtn" type="button">Активировать Pro</button>
+            </div>
+            <div class="dev-vip-err" id="devVipErr"${errMsg ? "" : " hidden"}>${escHtml(errMsg)}</div>`;
+        }
+      }
+
+      async function handleDevVipUnlock() {
+        const inp = $("#devVipPassInp");
+        const errEl = $("#devVipErr");
+        const raw = inp ? String(inp.value || "") : "";
+        const norm = raw.trim().toLowerCase();
+        if (!norm) {
+          if (errEl) { errEl.textContent = "Неверное слово"; errEl.hidden = false; }
+          return;
+        }
+        try {
+          const digest = await sha256Hex(norm);
+          if (digest === TESTER_VIP_SHA256) {
+            state.isPro = true;
+            state.proPlan = "lifetime";
+            state.proExpiresAt = null;
+            state.proPreviewMode = false;
+            state.testerVip = true;
+            if (inp) inp.value = "";
+            saveState();
+            render();
+            if (!$("#settingsScreen")?.hidden) renderSettings();
+            openDevDemoModal();
+            showToast("Steady Pro активирован навсегда", null, { bottom: true });
+          } else {
+            if (errEl) { errEl.textContent = "Неверное слово"; errEl.hidden = false; }
+          }
+        } catch (_) {
+          if (errEl) { errEl.textContent = "Неверное слово"; errEl.hidden = false; }
+        }
+      }
+
+      function handleDevVipDisable() {
+        state.isPro = false;
+        state.testerVip = false;
+        state.proPlan = null;
+        state.proExpiresAt = null;
+        saveState();
+        render();
+        if (!$("#settingsScreen")?.hidden) renderSettings();
+        openDevDemoModal();
+        showToast("Pro отключён", null, { bottom: true });
+      }
+
       function openDevDemoModal() {
         const m = $("#devDemoModal");
         const tt = $("#devTrialToggleTitle");
@@ -20475,6 +20686,7 @@
         if (ts) ts.textContent = expired
           ? "Восстанавливает активный 30-дневный триал и снимает замки"
           : `Сейчас доступ: ${state.isPro ? "Pro" : `триал (${getTrialDaysLeft()} дн.)`} · включает Soft Paywall`;
+        renderDevVipSection();
         if (m) m.hidden = false;
       }
 
@@ -20518,7 +20730,7 @@
         state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = ""; state.targetWeightKg = null;
         state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
         state.protein = 0; state.fiber = 0; state.water = 0;
-        state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.proPreviewMode = false;
+        state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.testerVip = false; state.proPreviewMode = false;
         state.modules = { weight: false, glucose: false, bp: false };
         state.obMedsOnly = false;
         state.onboarded = false;
@@ -20583,8 +20795,10 @@
         state.coursePaused = false;
         state.onboarded = true;
         state.trialStartedAt = Date.now();
-        state.isPro = false;
-        state.proExpiresAt = null;
+        if (!state.testerVip) {
+          state.isPro = false;
+          state.proExpiresAt = null;
+        }
         state.proPreviewMode = false;
         state.tourDone = true;
         state.tabToursDone = { today: true, chart: true, log: true, care: true, settings: true };
@@ -21560,7 +21774,7 @@
           state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = ""; state.targetWeightKg = null;
           state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
           state.protein = 0; state.fiber = 0; state.water = 0;
-          state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.proPreviewMode = false;
+          state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.testerVip = false; state.proPreviewMode = false;
           state.modules = { weight: false, glucose: false, bp: false };
           state.obMedsOnly = false;
           syncGoalModeFromModules();
@@ -22895,6 +23109,14 @@
           applyDevDemoPreset(devPresetBtn.dataset.devPreset);
           return;
         }
+        if (e.target.closest("#devVipUnlockBtn")) {
+          handleDevVipUnlock();
+          return;
+        }
+        if (e.target.closest("#devVipDisableBtn")) {
+          handleDevVipDisable();
+          return;
+        }
         if (e.target.closest("[data-dev-trial-toggle]")) {
           const expired = !hasProAccess() && !state.isPro;
           if (expired) {
@@ -22909,6 +23131,8 @@
           } else {
             state.trialStartedAt = Date.now() - 35 * 86400000;
             state.isPro = false;
+            state.testerVip = false;
+            state.proPlan = null;
             state.proExpiresAt = null;
             state.proPreviewMode = false;
             saveState();
@@ -23837,7 +24061,7 @@
                 throw new Error("Invalid backup root");
               }
               const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-              const FORBIDDEN_STATE_KEYS = new Set(["__proto__", "constructor", "prototype", "isPro", "proExpiresAt", "proPlan", "trialStartedAt", "proPreviewMode"]);
+              const FORBIDDEN_STATE_KEYS = new Set(["__proto__", "constructor", "prototype", "isPro", "proExpiresAt", "proPlan", "trialStartedAt", "testerVip", "proPreviewMode"]);
               const ALLOWED_STATE_KEYS = new Set(Object.keys(DEFAULT_STATE).filter((k) => !FORBIDDEN_STATE_KEYS.has(k)));
               const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
               const stripUnsafeDeep = (val, depth = 0) => {
