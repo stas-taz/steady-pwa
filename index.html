@@ -4297,6 +4297,18 @@
     .today-ios-row-left {
       display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1;
     }
+    .today-ios-row.is-multiline {
+      align-items: flex-start;
+    }
+    .today-ios-row.is-multiline .today-ios-row-left {
+      align-items: flex-start;
+    }
+    .today-ios-row.is-multiline .today-ios-row-left > :first-child {
+      margin-top: 2px;
+    }
+    .today-ios-row.is-multiline > .text-link-btn {
+      padding-top: 2px;
+    }
     .today-ios-sep {
       height: 1px; margin-left: 59px;
       background: rgba(15, 23, 42, 0.07);
@@ -13204,50 +13216,59 @@
           <div class="ios-group${ctx.isFuture ? " is-future-readonly" : ""}" id="todayFeelCard"${ctx.isFuture ? ' aria-disabled="true"' : ""}>
             <div id="todayFeelRowWrap">${renderTodayFeelRowHtml(state.dayOfWeek, ctx.isFuture)}</div>
           </div>` : `
+          ${(() => {
+            const lw = showWeightToday && state.weightsKg.length ? state.weightsKg[state.weightsKg.length - 1] : null;
+            const lg = showGlucoseToday && state.glucoseMmol.length ? state.glucoseMmol[state.glucoseMmol.length - 1] : null;
+            const lgCtx = (Array.isArray(state.glucoseContexts) && state.glucoseContexts.length === state.glucoseMmol.length)
+              ? state.glucoseContexts[state.glucoseContexts.length - 1]
+              : "fasting";
+            const lastBp = (showBpToday && Array.isArray(state.bpLogs) && state.bpLogs.length) ? state.bpLogs[state.bpLogs.length - 1] : null;
+            const hasWVal = lw != null;
+            const hasGVal = lg != null;
+            const hasBpVal = !!(lastBp && lastBp.sys && lastBp.dia);
+            const isComboBp = showBpToday && (showWeightToday || showGlucoseToday);
+            const isMultilineLastLog = !!(isComboBp && hasBpVal && (hasWVal || hasGVal));
+            let lastLogBodyHtml = "";
+            if (!hasWVal && !hasGVal && !hasBpVal) {
+              lastLogBodyHtml = `<div style="font-size:14px;color:var(--muted);font-weight:500;margin-top:1px">${t(isBpOnly() ? "bp_empty" : "no_checkins_yet")}</div>`;
+            } else {
+              const bpInlineHtml = hasBpVal ? (() => {
+                const z = getBpZone(lastBp.sys, lastBp.dia);
+                const pulseStr = lastBp.pulse ? ` · ${lastBp.pulse} ${t("bp_bpm")}` : "";
+                return `<span>${lastBp.sys}/${lastBp.dia}${escHtml(pulseStr)}</span><span class="today-bp-badge" style="background:${z.bg};color:${z.color}">${escHtml(t(z.key))}</span>`;
+              })() : "";
+              if (isBpOnly() || (!hasWVal && !hasGVal && hasBpVal)) {
+                lastLogBodyHtml = `<div id="todayBpPrimary" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums">${bpInlineHtml}</div>`;
+              } else {
+                const glucHtml = hasGVal ? (() => {
+                  const gz = getGlucoseZone(lg, undefined, lgCtx);
+                  const showBadge = gz.id === "low" || gz.id === "high";
+                  const badgeHtml = showBadge ? `<span class="today-bp-badge" style="background:${gz.bg};color:${gz.color}">${escHtml(t(gz.key))}</span>` : "";
+                  return `<span style="display:inline-flex;align-items:center;gap:5px"><span id="todayLastGlucoseVal" data-gluc-zone="${gz.id}" style="color:${showBadge ? gz.color : "var(--ink)"}">${fmtG(lg)}</span>${badgeHtml}</span>`;
+                })() : "";
+                const primaryHtml = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;margin-top:1px">${hasWVal ? `<span>${fmtW(lw)}</span>` : ""}${hasWVal && hasGVal ? `<span style="color:var(--muted)">·</span>` : ""}${glucHtml}</div>`;
+                const secondBpHtml = (isComboBp && hasBpVal)
+                  ? `<div class="today-bp-row" id="todayBpSecondRow"><span style="font-size:12px;color:var(--muted);font-weight:600">${escHtml(t("bp_short"))}:</span>${bpInlineHtml}</div>`
+                  : "";
+                lastLogBodyHtml = primaryHtml + secondBpHtml;
+              }
+            }
+            return `
           <div class="ios-group" id="todaySummaryGroup">
             <div id="todayFeelRowWrap" class="${ctx.isFuture ? "is-future-readonly" : ""}"${ctx.isFuture ? ' aria-disabled="true"' : ""}>${renderTodayFeelRowHtml(state.dayOfWeek, ctx.isFuture)}</div>
             <div class="today-ios-sep"></div>
-            <div class="today-ios-row is-static" id="todayLastLogCard">
+            <div class="today-ios-row is-static${isMultilineLastLog ? " is-multiline" : ""}" id="todayLastLogCard">
               <div class="today-ios-row-left">
                 ${renderGlassIcon(showWeightToday ? "weight" : (showBpToday ? "bp" : "glucose"), 34)}
                 <div style="min-width:0;flex:1">
                   <div style="font-size:11.5px;color:var(--muted)">${t("lastLog")}</div>
-                  ${(() => {
-                    const lw = showWeightToday && state.weightsKg.length ? state.weightsKg[state.weightsKg.length - 1] : null;
-                    const lg = showGlucoseToday && state.glucoseMmol.length ? state.glucoseMmol[state.glucoseMmol.length - 1] : null;
-                    const lastBp = (showBpToday && Array.isArray(state.bpLogs) && state.bpLogs.length) ? state.bpLogs[state.bpLogs.length - 1] : null;
-                    const hasWVal = lw != null;
-                    const hasGVal = lg != null;
-                    const hasBpVal = !!(lastBp && lastBp.sys && lastBp.dia);
-                    const isComboBp = showBpToday && (showWeightToday || showGlucoseToday);
-                    if (!hasWVal && !hasGVal && !hasBpVal) {
-                      return `<div style="font-size:14px;color:var(--muted);font-weight:500;margin-top:1px">${t(isBpOnly() ? "bp_empty" : "no_checkins_yet")}</div>`;
-                    }
-                    const bpInlineHtml = hasBpVal ? (() => {
-                      const z = getBpZone(lastBp.sys, lastBp.dia);
-                      const pulseStr = lastBp.pulse ? ` · ${lastBp.pulse} ${t("bp_bpm")}` : "";
-                      return `<span>${lastBp.sys}/${lastBp.dia}${escHtml(pulseStr)}</span><span class="today-bp-badge" style="background:${z.bg};color:${z.color}">${escHtml(t(z.key))}</span>`;
-                    })() : "";
-                    if (isBpOnly() || (!hasWVal && !hasGVal && hasBpVal)) {
-                      return `<div id="todayBpPrimary" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums">${bpInlineHtml}</div>`;
-                    }
-                    const glucHtml = hasGVal ? (() => {
-                      const gz = getGlucoseZone(lg);
-                      const showBadge = gz.id === "low" || gz.id === "high";
-                      const badgeHtml = showBadge ? `<span class="today-bp-badge" style="background:${gz.bg};color:${gz.color}">${escHtml(t(gz.key))}</span>` : "";
-                      return `<span style="display:inline-flex;align-items:center;gap:5px"><span style="color:${showBadge ? gz.color : "var(--purple)"}">${fmtG(lg)}</span>${badgeHtml}</span>`;
-                    })() : "";
-                    const primaryHtml = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;margin-top:1px">${hasWVal ? `<span>${fmtW(lw)}</span>` : ""}${hasWVal && hasGVal ? `<span style="color:var(--muted)">·</span>` : ""}${glucHtml}</div>`;
-                    const secondBpHtml = (isComboBp && hasBpVal)
-                      ? `<div class="today-bp-row" id="todayBpSecondRow"><span style="font-size:12px;color:var(--muted);font-weight:600">${escHtml(t("bp_short"))}:</span>${bpInlineHtml}</div>`
-                      : "";
-                    return primaryHtml + secondBpHtml;
-                  })()}
+                  ${lastLogBodyHtml}
                 </div>
               </div>
               <button class="text-link-btn" id="openLogBtn" type="button" style="font-weight:600;flex-shrink:0">${t("addLogShort")}</button>
             </div>
-          </div>`}`;
+          </div>`;
+          })()}`}`;
       }
 
       const DOSE_PALETTE_LIGHT = ["#007AFF", "#30B566", "#FF9F0A", "#FF375F", "#AF52DE", "#32ADE6"];
@@ -17917,7 +17938,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v99";
+      const APP_VERSION = "v100";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
