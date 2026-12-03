@@ -12,7 +12,19 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <title>Steady — GLP-1 & Metabolic Companion</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function () {
+      try {
+        var h = location.hash || "";
+        var q = location.search || "";
+        if (h.indexOf("tgWebAppData") !== -1 || q.indexOf("tgWebApp") !== -1 || typeof window.TelegramWebviewProxy !== "undefined") {
+          var s = document.createElement("script");
+          s.src = "https://telegram.org/js/telegram-web-app.js";
+          document.head.appendChild(s);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -6267,6 +6279,10 @@
           <span class="dev-demo-btn-t">30 дней: Только давление (Losartan)</span>
           <span class="dev-demo-btn-s">BP-only · 50 мг 2×/день (08:00, 20:00), 55 отметок и 42 замера давления</span>
         </button>
+        <button class="dev-demo-btn" id="devToggleTrialDay35Btn" data-dev-trial-toggle="1" type="button">
+          <span class="dev-demo-btn-t" id="devTrialToggleTitle">Симулировать День 35 (триал истёк)</span>
+          <span class="dev-demo-btn-s" id="devTrialToggleSub">Проверяет Soft Paywall и замки Pro без сброса дневника</span>
+        </button>
         <button class="dev-demo-btn is-danger" id="devResetAllBtn" data-dev-reset="1" type="button">
           <span class="dev-demo-btn-t">Сбросить все данные</span>
         </button>
@@ -8750,7 +8766,7 @@
       }
       const LANG_ORDER = ["en", "es", "de", "fr", "it", "pt", "nl", "pl", "tr", "ru"];
 
-      const state = {
+      const DEFAULT_STATE = {
         tab: "today",
         splitRightTab: "chart",
         onboarded: false,
@@ -8778,6 +8794,9 @@
         shareTab: "image",
         symExpanded: false,
         isPro: false,
+        proPlan: null,
+        proExpiresAt: null,
+        trialStartedAt: null,
         proPreviewMode: false,
         selectedPlan: "year",
         settingsSub: null,
@@ -8790,6 +8809,7 @@
         tabToursDone: { today: false, chart: false, log: false, care: false, settings: false },
         lastBackupAt: null,
         customMode: false,
+        customFromOb: false,
         customIsPill: false,
         customDays: 7,
         intervalDays: 7,
@@ -8806,6 +8826,9 @@
         coursePaused: false,
         visitMemos: [],
         customMeds: [],
+        courseHistory: [],
+        feelNotesByDay: {},
+        norms: null,
         pillDaysLeft: 14,
         pillPackSize: 30,
         pillDoseRange: "14d",
@@ -8816,6 +8839,8 @@
         visitNote: '',
         chartSelectedIdx: null,
         dayOfWeek: 3, // 1..7
+        todayAnchorDay: null,
+        lastOpenedYmd: "",
         shotsByDay: {},
         siteIdx: 0,
         bodyView: "front",
@@ -8823,6 +8848,7 @@
         mapOpen: false,
         lastSiteIdx: 0,
         penDosesLeft: 4,
+        penPackSize: 4,
         protein: 0, proteinGoal: 100,
         fiber: 0, fiberGoal: 28,
         water: 0, waterGoal: 2000,
@@ -8839,7 +8865,29 @@
         lastWeightYmd: "",
         lastGlucoseYmd: "",
         startedYmd: "",
-        lastBackupAt: null,
+        journal: []
+      };
+      const state = {
+        ...DEFAULT_STATE,
+        modules: { ...DEFAULT_STATE.modules },
+        shotDays: [...DEFAULT_STATE.shotDays],
+        reminderTimes: [],
+        drugs: DEFAULT_DRUGS.map((d) => ({ ...d })),
+        activeDrugIdxs: [],
+        activeDrugKeys: [],
+        tabToursDone: { ...DEFAULT_STATE.tabToursDone },
+        bpLogs: [],
+        visitMemos: [],
+        customMeds: [],
+        courseHistory: [],
+        feelNotesByDay: {},
+        shotsByDay: {},
+        todaySymptoms: [],
+        weightsKg: [],
+        glucoseMmol: [],
+        glucoseContexts: [],
+        weightDates: [],
+        pointDoses: [],
         journal: []
       };
 
@@ -8852,10 +8900,12 @@
         const o = opts || {};
         const isBottom = !!o.bottom || !!o.sub;
         el.classList.toggle("is-bottom", isBottom);
-        const bodyHtml = o.sub
-          ? `<div class="toast-body"><div class="toast-title">${msg}</div><div class="toast-sub">${o.sub}</div></div>`
-          : `<span class="toast-msg">${msg}</span>`;
-        el.innerHTML = `${bodyHtml}${onUndo ? `<button class="toast-undo" id="toastUndoBtn" type="button">${t("undo")}</button>` : ""}`;
+        const safeMsg = escHtml(msg);
+        const safeSub = o.sub ? escHtml(o.sub) : "";
+        const bodyHtml = safeSub
+          ? `<div class="toast-body"><div class="toast-title">${safeMsg}</div><div class="toast-sub">${safeSub}</div></div>`
+          : `<span class="toast-msg">${safeMsg}</span>`;
+        el.innerHTML = `${bodyHtml}${onUndo ? `<button class="toast-undo" id="toastUndoBtn" type="button">${escHtml(t("undo"))}</button>` : ""}`;
         el.classList.add("show");
         clearTimeout(toastTimer);
         const dur = o.duration || (onUndo ? 4500 : 2000);
@@ -9001,8 +9051,54 @@
       }
       if (!Array.isArray(state.bpLogs)) state.bpLogs = [];
       if (!Array.isArray(state.courseHistory)) state.courseHistory = [];
-      if (!["7d", "14d", "30d"].includes(state.bpRange)) state.bpRange = "14d";
+      if (!["7d", "14d", "30d", "90d", "all"].includes(state.bpRange)) state.bpRange = "14d";
       if (!["glp1", "bp"].includes(state.drugCatTab)) state.drugCatTab = "glp1";
+
+      // ---- v98: 30-day Free Trial & Soft Paywall access helpers ----
+      const PRO_TRIAL_DAYS = 30;
+      const PRO_TRIAL_MS = PRO_TRIAL_DAYS * 86400000;
+      function ensureTrialStartedAt() {
+        const cur = Number(state.trialStartedAt);
+        if (isFinite(cur) && cur > 0) return cur;
+        let ts = Date.now();
+        if (typeof state.startedYmd === "string" && /^\d{4}-\d{2}-\d{2}$/.test(state.startedYmd)) {
+          const parts = state.startedYmd.split("-").map(Number);
+          const parsedDt = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
+          if (isFinite(parsedDt) && parsedDt > 0 && parsedDt <= Date.now()) ts = parsedDt;
+        }
+        state.trialStartedAt = ts;
+        saveState();
+        return ts;
+      }
+      if (_hadSavedState || state.onboarded) {
+        ensureTrialStartedAt();
+      }
+      function getTrialDaysLeft() {
+        const start = Number(state.trialStartedAt);
+        if (!isFinite(start) || start <= 0) return PRO_TRIAL_DAYS;
+        const leftMs = PRO_TRIAL_MS - (Date.now() - start);
+        return leftMs > 0 ? Math.ceil(leftMs / 86400000) : 0;
+      }
+      function hasProAccess() {
+        if (state.proPreviewMode === true) return false;
+        if (state.isPro === true) {
+          const exp = state.proExpiresAt != null ? Number(state.proExpiresAt) : null;
+          if (exp != null && isFinite(exp) && exp > 0 && exp <= Date.now()) {
+            state.isPro = false;
+            saveState();
+          } else {
+            return true;
+          }
+        }
+        const start = Number(state.trialStartedAt);
+        if (!isFinite(start) || start <= 0) return true;
+        return (Date.now() - start) < PRO_TRIAL_MS;
+      }
+      function requirePro() {
+        if (hasProAccess()) return true;
+        openProModal();
+        return false;
+      }
 
       const hasWeight = () => !!(state.modules && state.modules.weight);
       const hasGlucose = () => !!(state.modules && state.modules.glucose);
@@ -9947,7 +10043,7 @@
           let q = "/api/crypto-status?clientId=" + encodeURIComponent(clientId);
           if (invoiceId) q += "&invoiceId=" + encodeURIComponent(invoiceId);
           const data = await cryptoFetch(q);
-          if (data && data.isPro) {
+          if (data && data.isPro === true) {
             state.isPro = true;
             state.proPlan = data.plan || state.selectedPlan;
             state.proExpiresAt = data.expiresAt || null;
@@ -9955,8 +10051,14 @@
             try { localStorage.removeItem("steady_pending_invoice_id"); } catch (e) {}
             if (!silent) showToast(t("toast_pro"));
             render();
-          } else if (!silent) {
-            showToast(t("toast_purchases"));
+          } else {
+            if (data && data.isPro === false && state.isPro) {
+              state.isPro = false;
+              state.proExpiresAt = null;
+              saveState();
+              render();
+            }
+            if (!silent) showToast(t("toast_purchases"));
           }
         } catch (e) { if (!silent) showToast(t("billing_error")); }
       }
@@ -9980,19 +10082,28 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       }
-      async function restoreProFromTelegram() {
+      async function restoreProFromTelegram(silent = true) {
         if (!billingEnabled()) return;
         if (!navigator.onLine) return;
         try {
           const data = await billingFetch("/api/pro-status");
-          if (data && data.isPro) {
+          if (data && data.isPro === true) {
             state.isPro = true;
             state.proPlan = data.plan || state.selectedPlan;
             state.proExpiresAt = data.expiresAt || null;
             saveState();
+            if (!silent) showToast(t("toast_pro"));
             render();
+          } else {
+            if (data && data.isPro === false && state.isPro) {
+              state.isPro = false;
+              state.proExpiresAt = null;
+              saveState();
+              render();
+            }
+            if (!silent) showToast(t("toast_purchases"));
           }
-        } catch (e) {}
+        } catch (e) { if (!silent) showToast(t("billing_error")); }
       }
       async function buyProWithTelegramStars(plan) {
         try {
@@ -10610,7 +10721,7 @@
                     <button class="my-med-main" data-pick-drug="${idx}" type="button">
                       ${renderGlassIcon(d.isPill ? "pill" : "shot", 34)}
                       <div style="min-width:0;flex:1">
-                        <div class="my-med-title">${escHtml(d.name)} · <span class="nowrap-dose">${drugDose(d)}</span>${(isAddMode && isInActive) ? `<span class="drug-opt-active-tag">✓</span>` : ""}</div>
+                        <div class="my-med-title">${escHtml(d.name)} · <span class="nowrap-dose">${escHtml(drugDose(d))}</span>${(isAddMode && isInActive) ? `<span class="drug-opt-active-tag">✓</span>` : ""}</div>
                         <div class="my-med-sub">${escHtml(drugType(d))}</div>
                       </div>
                     </button>
@@ -10633,7 +10744,7 @@
               const isInActive = activeIdxsModal.includes(idx);
               return `
                 <button class="drug-opt ${(!isAddMode && idx === state.drugIdx) ? "is-active" : ""}" data-pick-drug="${idx}" type="button">
-                  <span>${escHtml(d.name)} · <span class="nowrap-dose">${drugDose(d)}</span>${(isAddMode && isInActive) ? `<span class="drug-opt-active-tag">✓</span>` : ""}</span>
+                  <span>${escHtml(d.name)} · <span class="nowrap-dose">${escHtml(drugDose(d))}</span>${(isAddMode && isInActive) ? `<span class="drug-opt-active-tag">✓</span>` : ""}</span>
                   <span style="font-size:12.5px;opacity:.75">${drugType(d)}</span>
                 </button>`;
             }).join("")}` : "";
@@ -12767,7 +12878,7 @@
               <div class="om-row is-paused" data-quick-med-idx="${idx}">
                 ${renderDrugGlassIcon(d, 36)}
                 <div class="om-main">
-                  <div class="om-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${drugDose(d)}</span>` : ""}</div>
+                  <div class="om-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${escHtml(drugDose(d))}</span>` : ""}</div>
                   <div class="om-sub">${escHtml(t("med_paused_badge"))}</div>
                 </div>
                 <span class="om-paused-tag">${escHtml(t("med_paused_badge"))}</span>
@@ -12781,7 +12892,7 @@
               <div class="om-row" data-quick-med-idx="${idx}">
                 ${renderDrugGlassIcon(d, 36)}
                 <div class="om-main">
-                  <div class="om-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${drugDose(d)}</span>` : ""}</div>
+                  <div class="om-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${escHtml(drugDose(d))}</span>` : ""}</div>
                   <div class="om-sub${st.count > 0 ? " is-done" : ""}">${escHtml(prnSub)}</div>
                 </div>
                 <button class="om-check-btn is-prn${st.count > 0 ? " has-count" : ""}" data-quick-check-drug="${idx}" type="button" aria-label="${escHtml(d.name)}">${st.count > 0 ? `+${st.count}` : "+"}</button>
@@ -12805,7 +12916,7 @@
             <div class="om-row" data-quick-med-idx="${idx}">
               ${renderDrugGlassIcon(d, 36)}
               <div class="om-main">
-                <div class="om-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${drugDose(d)}</span>` : ""}</div>
+                <div class="om-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${escHtml(drugDose(d))}</span>` : ""}</div>
                 <div class="om-sub${st.taken ? " is-done" : ""}">${escHtml(subTxt)}</div>
               </div>
               <button class="om-check-btn${st.taken ? " is-done" : (st.partial ? " is-partial" : "")}" data-quick-check-drug="${idx}" type="button" aria-pressed="${st.taken ? "true" : "false"}" aria-label="${escHtml(d.name)}">${btnInner}</button>
@@ -12856,7 +12967,7 @@
               ${renderGlassIcon(dr.isPill ? "pill" : "shot", 38)}
               <div class="today-drug-head-body">
                 <button class="drug-title-btn" id="switchDrugBtn" type="button">
-                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(dr.name)} · <span class="nowrap-dose">${drugDose(dr)}</span></span>
+                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(dr.name)} · <span class="nowrap-dose">${escHtml(drugDose(dr))}</span></span>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <span class="today-drug-meta" id="todayDrugMeta">${metaRight}</span>
@@ -13521,7 +13632,7 @@
                 <div class="range-pills" id="bpRangePills">
                   <button class="${state.bpRange === "7d" ? "is-active" : ""}" data-bprange="7d" type="button">${t("bp_range_7d")}</button>
                   <button class="${state.bpRange === "14d" ? "is-active" : ""}" data-bprange="14d" type="button">${t("pill_range_14d")}</button>
-                  <button class="${state.bpRange === "30d" ? "is-active" : ""}" data-bprange="30d" type="button">${t("pill_range_30d")}</button>
+                  <button class="${state.bpRange === "30d" ? "is-active" : ""}" data-bprange="30d" type="button">${t("pill_range_30d")}${!hasProAccess() ? " 🔒" : ""}</button>
                 </div>
               </div>
               <div class="chart-dose-legend">
@@ -13704,8 +13815,8 @@
                 <div class="range-bar">
                   <div class="range-pills">
                     <button class="${state.chartRange === "4w" ? "is-active" : ""}" data-crange="4w" type="button">${t("r4w")}</button>
-                    <button class="${state.chartRange === "3m" ? "is-active" : ""}" data-crange="3m" type="button">${t("r3m")}</button>
-                    <button class="${state.chartRange === "all" ? "is-active" : ""}" data-crange="all" type="button">${t("rall")}</button>
+                    <button class="${state.chartRange === "3m" ? "is-active" : ""}" data-crange="3m" type="button">${t("r3m")}${!hasProAccess() ? " 🔒" : ""}</button>
+                    <button class="${state.chartRange === "all" ? "is-active" : ""}" data-crange="all" type="button">${t("rall")}${!hasProAccess() ? " 🔒" : ""}</button>
                   </div>
                   ${isW ? `<button class="text-link-btn" id="openTargetWeightBtn" type="button" style="font-size:13px">${t("goalLbl")}: ${state.targetWeightKg != null ? fmtW(state.targetWeightKg) : t("ob_field_set")} ›</button>` : `<span style="font-size:12px;color:var(--muted)">${t("fasting")}</span>`}
                 </div>
@@ -13792,7 +13903,7 @@
               </div>
               <div class="summary-col">
                 <div class="summary-val">${!isNaN(doseDiffKg) ? ((doseDiffKg > 0 ? "+" : "") + (state.usUnits ? (doseDiffKg * 2.20462).toFixed(1) + " lbs" : doseDiffKg.toFixed(1) + " " + wu())) : "—"}</div>
-                <div class="summary-lbl">${curDose ? tf("on_dose", ld(curDose), state.weightDates[doseStartIdx] || t("start_lbl")) : t("on_current_dose")}</div>
+                <div class="summary-lbl">${curDose ? escHtml(tf("on_dose", ld(curDose), state.weightDates[doseStartIdx] || t("start_lbl"))) : t("on_current_dose")}</div>
               </div>
             </div>
           </div>`;
@@ -14618,6 +14729,7 @@
 
       function renderLog() {
         const medsOnly = isMedsOnly();
+        if (journalViewMode === "calendar" && !hasProAccess()) journalViewMode = "list";
         const isCalMode = journalViewMode === "calendar";
         const activeFilter = (medsOnly && state.logFilter === "metric") ? "all" : state.logFilter;
         const drLog = state.drugs[state.drugIdx];
@@ -14628,7 +14740,7 @@
         const modeSegHtml = `
           <div class="seg journal-mode-seg" role="tablist" aria-label="${escHtml(t("logTitle"))}">
             <button class="${!isCalMode ? "is-active" : ""}" data-jmode="list" type="button" role="tab" aria-selected="${!isCalMode ? "true" : "false"}">${escHtml(t("journal_mode_list"))}</button>
-            <button class="${isCalMode ? "is-active" : ""}" data-jmode="calendar" type="button" role="tab" aria-selected="${isCalMode ? "true" : "false"}">${escHtml(t("journal_mode_calendar"))}</button>
+            <button class="${isCalMode ? "is-active" : ""}" data-jmode="calendar" type="button" role="tab" aria-selected="${isCalMode ? "true" : "false"}">${escHtml(t("journal_mode_calendar"))}${!hasProAccess() ? " 🔒" : ""}</button>
           </div>`;
 
         if (isCalMode) {
@@ -14731,9 +14843,9 @@
         // Rotation summary strip when viewing Shots
         const recentSites = state.journal.filter((j) => j.kind === "shot" && j.site).map((j) => j.site).slice(0, 3);
         const rotHtml = activeFilter === "shot" && recentSites.length
-          ? `<div class="rot-strip"><strong style="color:var(--ink)">${t("rotation")}</strong> ${recentSites.join(" ← ")}</div>`
+          ? `<div class="rot-strip"><strong style="color:var(--ink)">${t("rotation")}</strong> ${escHtml(recentSites.join(" ← "))}</div>`
           : (activeFilter === "sym" && items.length
-            ? `<div class="rot-strip"><strong style="color:var(--ink)">${t("summary")}</strong> ${tf("records_n", items.length, journalItemTitle(items[0]))}</div>`
+            ? `<div class="rot-strip"><strong style="color:var(--ink)">${t("summary")}</strong> ${escHtml(tf("records_n", items.length, journalItemTitle(items[0])))}</div>`
             : "");
 
         return `
@@ -15140,9 +15252,9 @@
           bodyEl.innerHTML = `
             <div class="sheet-date-pill">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span>${remindDateFmt}, 10:00 · ${dr.name} ${drugDose(dr)}</span>
+              <span>${escHtml(remindDateFmt)}, 10:00 · ${escHtml(dr.name)} ${escHtml(drugDose(dr))}</span>
             </div>
-            <p class="sheet-desc">${tf("refill_sheet_body", dr.name, endDateFmt, remindDateFmt)}</p>
+            <p class="sheet-desc">${escHtml(tf("refill_sheet_body", dr.name, endDateFmt, remindDateFmt))}</p>
             <button class="primary-btn" id="refillIcsBtn" type="button" style="margin-top:0">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               <span>${t("refill_add_ics")}</span>
@@ -15464,7 +15576,7 @@
               `)}
               ${diff.changed && !isMultiMedsVisit ? `
                 <div class="vs-diff-bar" id="vsDiffBar">
-                  <span>${diffText}</span>
+                  <span>${escHtml(diffText)}</span>
                   <button class="vs-revert-btn" id="vsRevertDraftBtn" type="button">${t("visit_revert")}</button>
                 </div>
               ` : ""}
@@ -15489,7 +15601,7 @@
             </div>
           </div>
           <div class="vs-foot">
-            <button class="primary-btn" id="vsSaveBtn" type="button" style="margin-top:0">${saveBtnLabel}</button>
+            <button class="primary-btn" id="vsSaveBtn" type="button" style="margin-top:0">${escHtml(saveBtnLabel)}</button>
             <button class="secondary-btn" id="vsCalendarBtn" type="button" style="margin-top:0" ${d.date ? "" : "hidden"}>${calSvg}<span>${t("visit_add_calendar")}</span></button>
           </div>`;
       }
@@ -15791,7 +15903,7 @@
           activeMedCardHtml = `
             <div class="card" id="careShortCourseCard">
               <div class="card-head">
-                <div class="card-title care-title-lead">${renderGlassIcon(dr.isPill ? "pill" : "shot", 32)}<span>${escHtml(dr.name)} · <span class="nowrap-dose">${drugDose(dr)}</span></span></div>
+                <div class="card-title care-title-lead">${renderGlassIcon(dr.isPill ? "pill" : "shot", 32)}<span>${escHtml(dr.name)} · <span class="nowrap-dose">${escHtml(drugDose(dr))}</span></span></div>
                 <span class="badge" style="background:${info.isCompleted ? "rgba(88,181,138,0.16)" : "rgba(91,155,213,0.14)"};color:${info.isCompleted ? colSoftGreen : colSoftAccent}">
                   ${escHtml(badgeTxt)}
                 </span>
@@ -15834,7 +15946,7 @@
           activeMedCardHtml = `
             <div class="card" id="careOngoingPillCard">
               <div class="card-head">
-                <div class="card-title care-title-lead">${renderGlassIcon("pack", 32)}<span>${t("pack")} · <span class="nowrap-dose">${escHtml(dr.name)} · ${drugDose(dr)}</span></span></div>
+                <div class="card-title care-title-lead">${renderGlassIcon("pack", 32)}<span>${t("pack")} · <span class="nowrap-dose">${escHtml(dr.name)} · ${escHtml(drugDose(dr))}</span></span></div>
                 <span class="badge" style="background:${needRefill ? "var(--red-soft)" : "var(--green-soft)"};color:${needRefill ? "var(--red)" : "var(--green)"}">
                   ${needRefill ? t("time_refill") : tf("until_date", endDateFmt)}
                 </span>
@@ -15851,11 +15963,11 @@
                 <div class="titration-wrap">
                   <div class="titration-head">
                     <span>${t("titration")}</span>
-                    <span id="titrationNowLbl" class="nowrap-dose" style="color:var(--accent)">${tf("now", drugDose(dr))}</span>
+                    <span id="titrationNowLbl" class="nowrap-dose" style="color:var(--accent)">${escHtml(tf("now", drugDose(dr)))}</span>
                   </div>
                   <div class="titration-note">${t("titration_note_pill")}</div>
                   <div class="titration-steps" id="titrationSteps">
-                    ${stepsList.map((st, idx) => `<button type="button" class="t-step nowrap-dose ${idx === curStepIdx ? "is-now" : ""}" data-titration-step="${idx}" data-titration-raw="${st.raw}" data-step-label="${st.label}" aria-pressed="${idx === curStepIdx ? "true" : "false"}">${st.label}</button>`).join("")}
+                    ${stepsList.map((st, idx) => `<button type="button" class="t-step nowrap-dose ${idx === curStepIdx ? "is-now" : ""}" data-titration-step="${idx}" data-titration-raw="${escHtml(st.raw)}" data-step-label="${escHtml(st.label)}" aria-pressed="${idx === curStepIdx ? "true" : "false"}">${escHtml(st.label)}</button>`).join("")}
                   </div>
                 </div>` : ""}
               <div class="pen-actions no-print">
@@ -15874,7 +15986,7 @@
           activeMedCardHtml = `
             <div class="card" id="careOngoingShotCard">
               <div class="card-head">
-                <div class="card-title care-title-lead">${renderGlassIcon("shot", 32)}<span>${t("pen")} · <span class="nowrap-dose">${escHtml(dr.name)} · ${drugDose(dr)}</span></span></div>
+                <div class="card-title care-title-lead">${renderGlassIcon("shot", 32)}<span>${t("pen")} · <span class="nowrap-dose">${escHtml(dr.name)} · ${escHtml(drugDose(dr))}</span></span></div>
                 <span class="badge" style="background:${needRefill ? "var(--red-soft)" : "var(--green-soft)"};color:${needRefill ? "var(--red)" : "var(--green)"}">
                   ${needRefill ? t("time_refill") : tf("until_date", endDateFmt)}
                 </span>
@@ -15891,11 +16003,11 @@
                 <div class="titration-wrap">
                   <div class="titration-head">
                     <span>${t("titration")}</span>
-                    <span id="titrationNowLbl" class="nowrap-dose" style="color:var(--accent)">${tf("now", drugDose(dr))}</span>
+                    <span id="titrationNowLbl" class="nowrap-dose" style="color:var(--accent)">${escHtml(tf("now", drugDose(dr)))}</span>
                   </div>
                   <div class="titration-note">${t("titration_note")}</div>
                   <div class="titration-steps" id="titrationSteps">
-                    ${stepsList.map((st, idx) => `<button type="button" class="t-step nowrap-dose ${idx === curStepIdx ? "is-now" : ""}" data-titration-step="${idx}" data-titration-raw="${st.raw}" data-step-label="${st.label}" aria-pressed="${idx === curStepIdx ? "true" : "false"}">${st.label}</button>`).join("")}
+                    ${stepsList.map((st, idx) => `<button type="button" class="t-step nowrap-dose ${idx === curStepIdx ? "is-now" : ""}" data-titration-step="${idx}" data-titration-raw="${escHtml(st.raw)}" data-step-label="${escHtml(st.label)}" aria-pressed="${idx === curStepIdx ? "true" : "false"}">${escHtml(st.label)}</button>`).join("")}
                   </div>
                 </div>` : ""}
               <div class="pen-actions no-print">
@@ -15929,7 +16041,7 @@
                 <div class="ch-row" data-course-hist-id="${escHtml(h.id)}">
                   ${renderGlassIcon(h.isPill ? "pill" : "shot", 34)}
                   <div class="ch-main">
-                    <div class="ch-title">${escHtml(h.name)} · <span class="nowrap-dose">${ld(h.dose)}</span></div>
+                    <div class="ch-title">${escHtml(h.name)} · <span class="nowrap-dose">${escHtml(ld(h.dose))}</span></div>
                     <div class="ch-sub">${escHtml(metaLine)}</div>
                   </div>
                   <div class="ch-actions">
@@ -15951,7 +16063,7 @@
               <div class="bento-tile">
                 <span class="bento-lbl">${t("care_bento_slots_done")}</span>
                 <span class="bento-val">${isShortCourse ? escHtml(tf("trends_of_n", scMetrics.completedDoses, scMetrics.totalPlannedDoses)) : state.journal.filter((j) => j.kind === "shot").length}</span>
-                <span class="bento-sub" id="careBentoDose">${escHtml(dr.name)} · ${drugDose(dr)}</span>
+                <span class="bento-sub" id="careBentoDose">${escHtml(dr.name)} · ${escHtml(drugDose(dr))}</span>
               </div>
               <div class="bento-tile">
                 <span class="bento-lbl">${t("care_bento_scheme")}</span>
@@ -15985,12 +16097,12 @@
                 <div class="bento-tile">
                   <span class="bento-lbl">${t("care_bento_scheme")}</span>
                   <span class="bento-val" style="font-size:15px">${careTpd > 1 ? escHtml(tf("times_short_day", careTpd)) : escHtml(drugType(dr))}</span>
-                  <span class="bento-sub" id="careBentoDose">${escHtml(dr.name)} · ${drugDose(dr)}</span>
+                  <span class="bento-sub" id="careBentoDose">${escHtml(dr.name)} · ${escHtml(drugDose(dr))}</span>
                 </div>`}
                 <div class="bento-tile">
                   <span class="bento-lbl">${t("adherence")}</span>
                   <span class="bento-val" style="color:${colSoftGreen}">${adhCareVal}</span>
-                  <span class="bento-sub">${state.todaySymptoms.length ? symLabel(state.todaySymptoms[0]) : t("no_complaints")}</span>
+                  <span class="bento-sub">${state.todaySymptoms.length ? escHtml(symLabel(state.todaySymptoms[0])) : t("no_complaints")}</span>
                 </div>
               </div>`
             : `<div class="bento-2x2">
@@ -16003,7 +16115,7 @@
               <div class="bento-tile">
                 <span class="bento-lbl">${t("avg_pace")}</span>
                 <span class="bento-val">${paceStr}</span>
-                <span class="bento-sub" id="careBentoDose">${escHtml(dr.name)} · ${drugDose(dr)}</span>
+                <span class="bento-sub" id="careBentoDose">${escHtml(dr.name)} · ${escHtml(drugDose(dr))}</span>
               </div>` : `
               <div class="bento-tile">
                 <span class="bento-lbl">${t("sugar_fasting")}</span>
@@ -16013,7 +16125,7 @@
               <div class="bento-tile">
                 <span class="bento-lbl">${t("care_bento_scheme")}</span>
                 <span class="bento-val" style="font-size:15px">${escHtml(dr.name)}</span>
-                <span class="bento-sub" id="careBentoDose">${drugDose(dr)}</span>
+                <span class="bento-sub" id="careBentoDose">${escHtml(drugDose(dr))}</span>
               </div>`}
               ${hasBP() ? `
               <div class="bento-tile">
@@ -16039,7 +16151,7 @@
               <div class="bento-tile">
                 <span class="bento-lbl">${t("adherence")}</span>
                 <span class="bento-val">${adhCareVal}</span>
-                <span class="bento-sub">${state.todaySymptoms.length ? symLabel(state.todaySymptoms[0]) : t("no_complaints")}</span>
+                <span class="bento-sub">${state.todaySymptoms.length ? escHtml(symLabel(state.todaySymptoms[0])) : t("no_complaints")}</span>
               </div>
             </div>`);
 
@@ -16059,20 +16171,20 @@
                 <button class="care-am-row${d.isPaused ? " is-paused-row" : ""}" data-care-active-idx="${idx}" type="button">
                   ${renderDrugGlassIcon(d, 38)}
                   <div class="care-am-main">
-                    <div class="care-am-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${drugDose(d)}</span>` : ""}</div>
+                    <div class="care-am-title">${escHtml(d.name)}${drugDose(d) ? ` · <span class="nowrap-dose">${escHtml(drugDose(d))}</span>` : ""}</div>
                     <div class="care-am-sub">${subHtml}</div>
                   </div>
                   <span class="care-am-chev" aria-hidden="true">›</span>
                 </button>`;
             }).join("")}
             <button class="care-am-add-row" data-add-active-drug="1" type="button">
-              <span>${escHtml(t("care_add_med"))}</span>
+              <span>${escHtml(t("care_add_med"))}${!hasProAccess() ? " 🔒" : ""}</span>
               <span class="care-am-chev" aria-hidden="true">›</span>
             </button>
           </div>` : `
           <div class="ios-group care-am-group no-print" style="margin-top:-2px">
             <button class="care-am-add-row" data-add-active-drug="1" type="button">
-              <span>${escHtml(t("care_add_med"))}</span>
+              <span>${escHtml(t("care_add_med"))}${!hasProAccess() ? " 🔒" : ""}</span>
               <span class="care-am-chev" aria-hidden="true">›</span>
             </button>
           </div>`;
@@ -16108,7 +16220,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
                 ${t("share")}
               </button>
-              <button class="primary-btn" id="printBtn" type="button" style="margin-top:0;height:44px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>${t("open_pdf")}</button>
+              <button class="primary-btn" id="printBtn" type="button" style="margin-top:0;height:44px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>${t("open_pdf")}${!hasProAccess() ? " 🔒" : ""}</button>
 
             </div>
           </div>
@@ -16763,6 +16875,9 @@
       function finishOnboardingToMain(opts = {}) {
         stopObLoader();
         state.onboarded = true;
+        if (!state.trialStartedAt || !isFinite(Number(state.trialStartedAt))) {
+          state.trialStartedAt = Date.now();
+        }
         state.tab = "today";
         render();
         if (opts.openPro && !state.isPro) {
@@ -17175,7 +17290,7 @@
                         return `<button class="chip ${isCur ? "is-active-soft" : ""}" data-ob-dose-raw="${raw}" type="button">${fmtDoseVal(dv, catDef.unit)}</button>`;
                       }).join("");
                     }
-                    return state.drugs.map((d, idx) => d.name === curDr.name ? `<button class="chip ${idx === focusIdx ? "is-active-soft" : ""}" data-ob-dose="${idx}" type="button">${ld(d.dose)}</button>` : "").join("");
+                    return state.drugs.map((d, idx) => d.name === curDr.name ? `<button class="chip ${idx === focusIdx ? "is-active-soft" : ""}" data-ob-dose="${idx}" type="button">${escHtml(ld(d.dose))}</button>` : "").join("");
                   })()}
                 </div>
 
@@ -17250,7 +17365,7 @@
                 <div class="ob-white-card" style="margin-bottom:0">
                   <div class="ob-last-shot-head">
                     <span class="ob-last-shot-lbl">${t(isPill ? "ob_last_pill_when" : "ob_last_shot_when")}</span>
-                    <span class="ob-dose-pill">${escHtml(dr.name)} · ${drugDose(dr)}</span>
+                    <span class="ob-dose-pill">${escHtml(dr.name)} · ${escHtml(drugDose(dr))}</span>
                   </div>
                   <div class="ob-date-chips">
                     <button class="ob-date-chip ${shotMode === "today" ? "is-active" : ""}" data-ob-shot-date="today" type="button">${t("todayTitle")}</button>
@@ -17713,7 +17828,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v97";
+      const APP_VERSION = "v98";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -17723,6 +17838,7 @@
         const backBtn = $("#settingsBackBtn");
         if (!body) return;
 
+        if (state.settingsSub === "norms" && !hasProAccess()) state.settingsSub = null;
         const sub = state.settingsSub;
         const chevSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
         const rightChev = `<span style="opacity:.45;font-size:17px;line-height:1">›</span>`;
@@ -17789,7 +17905,7 @@
                 <span class="set-val">${unitName} ${rightChev}</span>
               </button>
               <button class="set-row" data-set-sub="norms" type="button" id="setNormsRow">
-                <span class="set-row-lead">${renderGlassIcon("sliders", 30)}<span>${escHtml(t("settings_norms_lbl"))}</span></span>
+                <span class="set-row-lead">${renderGlassIcon("sliders", 30)}<span>${escHtml(t("settings_norms_lbl"))}${!hasProAccess() ? " 🔒" : ""}</span></span>
                 <span class="set-val">${(() => { const n = getNorms(); return `${n.bpMinSys}–${n.bpMaxSys}/${n.bpMinDia}–${n.bpMaxDia}`; })()} ${rightChev}</span>
               </button>
               <div class="set-row" style="cursor:default">
@@ -17802,7 +17918,7 @@
               </div>
               ${state.remindEnabled ? `<div style="padding:2px 16px 14px">${reminderTimeUI()}</div>` : ""}
               <button class="set-row" id="addCalendarBtn" type="button">
-                <span class="set-row-lead">${renderGlassIcon("calendar", 30)}<span style="color:var(--accent-text);font-weight:600">${escHtml(t("add_calendar_ics"))}</span></span>
+                <span class="set-row-lead">${renderGlassIcon("calendar", 30)}<span style="color:var(--accent-text);font-weight:600">${escHtml(t("add_calendar_ics"))}${!hasProAccess() ? " 🔒" : ""}</span></span>
                 <span class="set-val">${rightChev}</span>
               </button>
               <button class="set-row" data-set-sub="lang" type="button">
@@ -18014,7 +18130,7 @@
                   <button class="ios-switch" id="setProPreviewBtn" type="button" role="switch" aria-checked="${state.proPreviewMode ? "true" : "false"}" aria-label="Pro Preview"></button>
                 </div>` : ""}
               <button class="set-row" id="exportCsvBtn" type="button">
-                <span class="set-row-lead">${renderGlassIcon("chart", 28)}<span>${t("export_csv")}</span></span>
+                <span class="set-row-lead">${renderGlassIcon("chart", 28)}<span>${t("export_csv")}${!hasProAccess() ? " 🔒" : ""}</span></span>
                 <span class="set-val">${rightChev}</span>
               </button>
               <button class="set-row" id="exportJsonBtn" type="button">
@@ -20352,6 +20468,13 @@
       // ---- v86: Hidden Developer Demo Mode (5-tap on version or ?demo=combo|bp) ----
       function openDevDemoModal() {
         const m = $("#devDemoModal");
+        const tt = $("#devTrialToggleTitle");
+        const ts = $("#devTrialToggleSub");
+        const expired = !hasProAccess() && !state.isPro;
+        if (tt) tt.textContent = expired ? "Вернуть 30-дневный триал" : "Симулировать День 35 (триал истёк)";
+        if (ts) ts.textContent = expired
+          ? "Восстанавливает активный 30-дневный триал и снимает замки"
+          : `Сейчас доступ: ${state.isPro ? "Pro" : `триал (${getTrialDaysLeft()} дн.)`} · включает Soft Paywall`;
         if (m) m.hidden = false;
       }
 
@@ -20395,7 +20518,7 @@
         state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = ""; state.targetWeightKg = null;
         state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
         state.protein = 0; state.fiber = 0; state.water = 0;
-        state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPreviewMode = false;
+        state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.proPreviewMode = false;
         state.modules = { weight: false, glucose: false, bp: false };
         state.obMedsOnly = false;
         state.onboarded = false;
@@ -20459,6 +20582,10 @@
         state.feelNotesByDay = {};
         state.coursePaused = false;
         state.onboarded = true;
+        state.trialStartedAt = Date.now();
+        state.isPro = false;
+        state.proExpiresAt = null;
+        state.proPreviewMode = false;
         state.tourDone = true;
         state.tabToursDone = { today: true, chart: true, log: true, care: true, settings: true };
         closeSpotlightTour(false);
@@ -21433,7 +21560,7 @@
           state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = ""; state.targetWeightKg = null;
           state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
           state.protein = 0; state.fiber = 0; state.water = 0;
-          state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPreviewMode = false;
+          state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.proPreviewMode = false;
           state.modules = { weight: false, glucose: false, bp: false };
           state.obMedsOnly = false;
           syncGoalModeFromModules();
@@ -21600,7 +21727,10 @@
         const cm = e.target.closest("[data-cmode]");
         if (cm) { state.chartMode = cm.dataset.cmode; state.chartSelectedIdx = null; state.bpSelectedIdx = null; render(); return; }
         const bpr = e.target.closest("[data-bprange]");
-        if (bpr) { state.bpRange = bpr.dataset.bprange; state.bpSelectedIdx = null; saveState(); render(); return; }
+        if (bpr) {
+          if (bpr.dataset.bprange !== "7d" && bpr.dataset.bprange !== "14d" && !requirePro()) return;
+          state.bpRange = bpr.dataset.bprange; state.bpSelectedIdx = null; saveState(); render(); return;
+        }
         const bpBar = e.target.closest("[data-bp-bar-idx]");
         if (bpBar) {
           const bIdx = Number(bpBar.dataset.bpBarIdx);
@@ -21609,9 +21739,7 @@
         }
         const cr = e.target.closest("[data-crange]");
         if (cr) {
-          if (state.proPreviewMode && !state.isPro && cr.dataset.crange !== "4w") {
-            openProModal(); return;
-          }
+          if (cr.dataset.crange !== "4w" && !requirePro()) return;
           state.chartRange = cr.dataset.crange; state.chartSelectedIdx = null; render(); return;
         }
         if (e.target.closest("#openTargetWeightBtn")) {
@@ -21892,7 +22020,8 @@
               const targetDr = resolveDrugForJournalEntry(targetEntry) || dr;
               const doseInpEl = $("#shotEditDoseInp");
               const timeInpEl = $("#shotEditTimeInp");
-              const nextDoseRaw = (doseInpEl && doseInpEl.value.trim()) ? doseInpEl.value.trim() : (targetEntry.doseRaw || targetDr.dose || "");
+              const cleanShotDose = doseInpEl ? doseInpEl.value.replace(/[<>"']/g, "").trim().slice(0, 24) : "";
+              const nextDoseRaw = cleanShotDose || (targetEntry.doseRaw || targetDr.dose || "");
               const nextTime = (timeInpEl && /^\d{2}:\d{2}$/.test(timeInpEl.value)) ? timeInpEl.value : (targetEntry.time || getNowHm());
               targetEntry.site = siteName(site);
               targetEntry.siteIdx = cur;
@@ -22098,6 +22227,7 @@
           return;
         }
         if (e.target.closest("[data-add-active-drug]")) {
+          if (getActiveDrugIdxs().length >= 1 && !requirePro()) return;
           editingDrugIdx = null;
           drugModalMode = "add";
           state.customMode = false;
@@ -22309,7 +22439,7 @@
           if (nameInp) nameInp.classList.remove("is-error");
           if (nameErr) nameErr.hidden = true;
           const nm = rawNm;
-          const rawDoseIn = ($("#customDoseInp").value || "").trim();
+          const rawDoseIn = ($("#customDoseInp").value || "").replace(/[<>"']/g, "").trim().slice(0, 24);
           const chosenUnit = state.customDoseUnit || "mg";
           const unitTxt = chosenUnit === "mcg" ? t("unit_mcg") : (chosenUnit === "tab" ? t("unit_tab") : mgUnit());
           let ds = rawDoseIn || ("1 " + unitTxt);
@@ -22493,6 +22623,7 @@
         const jModeBtn = e.target.closest("[data-jmode]");
         if (jModeBtn) {
           const nextMode = jModeBtn.dataset.jmode === "calendar" ? "calendar" : "list";
+          if (nextMode === "calendar" && !requirePro()) return;
           if (journalViewMode !== nextMode) {
             journalViewMode = nextMode;
             if (nextMode === "calendar") {
@@ -22664,7 +22795,12 @@
           return;
         }
         const setSub = e.target.closest("[data-set-sub]");
-        if (setSub) { state.settingsSub = setSub.dataset.setSub; renderSettings(); return; }
+        if (setSub) {
+          if (setSub.dataset.setSub === "norms" && !requirePro()) return;
+          state.settingsSub = setSub.dataset.setSub;
+          renderSettings();
+          return;
+        }
         if (e.target.closest("#saveNormsBtn")) {
           const pNum = (id, fb) => {
             const v = parseFloat(String($(id)?.value || "").replace(",", "."));
@@ -22732,7 +22868,12 @@
           showToast(t("billing_err_unknown"));
           return;
         }
-        if (e.target.id === "restoreProBtn") { if (webBillingEnabled()) { restoreProFromCrypto(false); return; } showToast(t("toast_purchases")); return; }
+        if (e.target.id === "restoreProBtn") {
+          if (billingEnabled()) { restoreProFromTelegram(false); return; }
+          if (webBillingEnabled()) { restoreProFromCrypto(false); return; }
+          showToast(t("toast_purchases"));
+          return;
+        }
         const sl = e.target.closest("[data-set-lang]");
         if (sl) { state.lang = sl.dataset.setLang; showToast(tf("toast_lang", I18N[state.lang].code)); render(); return; }
         if (e.target.closest("#settingsVersionBtn")) {
@@ -22752,6 +22893,30 @@
         const devPresetBtn = e.target.closest("[data-dev-preset]");
         if (devPresetBtn) {
           applyDevDemoPreset(devPresetBtn.dataset.devPreset);
+          return;
+        }
+        if (e.target.closest("[data-dev-trial-toggle]")) {
+          const expired = !hasProAccess() && !state.isPro;
+          if (expired) {
+            state.trialStartedAt = Date.now();
+            state.proPreviewMode = false;
+            state.isPro = false;
+            saveState();
+            closeDevDemoModal();
+            render();
+            if (!$("#settingsScreen")?.hidden) renderSettings();
+            showToast("Триал восстановлен (30 дн.)", null, { bottom: true });
+          } else {
+            state.trialStartedAt = Date.now() - 35 * 86400000;
+            state.isPro = false;
+            state.proExpiresAt = null;
+            state.proPreviewMode = false;
+            saveState();
+            closeDevDemoModal();
+            render();
+            if (!$("#settingsScreen")?.hidden) renderSettings();
+            showToast("День 35: триал истёк (Soft Paywall активен)", null, { bottom: true });
+          }
           return;
         }
         if (e.target.closest("[data-dev-reset]")) {
@@ -22828,7 +22993,7 @@
           return;
         }
         if (e.target.closest("#exportCsvBtn")) {
-          if (state.proPreviewMode && !state.isPro) { openProModal(); return; }
+          if (!requirePro()) return;
           const cols = ["Date"];
           if (hasWeight()) cols.push("Weight_kg");
           if (hasGlucose()) cols.push("Glucose_mmol");
@@ -22903,7 +23068,7 @@
           if (obScroll) obScroll.scrollTop = 0;
           return;
         }
-        if (e.target.closest("#addCalendarBtn")) { addReminderToCalendar(); return; }
+        if (e.target.closest("#addCalendarBtn")) { if (!requirePro()) return; addReminderToCalendar(); return; }
         if (e.target.closest("#exportJsonBtn") || e.target.closest("#backupNudgeBtn")) { exportJson(); return; }
         if (e.target.closest("#importJsonBtn")) { $("#importJsonFile").click(); return; }
         const titBtn = e.target.closest("[data-titration-step]");
@@ -22938,6 +23103,7 @@
           return;
         }
         if (e.target.closest("#refillIcsBtn")) {
+          if (!requirePro()) return;
           handleRefillAddToCalendar();
           $("#refillModal").hidden = true;
           return;
@@ -22952,7 +23118,7 @@
           return;
         }
         if (e.target.closest("#printBtn")) {
-          if (state.proPreviewMode && !state.isPro) { openProModal(); return; }
+          if (!requirePro()) return;
           renderPdfPreview();
           $("#pdfPreviewModal").hidden = false;
           document.body.classList.add("pdf-modal-open");
@@ -23656,17 +23822,109 @@
         if (e.target && e.target.id === "importJsonFile") {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
+          if (f.size > 5 * 1024 * 1024) {
+            showSteadyError("backup", { onPrimary: () => { closeSteadyError(); const inp = document.querySelector("#importJsonFile"); if (inp) inp.click(); } });
+            e.target.value = "";
+            return;
+          }
           const reader = new FileReader();
           reader.onload = () => {
             try {
-              const parsed = JSON.parse(reader.result);
-              Object.assign(state, parsed);
+              const rawStr = String(reader.result || "");
+              if (!rawStr || rawStr.length > 5 * 1024 * 1024) throw new Error("Backup too large");
+              const parsed = JSON.parse(rawStr);
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                throw new Error("Invalid backup root");
+              }
+              const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+              const FORBIDDEN_STATE_KEYS = new Set(["__proto__", "constructor", "prototype", "isPro", "proExpiresAt", "proPlan", "trialStartedAt", "proPreviewMode"]);
+              const ALLOWED_STATE_KEYS = new Set(Object.keys(DEFAULT_STATE).filter((k) => !FORBIDDEN_STATE_KEYS.has(k)));
+              const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+              const stripUnsafeDeep = (val, depth = 0) => {
+                if (depth > 8 || val === null || typeof val !== "object") return val;
+                if (Array.isArray(val)) return val.map((item) => stripUnsafeDeep(item, depth + 1));
+                const clean = {};
+                Object.keys(val).forEach((k) => {
+                  if (UNSAFE_KEYS.has(k)) return;
+                  clean[k] = stripUnsafeDeep(val[k], depth + 1);
+                });
+                return clean;
+              };
+
+              const candidate = {};
+              let matchedCount = 0;
+              Object.keys(parsed).forEach((k) => {
+                if (!ALLOWED_STATE_KEYS.has(k)) return;
+                matchedCount += 1;
+                candidate[k] = stripUnsafeDeep(parsed[k]);
+              });
+              if (matchedCount === 0) throw new Error("No recognized Steady fields");
+
+              // Strict type & size validation before mutating state
+              const assertArray = (key, maxLen, itemCheck) => {
+                if (!Object.prototype.hasOwnProperty.call(candidate, key)) return;
+                const arr = candidate[key];
+                if (!Array.isArray(arr) || arr.length > maxLen) throw new Error("Invalid array: " + key);
+                if (itemCheck && !arr.every(itemCheck)) throw new Error("Invalid array item: " + key);
+              };
+              assertArray("drugs", 200, (d) => isPlainObj(d) && typeof d.name === "string");
+              if (candidate.drugs && candidate.drugs.length === 0) throw new Error("Empty drugs array");
+              assertArray("journal", 20000, (j) => isPlainObj(j));
+              assertArray("weightsKg", 10000, (n) => typeof n === "number" && isFinite(n));
+              assertArray("glucoseMmol", 10000, (n) => typeof n === "number" && isFinite(n));
+              assertArray("glucoseContexts", 10000, (s) => typeof s === "string");
+              assertArray("weightDates", 10000, (s) => typeof s === "string");
+              assertArray("pointDoses", 10000, (s) => typeof s === "string");
+              assertArray("bpLogs", 20000, (b) => isPlainObj(b) && typeof b.sys === "number" && typeof b.dia === "number");
+              assertArray("activeDrugIdxs", 200, (n) => typeof n === "number" && isFinite(n));
+              assertArray("activeDrugKeys", 200, (s) => typeof s === "string");
+              assertArray("shotDays", 14, (n) => typeof n === "number" && isFinite(n));
+              assertArray("todaySymptoms", 100, (s) => typeof s === "string");
+              assertArray("visitMemos", 100, (s) => typeof s === "string");
+              assertArray("reminderTimes", 24, (s) => typeof s === "string");
+              assertArray("courseHistory", 500, (c) => isPlainObj(c));
+              assertArray("customMeds", 200, (m) => isPlainObj(m));
+
+              if (Object.prototype.hasOwnProperty.call(candidate, "modules")) {
+                if (!isPlainObj(candidate.modules)) throw new Error("Invalid modules");
+                candidate.modules = {
+                  weight: !!candidate.modules.weight,
+                  glucose: !!candidate.modules.glucose,
+                  bp: !!candidate.modules.bp
+                };
+              }
+              if (Object.prototype.hasOwnProperty.call(candidate, "shotsByDay") && !isPlainObj(candidate.shotsByDay)) {
+                throw new Error("Invalid shotsByDay");
+              }
+              if (Object.prototype.hasOwnProperty.call(candidate, "feelNotesByDay") && !isPlainObj(candidate.feelNotesByDay)) {
+                throw new Error("Invalid feelNotesByDay");
+              }
+              if (Object.prototype.hasOwnProperty.call(candidate, "tabToursDone") && !isPlainObj(candidate.tabToursDone)) {
+                throw new Error("Invalid tabToursDone");
+              }
+              if (Object.prototype.hasOwnProperty.call(candidate, "norms") && candidate.norms !== null && !isPlainObj(candidate.norms)) {
+                throw new Error("Invalid norms");
+              }
+              if (Object.prototype.hasOwnProperty.call(candidate, "lang") && (typeof candidate.lang !== "string" || !I18N[candidate.lang])) {
+                delete candidate.lang;
+              }
+              if (Object.prototype.hasOwnProperty.call(candidate, "theme") && candidate.theme !== "light" && candidate.theme !== "dark") {
+                delete candidate.theme;
+              }
+
+              // Atomic apply only after full validation succeeds (billing/trial fields remain untouched)
+              Object.keys(candidate).forEach((k) => {
+                state[k] = candidate[k];
+              });
+              syncGoalModeFromModules();
               restoreActiveDrugsFromKeys();
               normalizeActiveDrugIdxs({ ensureHero: !!state.onboarded });
+              ensureValidChartMode();
               render();
               saveState();
               showToast(t("toast_import"));
             } catch (err) {
+              showToast(t("err_bak_a"), null, { bottom: true });
               showSteadyError("backup", { onPrimary: () => { closeSteadyError(); const inp = document.querySelector("#importJsonFile"); if (inp) inp.click(); } });
             }
           };
@@ -23760,9 +24018,14 @@
         }
       } catch (_) {}
       render();
-      restoreProFromTelegram();
-      restoreProFromCrypto(true);
-      if (/[?&]crypto_paid=1/.test(location.search)) {
+      if (billingEnabled()) restoreProFromTelegram(true);
+      let _hasPendingCrypto = false;
+      try { _hasPendingCrypto = !!localStorage.getItem("steady_pending_invoice_id"); } catch (_) {}
+      const _isCryptoPaidReturn = /[?&]crypto_paid=1/.test(location.search);
+      if (_hasPendingCrypto || _isCryptoPaidReturn) {
+        restoreProFromCrypto(true);
+      }
+      if (_isCryptoPaidReturn) {
         showToast(t("crypto_checking"));
         [3000, 8000].forEach((ms) => setTimeout(() => restoreProFromCrypto(true), ms));
       }
