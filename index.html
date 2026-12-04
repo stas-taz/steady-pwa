@@ -18331,7 +18331,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v103";
+      const APP_VERSION = "v105";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -20972,18 +20972,31 @@
           const jSheet = $("#journalActionSheet");
           if (jSheet && !jSheet.hidden) { closeJournalActionSheet(); return; }
           const devModal = $("#devDemoModal");
-          if (devModal && !devModal.hidden) {
-            closeDevDemoModal();
-            return;
-          }
+          if (devModal && !devModal.hidden) { closeDevDemoModal(); return; }
           const waveModal = $("#waveInfoModal");
-          if (waveModal && !waveModal.hidden) {
-            setWaveInfoOpen(false);
-            return;
-          }
+          if (waveModal && !waveModal.hidden) { setWaveInfoOpen(false); return; }
           const obSheet = $("#obMetricsSheet");
-          if (obSheet && !obSheet.hidden) {
-            closeObMetricsSheet();
+          if (obSheet && !obSheet.hidden) { closeObMetricsSheet(); return; }
+          const proM = $("#proModal");
+          if (proM && !proM.hidden) { closeProModal(); return; }
+          const feelM = $("#feelSheetModal");
+          if (feelM && !feelM.hidden) { closeFeelSheet(); return; }
+          const pdfM = $("#pdfPreviewModal");
+          if (pdfM && !pdfM.hidden) { pdfM.hidden = true; document.body.classList.remove("pdf-modal-open"); return; }
+          const simpleClosables = [
+            "#logModal", "#drugModal", "#shotModal", "#pillModal",
+            "#visitSheetModal", "#goalsModal", "#targetWeightModal",
+            "#noteModal", "#shareCardModal", "#newPenModal", "#refillModal",
+            "#noteReadModal", "#pastShotConfirmModal"
+          ];
+          for (const sel of simpleClosables) {
+            const m = $(sel);
+            if (m && !m.hidden) {
+              if (sel === "#shotModal") editingShotJournalIdx = null;
+              if (sel === "#drugModal") { state.customMode = false; editingDrugIdx = null; }
+              m.hidden = true;
+              return;
+            }
           }
         }
       });
@@ -21770,6 +21783,7 @@
         }
       });
 
+      let lastShotBtnSubmitAt = 0;
       document.addEventListener("click", (e) => {
         try { window.haptic && window.haptic(); } catch (err) {}
         if (e.target.closest("#topObBtn")) { state.onboarded = false; state.obStep = 0; render(); return; }
@@ -22577,6 +22591,11 @@
 
         if (e.target.closest("#shotBtn")) {
           if (isSelectedFutureDay()) return;
+          const _shotModalEl = $("#shotModal");
+          if (_shotModalEl && _shotModalEl.hidden) return;
+          const _nowSubmitTs = Date.now();
+          if (_nowSubmitTs - lastShotBtnSubmitAt < 650) return;
+          lastShotBtnSubmitAt = _nowSubmitTs;
           if (!state.shotsByDay) state.shotsByDay = {};
           const dr = state.drugs[state.drugIdx];
           const dKey = state.dayOfWeek;
