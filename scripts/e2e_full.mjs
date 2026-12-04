@@ -1219,12 +1219,16 @@ try {
   await evalJs(`document.querySelector("#settingsBackBtn")?.click()`);
   await wait(160);
 
-  // 3.4f: Theme Mode (Auto | Light | Dark) + live prefers-color-scheme emulation (no reload)
-  await click('[data-theme-mode="dark"]', 140);
-  const tDark = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
-  await click('[data-theme-mode="light"]', 140);
-  const tLight = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
-  await click('[data-theme-mode="auto"]', 140);
+  // 3.4f: Theme Mode row + #themeSheetModal (Auto | Light | Dark) + live prefers-color-scheme emulation (no reload)
+  await click("#openThemeSheetBtn", 160);
+  const sheetOpened = await evalJs(`!document.querySelector("#themeSheetModal")?.hidden && document.querySelectorAll("#themeSheetModal [data-theme-mode]").length === 3`);
+  await click('#themeSheetModal [data-theme-mode="dark"]', 160);
+  const tDark = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content"), closed: !!document.querySelector("#themeSheetModal")?.hidden, lbl: document.getElementById("setThemeModeVal")?.textContent?.trim() || "" })`);
+  await click("#openThemeSheetBtn", 140);
+  await click('#themeSheetModal [data-theme-mode="light"]', 160);
+  const tLight = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content"), lbl: document.getElementById("setThemeModeVal")?.textContent?.trim() || "" })`);
+  await click("#openThemeSheetBtn", 140);
+  await click('#themeSheetModal [data-theme-mode="auto"]', 160);
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
   await wait(160);
   const tAutoDark = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
@@ -1233,12 +1237,13 @@ try {
   const tAutoLight = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
   await send("Emulation.setEmulatedMedia", { features: [] });
   check(
-    "3.4f: Theme Mode (Auto | Light | Dark) & live prefers-color-scheme switching without reload",
-    tDark.dt === "dark" && tDark.meta === "#000000"
-      && tLight.dt === "light" && tLight.meta === "#F2F2F7"
+    "3.4f: Theme Mode sheet (#themeSheetModal: Auto | Light | Dark) & live prefers-color-scheme without reload",
+    sheetOpened
+      && tDark.dt === "dark" && tDark.meta === "#000000" && tDark.closed && /Тёмн/i.test(tDark.lbl)
+      && tLight.dt === "light" && tLight.meta === "#F2F2F7" && /Светл/i.test(tLight.lbl)
       && tAutoDark.dt === "dark" && tAutoDark.meta === "#000000"
       && tAutoLight.dt === "light" && tAutoLight.meta === "#F2F2F7",
-    JSON.stringify({ tDark, tLight, tAutoDark, tAutoLight })
+    JSON.stringify({ sheetOpened, tDark, tLight, tAutoDark, tAutoLight })
   );
 
   // 3.5 Day 35 Expired Trial — Soft Paywall across ALL 7 Pro gates + close with ×

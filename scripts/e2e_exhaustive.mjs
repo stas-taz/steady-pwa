@@ -793,6 +793,15 @@ try {
       }
     },
     {
+      name: "Оформление (#themeSheetModal)",
+      sel: "#themeSheetModal",
+      open: async () => {
+        await closeAllOverlays();
+        await click("[data-open-settings]", 120);
+        await click("#openThemeSheetBtn", 120);
+      }
+    },
+    {
       name: "Debug-меню (#devDemoModal)",
       sel: "#devDemoModal",
       open: async () => {
@@ -942,6 +951,7 @@ try {
     { id: "#drugModal",         open: async () => { await click('.tab[data-tab="care"]', 80); await click("[data-add-active-drug]", 100); } },
     { id: "#visitSheetModal",   open: async () => { await click('.tab[data-tab="care"]', 80); await click("#openVisitSheetBtn", 100); } },
     { id: "#reminderHelpModal", open: async () => { await click("[data-open-settings]", 100); await click("#settingsScreen [data-open-remind-help]", 100); } },
+    { id: "#themeSheetModal",   open: async () => { await click("[data-open-settings]", 100); await click("#openThemeSheetBtn", 100); } },
     { id: "#proModal",          open: async () => { await click("[data-open-settings]", 100); await click("#openProFromSettings", 120); } },
     { id: "#devDemoModal",      open: async () => { await click("[data-open-settings]", 100); for (let i = 0; i < 5; i++) await click("#settingsVersionBtn", 40); await wait(80); } },
     { id: "#shotModal",         open: async () => { await evalJs(`document.querySelector("#shotModal").hidden = false`); await wait(60); } },
