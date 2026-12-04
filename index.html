@@ -21142,6 +21142,7 @@
         state.tourDone = false;
         state.tabToursDone = { today: false, chart: false, log: false, care: false, settings: false };
         state.lastBackupAt = null;
+        state.norms = null;
         closeSpotlightTour(false);
         obFocusDrugIdx = null;
         drugModalMode = "replace";
@@ -22174,50 +22175,7 @@
           const fn = lastUndo; lastUndo = null; $("#toast").classList.remove("show"); fn(); return;
         }
         if (e.target.closest("#resetDemoBtn")) {
-          try {
-            Object.keys(localStorage).forEach((k) => {
-              if (/steady/i.test(k)) localStorage.removeItem(k);
-            });
-          } catch (_) {}
-          state.customMeds = [];
-          state.courseHistory = [];
-          state.bpLogs = [];
-          state.bpSelectedIdx = null;
-          state.chartSelectedIdx = null;
-          state.drugs = DEFAULT_DRUGS.map((d) => ({ ...d }));
-          state.drugIdx = 0;
-          state.activeDrugIdxs = [];
-          state.activeDrugKeys = [];
-          state.tourDone = false;
-          state.tabToursDone = { today: false, chart: false, log: false, care: false, settings: false };
-          closeSpotlightTour(false);
-          obFocusDrugIdx = null;
-          drugModalMode = "replace";
-          state.intervalDays = 7;
-          state.obCustomInterval = false;
-          state.reminderTime = "09:00";
-          state.reminderTimes = [];
-          state.coursePaused = false;
-          state.visitMemos = [];
-          state.visitNote = "";
-          state.nextVisitDate = "";
-          state.weightsKg = []; state.glucoseMmol = []; state.weightDates = []; state.pointDoses = [];
-          state.lastWeightYmd = ""; state.lastGlucoseYmd = ""; state.startedYmd = "";
-          state.obFirstShotDone = false; state.obLastShotMode = "today"; state.obLastShotDate = "";
-          state.obStartWeight = ""; state.obTargetWeight = ""; state.heightCm = ""; state.targetWeightKg = null;
-          state.journal = []; state.shotsByDay = {}; state.todaySymptoms = []; state.feelNotesByDay = {};
-          state.protein = 0; state.fiber = 0; state.water = 0;
-          state.penDosesLeft = 4; state.lastSiteIdx = 0; state.isPro = false; state.proPlan = null; state.proExpiresAt = null; state.trialStartedAt = null; state.testerVip = false; state.proPreviewMode = false;
-          state.modules = { weight: false, glucose: false, bp: false };
-          state.obMedsOnly = false;
-          syncGoalModeFromModules();
-          editingDrugIdx = null;
-          pillAdhSelectedYmd = null;
-          pillDoseSelectedYmd = null;
-          ensureDrugMatchesModules();
-          ensureValidChartMode();
-          render();
-          showToast(t("reset_data"));
+          resetAllDataToCleanOnboarding();
           return;
         }
         const splitTab = e.target.closest("[data-split-tab]");
