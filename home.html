@@ -209,7 +209,7 @@
 
     /* ============ HERO ============ */
     .hero {
-      padding: 58px 0 68px;
+      padding: 46px 0 64px;
       text-align: center;
       position: relative;
       background:
@@ -220,25 +220,6 @@
       background:
         radial-gradient(900px 440px at 50% 0%, rgba(10, 132, 255, 0.12), transparent 68%),
         var(--bg);
-    }
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-    .hero-kicker-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--med-green);
     }
     .hero h1 {
       margin: 0 auto;
@@ -256,20 +237,20 @@
       color: transparent;
     }
     .hero-lead {
-      margin: 18px auto 0;
-      max-width: 660px;
-      font-size: clamp(16px, 2vw, 19.5px);
-      line-height: 1.48;
+      margin: 16px auto 0;
+      max-width: 520px;
+      font-size: clamp(16px, 1.9vw, 19px);
+      line-height: 1.46;
       color: var(--muted);
       font-weight: 400;
     }
     .hero-ctas {
-      margin-top: 28px;
+      margin-top: 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 11px;
+      gap: 10px;
     }
     .btn-primary {
       display: inline-flex;
@@ -323,12 +304,32 @@
       user-select: none;
     }
     .appstore-badge svg { opacity: 0.8; flex-shrink: 0; }
-    .hero-ios-note {
-      margin: 12px auto 0;
-      max-width: 660px;
-      font-size: 13px;
-      line-height: 1.48;
+    .hero-footnote {
+      margin: 14px auto 0;
+      max-width: 560px;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: var(--muted);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .hero-footnote-ico {
+      opacity: 0.72;
+      flex-shrink: 0;
+      transform: translateY(-0.5px);
+    }
+    .hero-footnote-link {
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: opacity 150ms ease;
+    }
+    .hero-footnote-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     .ios-soon-chips {
       display: flex;
@@ -340,7 +341,7 @@
     }
     .ios-soon-chips.is-left {
       justify-content: flex-start;
-      margin: 8px 0 0;
+      margin: 4px 0 0;
     }
     .ios-soon-chip {
       display: inline-flex;
@@ -348,7 +349,7 @@
       gap: 5px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--surface);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--ink);
       font-size: 12px;
@@ -367,7 +368,7 @@
 
     /* ============ HERO DEVICE CAROUSEL (IPHONE DUO ↔ IPHONE PRO) ============ */
     .duo-section {
-      margin-top: 32px;
+      margin-top: 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1513,6 +1514,7 @@
     /* ============ SHARED SECTION STYLING ============ */
     .section {
       padding: 84px 0;
+      scroll-margin-top: 56px;
     }
     .section-alt {
       background: var(--bg-alt);
@@ -1872,6 +1874,43 @@
       align-items: flex-start;
       gap: 10px;
     }
+    .ios-soon-card {
+      max-width: 760px;
+      margin: 16px auto 0;
+      padding: 20px 24px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-margin-top: 72px;
+    }
+    .ios-soon-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ios-soon-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .ios-soon-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.52;
+      color: var(--muted);
+    }
 
     /* ============ HAIRLINE FAQ ============ */
     .faq-list {
@@ -1994,12 +2033,25 @@
       .container { padding: 0 18px; }
       .nav-links { display: none; }
       .nav-cta { padding: 0 11px; font-size: 12.5px; }
-      .hero { padding: 36px 0 52px; }
+      .hero { padding: 28px 0 48px; }
       .section { padding: 58px 0; }
       .cmp-table th, .cmp-table td { padding: 12px 12px; font-size: 13px; }
       .install-box { padding: 20px 18px; }
+      .ios-soon-card { padding: 18px; }
       .mod-card { padding: 20px; gap: 14px; }
       .cta-card { padding: 38px 20px; }
+    }
+    @media (max-width: 480px) {
+      .hero .hero-ctas { flex-wrap: nowrap; gap: 8px; }
+      .hero .hero-ctas .btn-primary,
+      .hero .hero-ctas .btn-secondary {
+        height: 44px;
+        padding: 0 13px;
+        font-size: 13px;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .hero .hero-ctas .btn-secondary svg { width: 14px; height: 14px; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -2032,10 +2084,6 @@
     <!-- HERO + APPLE DEVICE CAROUSEL -->
     <section class="hero">
       <div class="container">
-        <div class="hero-kicker">
-          <span class="hero-kicker-dot" aria-hidden="true"></span>
-          <span data-i18n="hero_kicker">100% On-Device · Offline PWA · 10 Languages</span>
-        </div>
         <h1 id="heroTitle"></h1>
         <p class="hero-lead" data-i18n="hero_lead"></p>
 
@@ -2045,17 +2093,12 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 4.6c.3-1.2-.8-2.1-1.9-1.6L2.9 10.1c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.2c.3 1 1.6 1.2 2.3.5l2.5-2.6 4.7 3.5c.9.7 2.2.2 2.4-.9l2.8-15.2ZM9.4 13.7l8.3-5.2c.3-.2.6.2.3.4l-6.8 6.4-.3 3.1-1.5-4.7Z"/></svg>
             <span data-i18n="cta_tg">Open in Telegram</span>
           </a>
-          <span class="appstore-badge" id="heroAppStoreBadge" role="note">
-            <svg width="15" height="18" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M13.54 10.62c-.02-2.16 1.76-3.2 1.84-3.25-1-1.47-2.57-1.67-3.13-1.69-1.33-.14-2.6.79-3.28.79-.67 0-1.72-.77-2.83-.75-1.45.02-2.79.85-3.54 2.15-1.51 2.62-.39 6.51 1.09 8.64.72 1.04 1.58 2.21 2.71 2.17 1.09-.04 1.5-.7 2.82-.7 1.31 0 1.68.7 2.83.68 1.17-.02 1.91-1.06 2.63-2.11.83-1.21 1.17-2.38 1.19-2.44-.03-.01-2.31-.89-2.33-3.49ZM11.39 4.24c.6-.73 1-1.74.89-2.74-.86.03-1.91.57-2.53 1.3-.55.64-1.03 1.67-.9 2.65.96.08 1.94-.49 2.54-1.21Z"/></svg>
-            <span data-i18n="appstore_badge">App Store · Coming Soon</span>
-          </span>
         </div>
-        <div class="hero-ios-note" data-i18n="appstore_note">Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors &amp; CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.</div>
-        <div class="ios-soon-chips" id="heroIosChips" aria-label="Upcoming iOS features">
-          <span class="ios-soon-chip" data-i18n="ios_chip_1">Apple Health &amp; Watch</span>
-          <span class="ios-soon-chip" data-i18n="ios_chip_2">Native iOS Alerts</span>
-          <span class="ios-soon-chip" data-i18n="ios_chip_3">Face ID</span>
-        </div>
+        <p class="hero-footnote">
+          <svg class="hero-footnote-ico" width="11" height="13" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M13.54 10.62c-.02-2.16 1.76-3.2 1.84-3.25-1-1.47-2.57-1.67-3.13-1.69-1.33-.14-2.6.79-3.28.79-.67 0-1.72-.77-2.83-.75-1.45.02-2.79.85-3.54 2.15-1.51 2.62-.39 6.51 1.09 8.64.72 1.04 1.58 2.21 2.71 2.17 1.09-.04 1.5-.7 2.82-.7 1.31 0 1.68.7 2.83.68 1.17-.02 1.91-1.06 2.63-2.11.83-1.21 1.17-2.38 1.19-2.44-.03-.01-2.31-.89-2.33-3.49ZM11.39 4.24c.6-.73 1-1.74.89-2.74-.86.03-1.91.57-2.53 1.3-.55.64-1.03 1.67-.9 2.65.96.08 1.94-.49 2.54-1.21Z"/></svg>
+          <span data-i18n="hero_ios_footnote">Native iOS app with Apple Health coming soon ·</span>
+          <a class="hero-footnote-link" href="#install" data-i18n="hero_ios_more">Learn more ↓</a>
+        </p>
 
         <!-- DEVICE CAROUSEL: SLIDE 1 (3D IPHONE DUO) ↔ SLIDE 2 (TITANIUM IPHONE PRO) -->
         <div class="duo-section">
@@ -2298,6 +2341,21 @@
           </div>
           <div id="installContent"></div>
         </div>
+
+        <div class="ios-soon-card" id="installIosSoon">
+          <div class="ios-soon-head">
+            <span class="ios-soon-badge">
+              <svg width="12" height="14" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M13.54 10.62c-.02-2.16 1.76-3.2 1.84-3.25-1-1.47-2.57-1.67-3.13-1.69-1.33-.14-2.6.79-3.28.79-.67 0-1.72-.77-2.83-.75-1.45.02-2.79.85-3.54 2.15-1.51 2.62-.39 6.51 1.09 8.64.72 1.04 1.58 2.21 2.71 2.17 1.09-.04 1.5-.7 2.82-.7 1.31 0 1.68.7 2.83.68 1.17-.02 1.91-1.06 2.63-2.11.83-1.21 1.17-2.38 1.19-2.44-.03-.01-2.31-.89-2.33-3.49ZM11.39 4.24c.6-.73 1-1.74.89-2.74-.86.03-1.91.57-2.53 1.3-.55.64-1.03 1.67-.9 2.65.96.08 1.94-.49 2.54-1.21Z"/></svg>
+              <span data-i18n="appstore_badge">App Store · Coming Soon</span>
+            </span>
+          </div>
+          <p class="ios-soon-desc" data-i18n="appstore_note">Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors &amp; CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.</p>
+          <div class="ios-soon-chips is-left" aria-label="Upcoming iOS features">
+            <span class="ios-soon-chip" data-i18n="ios_chip_1">Apple Health &amp; Watch</span>
+            <span class="ios-soon-chip" data-i18n="ios_chip_2">Native iOS Alerts</span>
+            <span class="ios-soon-chip" data-i18n="ios_chip_3">Face ID</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2412,12 +2470,13 @@
           nav_pricing: "Pricing",
           nav_faq: "FAQ",
           nav_open: "Open Steady",
-          hero_kicker: "100% On-Device · Offline PWA · 10 Languages",
           hero_h1_a: "Ozempic &amp; diabetes.",
           hero_h1_b: "Unfolded with clarity.",
-          hero_lead: "100% on-device without accounts or cloud. Multi-Meds (weekly GLP-1 + daily pills in 1 tap), Rhythm Ribbon calendar, custom target ranges, and 1-page doctor PDF offline.",
+          hero_lead: "Private tracker for weekly GLP-1, blood pressure, glucose & daily meds — with an offline 1-page doctor PDF.",
           cta_web: "Open Free Web App →",
           cta_tg: "Open in Telegram",
+          hero_ios_footnote: "Native iOS app with Apple Health coming soon ·",
+          hero_ios_more: "Learn more ↓",
           appstore_badge: "App Store · Coming Soon",
           appstore_note: "Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors & CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.",
           ios_chip_1: "Apple Health & Watch",
@@ -2481,8 +2540,7 @@
                 "Tap the <strong>Share</strong> button at the bottom of Safari.",
                 "Choose <strong>“Add to Home Screen”</strong> — Steady launches full-screen and works offline."
               ],
-              note: "Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors & CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.",
-              chips: ["Apple Health & Watch", "Native iOS Alerts", "Face ID"]
+              note: "Launches full-screen from your Home Screen with offline support and zero account setup."
             },
             android: {
               steps: [
@@ -2523,12 +2581,13 @@
           nav_pricing: "Цены",
           nav_faq: "FAQ",
           nav_open: "Открыть Steady",
-          hero_kicker: "100% на устройстве · Офлайн PWA · 10 языков",
           hero_h1_a: "Ozempic и диабет.",
           hero_h1_b: "На одном развороте.",
-          hero_lead: "100% на устройстве без аккаунтов и облака. Несколько препаратов сразу (укол GLP-1 + ежедневные таблетки в 1 тап), календарь «Лента ритма», личные целевые нормы и 1-страничный PDF врачу офлайн.",
+          hero_lead: "Приватный дневник для уколов GLP-1, давления, сахара и таблеток — с офлайн-PDF врачу за 10 секунд.",
           cta_web: "Открыть бесплатно →",
           cta_tg: "Открыть в Telegram",
+          hero_ios_footnote: "Нативное iOS-приложение с Apple Health — скоро ·",
+          hero_ios_more: "Подробнее ↓",
           appstore_badge: "Скоро в App Store",
           appstore_note: "Ведётся разработка нативной iOS-версии: появятся автоматическая синхронизация с Apple Health (Apple Watch, умные весы, тонометры и датчики глюкозы), нативные пуш-уведомления iOS и защита по Face ID. Вся ваша история перенесётся локальной резервной копией в один тап.",
           ios_chip_1: "Apple Health & Watch",
@@ -2592,8 +2651,7 @@
                 "Нажмите кнопку <strong>«Поделиться»</strong> внизу экрана Safari.",
                 "Выберите <strong>«На экран Домой»</strong> — Steady откроется на весь экран и будет работать офлайн."
               ],
-              note: "Ведётся разработка нативной iOS-версии: появятся автоматическая синхронизация с Apple Health (Apple Watch, умные весы, тонометры и датчики глюкозы), нативные пуш-уведомления iOS и защита по Face ID. Вся ваша история перенесётся локальной резервной копией в один тап.",
-              chips: ["Apple Health & Watch", "Нативные пуши iOS", "Face ID"]
+              note: "Запускается на весь экран с рабочего стола, работает полностью офлайн и не требует регистрации."
             },
             android: {
               steps: [
