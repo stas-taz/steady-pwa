@@ -493,37 +493,6 @@
     .carousel-arrow:active {
       transform: translateY(-50%) scale(0.94);
     }
-    .carousel-nav {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-    .carousel-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .carousel-dot {
-      position: relative;
-      width: 7px;
-      height: 7px;
-      padding: 0;
-      border: 0;
-      border-radius: 999px;
-      background: var(--border-strong);
-      cursor: pointer;
-      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease;
-    }
-    .carousel-dot::before {
-      content: "";
-      position: absolute;
-      inset: -17px -8px;
-    }
     :root[data-theme="dark"] .btn-primary,
     :root[data-theme="dark"] .nav-cta,
     :root[data-theme="dark"] .price-badge {
@@ -533,23 +502,6 @@
     :root[data-theme="dark"] .cmp-table th.col-steady,
     :root[data-theme="dark"] .step-num {
       color: #64B5FF;
-    }
-    .carousel-dot.is-active {
-      width: 22px;
-      background: var(--accent);
-    }
-    .carousel-nav-sep {
-      width: 1px;
-      height: 12px;
-      background: var(--border-strong);
-    }
-    .carousel-device-lbl {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: -0.01em;
-      min-width: 72px;
-      text-align: left;
     }
 
     /* ============ 3D IPHONE DUO STAGE (v4 REAL RETINA SPLIT-VIEW BOOK-FOLD) ============ */
@@ -2206,17 +2158,8 @@
               </button>
             </div>
 
-            <!-- Dot Indicators + Active Device Label + Scenario Switcher -->
+            <!-- Scenario Switcher -->
             <div class="duo-controls">
-              <div class="carousel-nav" role="group" aria-label="Device preview selector">
-                <div class="carousel-dots">
-                  <button type="button" class="carousel-dot is-active" data-slide="0" aria-label="iPhone Duo" aria-pressed="true"></button>
-                  <button type="button" class="carousel-dot" data-slide="1" aria-label="iPhone Pro" aria-pressed="false"></button>
-                </div>
-                <span class="carousel-nav-sep" aria-hidden="true"></span>
-                <span class="carousel-device-lbl" id="carouselDeviceLbl">iPhone Duo</span>
-              </div>
-
               <div class="scenario-seg" role="tablist" aria-label="Preview scenario">
                 <button type="button" class="is-active" data-scenario="glp" role="tab" aria-selected="true" data-i18n="sc_glp">Ozempic · Diabetes</button>
                 <button type="button" data-scenario="bp" role="tab" aria-selected="false" data-i18n="sc_bp">Blood pressure</button>
@@ -2931,31 +2874,22 @@
 
       /* ============ APPLE DEVICE CAROUSEL CONTROLLER ============ */
       let activeSlide = 0;
-      const SLIDE_NAMES = ["iPhone Duo", "iPhone Pro"];
+      const SLIDE_COUNT = 2;
       const carouselTrackEl = document.getElementById("carouselTrack");
-      const carouselDeviceLblEl = document.getElementById("carouselDeviceLbl");
       const carouselViewportEl = document.getElementById("carouselViewport");
 
       function setSlide(idx) {
-        activeSlide = ((idx % SLIDE_NAMES.length) + SLIDE_NAMES.length) % SLIDE_NAMES.length;
+        activeSlide = ((idx % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
         if (carouselTrackEl) {
           carouselTrackEl.style.transform = `translateX(${-activeSlide * 50}%)`;
         }
         if (carouselViewportEl) {
           carouselViewportEl.classList.toggle("is-pro-active", activeSlide === 1);
         }
-        document.querySelectorAll(".carousel-dot").forEach((dot) => {
-          const on = Number(dot.dataset.slide) === activeSlide;
-          dot.classList.toggle("is-active", on);
-          dot.setAttribute("aria-pressed", on ? "true" : "false");
-        });
         document.querySelectorAll(".carousel-slide").forEach((sl) => {
           const on = Number(sl.dataset.slideIdx) === activeSlide;
           sl.setAttribute("aria-hidden", on ? "false" : "true");
         });
-        if (carouselDeviceLblEl) {
-          carouselDeviceLblEl.textContent = SLIDE_NAMES[activeSlide];
-        }
       }
 
       function updateDuoScale() {
@@ -3097,11 +3031,6 @@
         }
         if (e.target.closest("#carouselNext")) {
           setSlide(activeSlide + 1);
-          return;
-        }
-        const dotBtn = e.target.closest(".carousel-dot");
-        if (dotBtn) {
-          setSlide(Number(dotBtn.dataset.slide) || 0);
           return;
         }
         if (e.target.closest("#duoRig")) {
