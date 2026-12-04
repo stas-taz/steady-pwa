@@ -295,6 +295,7 @@ async function freshBoot(w = 390, h = 844, theme = "light", lang = "ru") {
       }
       if (${JSON.stringify(theme)} === "dark") {
         const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+        s.themeMode = "dark";
         s.theme = "dark";
         localStorage.setItem("steady.proto.v4", JSON.stringify(s));
       }
@@ -1200,6 +1201,28 @@ try {
   await evalJs(`document.querySelector("#settingsBackBtn")?.click()`);
   await wait(160);
 
+  // 3.4f: Theme Mode (Auto | Light | Dark) + live prefers-color-scheme emulation (no reload)
+  await click('[data-theme-mode="dark"]', 140);
+  const tDark = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
+  await click('[data-theme-mode="light"]', 140);
+  const tLight = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
+  await click('[data-theme-mode="auto"]', 140);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await wait(160);
+  const tAutoDark = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+  await wait(160);
+  const tAutoLight = await evalJs(`({ dt: document.documentElement.getAttribute("data-theme"), meta: document.getElementById("metaThemeColor")?.getAttribute("content") })`);
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  check(
+    "3.4f: Theme Mode (Auto | Light | Dark) & live prefers-color-scheme switching without reload",
+    tDark.dt === "dark" && tDark.meta === "#000000"
+      && tLight.dt === "light" && tLight.meta === "#F2F2F7"
+      && tAutoDark.dt === "dark" && tAutoDark.meta === "#000000"
+      && tAutoLight.dt === "light" && tAutoLight.meta === "#F2F2F7",
+    JSON.stringify({ tDark, tLight, tAutoDark, tAutoLight })
+  );
+
   // 3.5 Day 35 Expired Trial — Soft Paywall across ALL 7 Pro gates + close with ×
   for (let i = 0; i < 5; i++) {
     await click("#settingsVersionBtn", 55);
@@ -1279,14 +1302,18 @@ try {
   await click("[data-open-settings]", 220);
   await click('[data-set-sub="data"]', 200);
   await click("#resetDemoBtn", 350);
-  const resetState = await evalJs(`({
-    obVisible: !document.querySelector("#obScreen")?.hidden,
-    lsKeys: Object.keys(localStorage).filter((k) => /steady/i.test(k))
-  })`);
+  const resetState = await evalJs(`(() => {
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    return {
+      obVisible: !document.querySelector("#obScreen")?.hidden,
+      themeMode: s.themeMode,
+      lsKeys: Object.keys(localStorage).filter((k) => /steady/i.test(k))
+    };
+  })()`);
   await assertInvariants("4-after-reset");
   check(
-    "4.2: Full reset (#resetDemoBtn) returns cleanly to Onboarding Step 1",
-    resetState.obVisible,
+    "4.2: Full reset (#resetDemoBtn) returns cleanly to Onboarding Step 1 (themeMode='auto')",
+    resetState.obVisible && resetState.themeMode === "auto",
     JSON.stringify(resetState)
   );
 

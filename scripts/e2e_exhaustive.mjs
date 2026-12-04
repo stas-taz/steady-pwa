@@ -496,7 +496,7 @@ try {
     const errStart = pageErrors.length + consoleErrors.length;
 
     await setViewport(vp[0], vp[1], true);
-    await seedComboState(`(s) => { s.lang = ${JSON.stringify(lang)}; s.usUnits = ${usUnits}; s.theme = ${JSON.stringify(theme)}; }`);
+    await seedComboState(`(s) => { s.lang = ${JSON.stringify(lang)}; s.usUnits = ${usUnits}; s.themeMode = ${JSON.stringify(theme)}; s.theme = ${JSON.stringify(theme)}; }`);
 
     let ok = true;
     ok = (await scanScreen(`M3:${lang}:today`, { checkRawKeys: true })) && ok;
@@ -517,6 +517,7 @@ try {
     await click("#closePdfBtn", 100);
 
     await click("[data-open-settings]", 160);
+    ok = (await scanScreen(`M3:${lang}:settings`, { checkRawKeys: true })) && ok;
     await click('[data-set-sub="norms"]', 160);
     ok = (await scanScreen(`M3:${lang}:norms`, { checkRawKeys: true })) && ok;
     await click("#settingsBackBtn", 100);
@@ -535,7 +536,7 @@ try {
   // -------------------------------------------------------------------------
   section("4. Total Click-Crawler (5 Screens + 10 Modals) & Dead-Button Detector");
   await setViewport(390, 844, true);
-  await seedComboState(`(s) => { s.lang = "ru"; s.theme = "light"; s.usUnits = false; }`);
+  await seedComboState(`(s) => { s.lang = "ru"; s.themeMode = "light"; s.theme = "light"; s.usUnits = false; }`);
 
   const SKIP_IDS = new Set([
     "resetDemoBtn", "devResetAllBtn", "devPresetComboBtn", "devPresetBpBtn",
@@ -565,7 +566,7 @@ try {
           cls: (el.className || "").toString().slice(0, 60),
           text: (el.innerText || el.getAttribute("aria-label") || el.dataset?.calFilter || "").replace(/\\s+/g, " ").trim().slice(0, 45),
           alreadyActive: el.classList.contains("is-active") || el.classList.contains("is-selected") || el.getAttribute("aria-selected") === "true",
-          isTabOrRadio: el.getAttribute("role") === "tab" || el.hasAttribute("data-tab") || el.hasAttribute("data-cmode") || el.hasAttribute("data-crange") || el.hasAttribute("data-bprange") || el.hasAttribute("data-jmode") || el.hasAttribute("data-lfilter") || el.hasAttribute("data-cal-filter") || el.hasAttribute("data-log-switch") || el.hasAttribute("data-log-ctx") || el.hasAttribute("data-bp-ctx") || el.hasAttribute("data-preset-time") || el.hasAttribute("data-sc-theme") || el.hasAttribute("data-share-tab") || el.hasAttribute("data-cpill") || el.hasAttribute("data-cdunit") || el.hasAttribute("data-ctimes") || el.hasAttribute("data-ccourse") || el.hasAttribute("data-cpack") || el.hasAttribute("data-crule") || el.hasAttribute("data-sfreq") || el.hasAttribute("data-scmode") || el.hasAttribute("data-drug-cat") || el.hasAttribute("data-dose") || el.hasAttribute("data-site") || el.hasAttribute("data-wave-scale")
+          isTabOrRadio: el.getAttribute("role") === "tab" || el.getAttribute("role") === "radio" || el.hasAttribute("data-theme-mode") || el.hasAttribute("data-tab") || el.hasAttribute("data-cmode") || el.hasAttribute("data-crange") || el.hasAttribute("data-bprange") || el.hasAttribute("data-jmode") || el.hasAttribute("data-lfilter") || el.hasAttribute("data-cal-filter") || el.hasAttribute("data-log-switch") || el.hasAttribute("data-log-ctx") || el.hasAttribute("data-bp-ctx") || el.hasAttribute("data-preset-time") || el.hasAttribute("data-sc-theme") || el.hasAttribute("data-share-tab") || el.hasAttribute("data-cpill") || el.hasAttribute("data-cdunit") || el.hasAttribute("data-ctimes") || el.hasAttribute("data-ccourse") || el.hasAttribute("data-cpack") || el.hasAttribute("data-crule") || el.hasAttribute("data-sfreq") || el.hasAttribute("data-scmode") || el.hasAttribute("data-drug-cat") || el.hasAttribute("data-dose") || el.hasAttribute("data-site") || el.hasAttribute("data-wave-scale")
         };
       }).filter((x) => x.visible && !x.disabled);
     })()`);
@@ -819,7 +820,7 @@ try {
   // MATRIX 5: EDGE-VALUE STRESS TEST, DOUBLE-CLICKS, ESCAPE & BACKDROP CLOSE
   // -------------------------------------------------------------------------
   section("5. Edge-Value Stress Test, Double-Clicks & Escape / Backdrop Close");
-  await seedComboState(`(s) => { s.lang = "ru"; s.theme = "light"; }`);
+  await seedComboState(`(s) => { s.lang = "ru"; s.themeMode = "light"; s.theme = "light"; }`);
 
   // 5.1 Edge-value inputs across Log Modal, Custom Drug, and Target Norms
   const EDGE_VALS = ["", "0", "-10", "9999", "abc!@#"];
@@ -933,7 +934,7 @@ try {
   );
 
   // 5.3 Escape key AND Backdrop click close EVERY modal/sheet
-  await seedComboState(`(s) => { s.lang = "ru"; s.theme = "light"; }`);
+  await seedComboState(`(s) => { s.lang = "ru"; s.themeMode = "light"; s.theme = "light"; }`);
   const CLOSE_MODALS = [
     { id: "#logModal",          open: async () => { await click('.tab[data-tab="today"]', 80); await click("#openLogBtn", 100); } },
     { id: "#feelSheetModal",    open: async () => { await click('.tab[data-tab="today"]', 80); await click("#todayFeelRow", 100); } },
