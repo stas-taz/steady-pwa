@@ -324,9 +324,44 @@
     }
     .appstore-badge svg { opacity: 0.8; flex-shrink: 0; }
     .hero-ios-note {
-      margin-top: 10px;
-      font-size: 12.5px;
+      margin: 12px auto 0;
+      max-width: 660px;
+      font-size: 13px;
+      line-height: 1.48;
       color: var(--muted);
+    }
+    .ios-soon-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 10px auto 0;
+    }
+    .ios-soon-chips.is-left {
+      justify-content: flex-start;
+      margin: 8px 0 0;
+    }
+    .ios-soon-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .ios-soon-chip::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
       opacity: 0.85;
     }
 
@@ -2063,7 +2098,12 @@
             <span data-i18n="appstore_badge">App Store · Coming Soon</span>
           </span>
         </div>
-        <div class="hero-ios-note" data-i18n="appstore_note">Native iOS app in active development — your local backup transfers seamlessly.</div>
+        <div class="hero-ios-note" data-i18n="appstore_note">Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors &amp; CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.</div>
+        <div class="ios-soon-chips" id="heroIosChips" aria-label="Upcoming iOS features">
+          <span class="ios-soon-chip" data-i18n="ios_chip_1">Apple Health &amp; Watch</span>
+          <span class="ios-soon-chip" data-i18n="ios_chip_2">Native iOS Alerts</span>
+          <span class="ios-soon-chip" data-i18n="ios_chip_3">Face ID</span>
+        </div>
 
         <!-- DEVICE CAROUSEL: SLIDE 1 (3D IPHONE DUO) ↔ SLIDE 2 (TITANIUM IPHONE PRO) -->
         <div class="duo-section">
@@ -2436,7 +2476,10 @@
           cta_web: "Open Free Web App →",
           cta_tg: "Open in Telegram",
           appstore_badge: "App Store · Coming Soon",
-          appstore_note: "Native iOS app in active development — transfer your history anytime via local backup.",
+          appstore_note: "Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors & CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.",
+          ios_chip_1: "Apple Health & Watch",
+          ios_chip_2: "Native iOS Alerts",
+          ios_chip_3: "Face ID",
           fold: "Fold",
           unfold: "Unfold",
           slider_folded: "Folded",
@@ -2495,7 +2538,8 @@
                 "Tap the <strong>Share</strong> button at the bottom of Safari.",
                 "Choose <strong>“Add to Home Screen”</strong> — Steady launches full-screen and works offline."
               ],
-              note: "A native iOS app for the App Store is already in development. When it launches, you can move your entire history in seconds using Steady’s local JSON backup."
+              note: "Native iOS app in development: automatic Apple Health sync (Apple Watch, smart scales, Bluetooth blood pressure monitors & CGMs), native iOS push notifications, and Face ID lock. Your entire history transfers via a 1-tap local backup.",
+              chips: ["Apple Health & Watch", "Native iOS Alerts", "Face ID"]
             },
             android: {
               steps: [
@@ -2543,7 +2587,10 @@
           cta_web: "Открыть бесплатно →",
           cta_tg: "Открыть в Telegram",
           appstore_badge: "Скоро в App Store",
-          appstore_note: "Ведётся разработка нативной iOS-версии — история легко перенесётся локальной резервной копией.",
+          appstore_note: "Ведётся разработка нативной iOS-версии: появятся автоматическая синхронизация с Apple Health (Apple Watch, умные весы, тонометры и датчики глюкозы), нативные пуш-уведомления iOS и защита по Face ID. Вся ваша история перенесётся локальной резервной копией в один тап.",
+          ios_chip_1: "Apple Health & Watch",
+          ios_chip_2: "Нативные пуши iOS",
+          ios_chip_3: "Face ID",
           fold: "Сложить",
           unfold: "Разложить",
           slider_folded: "Сложен",
@@ -2602,7 +2649,8 @@
                 "Нажмите кнопку <strong>«Поделиться»</strong> внизу экрана Safari.",
                 "Выберите <strong>«На экран Домой»</strong> — Steady откроется на весь экран и будет работать офлайн."
               ],
-              note: "Нативное приложение для App Store уже в разработке — после релиза вся ваша история легко перенесётся локальной резервной копией JSON."
+              note: "Ведётся разработка нативной iOS-версии: появятся автоматическая синхронизация с Apple Health (Apple Watch, умные весы, тонометры и датчики глюкозы), нативные пуш-уведомления iOS и защита по Face ID. Вся ваша история перенесётся локальной резервной копией в один тап.",
+              chips: ["Apple Health & Watch", "Нативные пуши iOS", "Face ID"]
             },
             android: {
               steps: [
@@ -3021,7 +3069,10 @@
           ${info.tgBtn ? `<div style="margin-top:18px"><a class="btn-primary" href="https://t.me/steady_glp_bot/app" target="_blank" rel="noopener noreferrer" style="height:42px;font-size:14px">${info.tgBtn}</a></div>` : ""}
           <div class="install-note">
             <span style="font-size:15px;line-height:1.2">ⓘ</span>
-            <span>${info.note}</span>
+            <div>
+              <span>${info.note}</span>
+              ${info.chips ? `<div class="ios-soon-chips is-left">${info.chips.map((ch) => `<span class="ios-soon-chip">${ch}</span>`).join("")}</div>` : ""}
+            </div>
           </div>`;
       }
 
