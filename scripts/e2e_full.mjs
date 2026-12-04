@@ -613,8 +613,25 @@ try {
     }
   })()`);
   await wait(120);
-  // Switch category to BP inside #obDrugCatSeg & pick Amlodipine
-  await click('#obDrugCatSeg [data-drug-cat="bp"]', 180);
+  // Verify multi-tag catalog: Ozempic appears in BOTH "Похудение" (weight) and "Диабет" (diabetes) + Metformin in "Диабет"
+  await click('#obDrugFilterRow [data-drug-filter="weight"]', 120);
+  const ozInWeight = await evalJs(`!!document.querySelector('#obDrugResults [data-ob-drug-name="Ozempic"]')`);
+  await click('#obDrugFilterRow [data-drug-filter="diabetes"]', 120);
+  const ozAndMetInDiab = await evalJs(`!!document.querySelector('#obDrugResults [data-ob-drug-name="Ozempic"]') && !!document.querySelector('#obDrugResults [data-ob-drug-name="Metformin"]')`);
+  // Verify live search: typing "Анаприлин" shows "+ Добавить «Анаприлин»"
+  await setInput("#obDrugSearchInp", "Анаприлин", "input", 120);
+  const quickAddAna = await evalJs(`(() => {
+    const btn = document.querySelector('#obDrugResults [data-quick-add-custom]');
+    return { ok: !!btn && btn.dataset.quickAddCustom === "Анаприлин", txt: btn?.textContent?.trim() || "" };
+  })()`);
+  await click("#obDrugSearchClearBtn", 120);
+  check(
+    "1D-cat: Unified catalog multi-tags (Ozempic in Weight & Diabetes, Metformin in Diabetes) & live search «Анаприлин»",
+    ozInWeight && ozAndMetInDiab && quickAddAna.ok && /Добавить «Анаприлин»/.test(quickAddAna.txt),
+    JSON.stringify({ ozInWeight, ozAndMetInDiab, quickAddAna })
+  );
+  // Switch tag filter to BP inside #obDrugFilterRow & pick Amlodipine
+  await click('#obDrugFilterRow [data-drug-filter="bp"]', 150);
   await evalJs(`(() => {
     const cards = [...document.querySelectorAll("[data-ob-drug-name]")];
     const amlo = cards.find((c) => /амлодипин|amlodipine/i.test(c.dataset.obDrugName + " " + c.textContent)) || cards[0];
@@ -635,7 +652,7 @@ try {
   await wait(150);
   const trayAfterDel = await evalJs(`document.querySelectorAll("[data-ob-tray-chip]").length`);
   // Re-add Amlodipine so we finish onboarding with Multi-Meds (2 drugs)
-  await click('#obDrugCatSeg [data-drug-cat="bp"]', 150);
+  await click('#obDrugFilterRow [data-drug-filter="bp"]', 150);
   await evalJs(`(() => {
     const cards = [...document.querySelectorAll("[data-ob-drug-name]")];
     const amlo = cards.find((c) => /амлодипин|amlodipine/i.test(c.dataset.obDrugName + " " + c.textContent)) || cards[0];
@@ -1039,17 +1056,18 @@ try {
     JSON.stringify({ hasRepeatBtn, activeBeforeRepeat, activeAfterRepeat })
   );
 
-  // Also test Care tab with a custom medication as primary
+  // Also test Care tab custom med creation via live search "+ Добавить «Анаприлин»" inside #drugModal
   await click("[data-add-active-drug]", 180);
-  await click("#openCustomDrugBtn", 160);
+  await setInput("#drugSearchInp", "Анаприлин", "input", 120);
+  await click('#drugModalResults [data-quick-add-custom="Анаприлин"]', 160);
+  const prefilledVal = await evalJs(`document.querySelector("#customNameInp")?.value || ""`);
   await click('[data-cpill="1"]', 100);
-  await setInput("#customNameInp", "Мой Курс Тест", "input", 80);
-  await setInput("#customDoseInp", "50", "input", 80);
+  await setInput("#customDoseInp", "40", "input", 80);
   await click('[data-ccourse="14"]', 100);
   await click("#saveCustomDrugBtn", 220);
   await assertInvariants("3-care-custom-med");
-  const customInCare = await evalJs(`(document.querySelector("#view")?.innerText || "").includes("Мой Курс Тест")`);
-  check("3.2f: Care tab renders custom medication cleanly with 0 errors", customInCare);
+  const customInCare = await evalJs(`(document.querySelector("#view")?.innerText || "").includes("Анаприлин")`);
+  check("3.2f: Care tab live search «Анаприлин» → instant custom add prefills & renders cleanly", prefilledVal === "Анаприлин" && customInCare, JSON.stringify({ prefilledVal, customInCare }));
 
   // 3.3 Doctor PDF: HTML Preview (Color & B/W, Steady icon, 0px overflow) + Real A4 PDF Blob
   await click("#printBtn", 350);
