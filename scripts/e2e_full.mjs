@@ -1340,6 +1340,223 @@ try {
     JSON.stringify(resetState)
   );
 
+  // -------------------------------------------------------------------------
+  // GROUP 5: STEADY v109 — FLEXIBLE UNSCHEDULED MEDS (PRN) & METRICS-ONLY SKIP
+  // -------------------------------------------------------------------------
+  section("5. Steady v109: Catalog PRN («По факту») & Metrics-Only Skip («Только замеры»)");
+
+  // 5.1 Catalog Medication switched to "Без графика (по факту)" on Step 3
+  await freshBoot(390, 844, "light", "ru");
+  await click("#obNextBtn", 200);
+  // Step 2: select BP only
+  await evalJs(`(() => {
+    const ensure = (mod, want) => {
+      const btn = document.querySelector('[data-ob-mod="' + mod + '"]');
+      if (!btn) return;
+      const on = btn.classList.contains("is-selected") || btn.classList.contains("is-active") || btn.getAttribute("aria-pressed") === "true";
+      if (on !== want) btn.click();
+    };
+    ensure("weight", false);
+    ensure("glucose", false);
+    ensure("bp", true);
+  })()`);
+  await wait(120);
+  await click("#obNextBtn", 200);
+  // Step 3: pick Amlodipine and switch to PRN ("Без графика (по факту)")
+  await click('#obDrugFilterRow [data-drug-filter="bp"]', 150);
+  await evalJs(`(() => {
+    const cards = [...document.querySelectorAll("[data-ob-drug-name]")];
+    const amlo = cards.find((c) => /амлодипин|amlodipine/i.test(c.dataset.obDrugName + " " + c.textContent)) || cards[0];
+    if (amlo) amlo.click();
+  })()`);
+  await wait(150);
+  await click('[data-ob-bp-freq="prn"]', 160);
+  const obPrnState = await evalJs(`(() => {
+    const hint = document.querySelector(".prn-calm-hint")?.textContent?.trim() || "";
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    const activeIdx = (s.activeDrugIdxs || [])[0];
+    const dr = activeIdx != null ? s.drugs?.[activeIdx] : s.drugs?.[s.drugIdx];
+    return { hint, isPrn: !!(dr && dr.isPrn), name: dr?.name || "" };
+  })()`);
+  // Advance to Step 5 and verify reminder time card is hidden for all-PRN
+  let step5HidReminders = false;
+  for (let i = 0; i < 6; i++) {
+    const fin = await evalJs(`!!document.querySelector("#obFinishBtn")`);
+    if (fin) {
+      step5HidReminders = await evalJs(`!document.querySelector("#obRemindBtn")`);
+      await click("#obFinishBtn", 180);
+      break;
+    }
+    await click("#obNextBtn", 180);
+  }
+  await waitForMainAfterLoader();
+  await click("#closeProModal", 200);
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.1-prn-today-initial");
+
+  // Log 2 intakes on Today, verify chips with HH:MM, then delete 1 chip with ×
+  const prnInitial = await evalJs(`({
+    badge: document.querySelector(".prn-hero-badge")?.textContent?.trim() || "",
+    c30: document.querySelector("#prnCount30Val")?.textContent?.trim() || "",
+    ctoday: document.querySelector("#prnTodayCountVal")?.textContent?.trim() || "",
+    hasBtn: !!document.querySelector("#logHeroPrnBtn")
+  })`);
+  await click("#logHeroPrnBtn", 180);
+  await click("#logHeroPrnBtn", 180);
+  const prnAfter2 = await evalJs(`(() => {
+    const chips = [...document.querySelectorAll("#todayPrnChipsRow .prn-log-chip")].map((el) => el.textContent.trim());
+    return {
+      chips,
+      c30: document.querySelector("#prnCount30Val")?.textContent?.trim() || "",
+      ctoday: document.querySelector("#prnTodayCountVal")?.textContent?.trim() || ""
+    };
+  })()`);
+  await click('#todayPrnChipsRow [data-del-prn-jidx]', 180);
+  const prnAfterDel = await evalJs(`({
+    chipCount: document.querySelectorAll("#todayPrnChipsRow .prn-log-chip").length,
+    c30: document.querySelector("#prnCount30Val")?.textContent?.trim() || ""
+  })`);
+
+  // Check Calendar (0 missed dots) + Care (#carePrnCard) + Doctor PDF
+  await click('.tab[data-tab="log"]', 220);
+  await dismissTourIfOpen(false);
+  await click('[data-jmode="calendar"]', 220);
+  await assertInvariants("5.1-prn-calendar");
+  const prnCal = await evalJs(`({
+    missedCount: document.querySelectorAll(".cal-rib-core.is-missed").length,
+    chipsTxt: document.querySelector(".cal-rib-chips")?.textContent?.trim() || ""
+  })`);
+
+  await click('.tab[data-tab="care"]', 220);
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.1-prn-care");
+  const hasCarePrnCard = await evalJs(`!!document.querySelector("#carePrnCard")`);
+  await click("#printBtn", 260);
+  const prnPdfTxt = await evalJs(`document.querySelector("#pdfPreviewBody")?.textContent || ""`);
+  await click("#closePdfPreviewBtn", 150);
+
+  check(
+    "5.1: Catalog PRN («Без графика») — Step 3 hint, Today 2× check-off with HH:MM + chip delete, 0 Calendar misses, Care & PDF",
+    obPrnState.isPrn && !!obPrnState.hint && step5HidReminders
+      && /По факту/i.test(prnInitial.badge) && prnInitial.hasBtn
+      && prnAfter2.chips.length === 2 && prnAfter2.chips.every((c) => /\d{2}:\d{2}/.test(c))
+      && /2/.test(prnAfter2.c30) && prnAfterDel.chipCount === 1 && /1/.test(prnAfterDel.c30)
+      && prnCal.missedCount === 0 && !/%/.test(prnCal.chipsTxt)
+      && hasCarePrnCard && /По факту|приёмов/i.test(prnPdfTxt),
+    JSON.stringify({ obPrnState, step5HidReminders, prnInitial, prnAfter2, prnAfterDel, prnCal, hasCarePrnCard })
+  );
+
+  // 5.2 Metrics-Only Onboarding Skip («Пропустить — веду только замеры →»)
+  await freshBoot(390, 844, "light", "ru");
+  await click("#obNextBtn", 200);
+  // Step 2: select BP + Weight
+  await evalJs(`(() => {
+    const ensure = (mod, want) => {
+      const btn = document.querySelector('[data-ob-mod="' + mod + '"]');
+      if (!btn) return;
+      const on = btn.classList.contains("is-selected") || btn.classList.contains("is-active") || btn.getAttribute("aria-pressed") === "true";
+      if (on !== want) btn.click();
+    };
+    ensure("weight", true);
+    ensure("glucose", false);
+    ensure("bp", true);
+  })()`);
+  await wait(120);
+  await click("#obNextBtn", 200);
+  const hasSkipBtn = await evalJs(`!!document.querySelector("#obSkipMedsBtn")`);
+  await click("#obSkipMedsBtn", 200);
+  // Complete Step 4 (metrics) -> Step 5 (finish; no silhouette/reminders)
+  let noMedsStep5Clean = false;
+  for (let i = 0; i < 6; i++) {
+    const fin = await evalJs(`!!document.querySelector("#obFinishBtn")`);
+    if (fin) {
+      noMedsStep5Clean = await evalJs(`!document.querySelector("#obRemindBtn") && !document.querySelector("[data-ob-sil]")`);
+      await click("#obFinishBtn", 180);
+      break;
+    }
+    await click("#obNextBtn", 180);
+  }
+  await waitForMainAfterLoader();
+  await click("#closeProModal", 200);
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.2-no-meds-today");
+
+  // Log BP on Today via #openLogBtn and reload to ensure noMedsMode persists without auto-restoring Ozempic
+  await click("#openLogBtn", 200);
+  await click('[data-log-switch="bp"]', 120);
+  await setInput("#bpSysInp", "122", "input", 80);
+  await setInput("#bpDiaInp", "78", "input", 80);
+  await setInput("#bpPulseInp", "68", "input", 80);
+  await click("#saveLogBtn", 200);
+  await reloadPage();
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.2-no-meds-after-reload");
+  const noMedsToday = await evalJs(`(() => {
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    const heroTxt = document.querySelector("#todayMetricsHeroCard")?.textContent || "";
+    return {
+      noMedsMode: !!s.noMedsMode,
+      activeLen: (s.activeDrugIdxs || []).length,
+      hasMetricsHero: !!document.querySelector("#todayMetricsHeroCard"),
+      hasShotCard: !!document.querySelector("#todayShotCard"),
+      hasAddRow: !!document.querySelector("#noMedsAddDrugRow"),
+      hasBpVal: heroTxt.includes("122/78")
+    };
+  })()`);
+
+  // Check Chart, Log (List & Calendar), Care, Doctor PDF, Settings in noMedsMode
+  await click('.tab[data-tab="chart"]', 220);
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.2-no-meds-chart");
+
+  await click('.tab[data-tab="log"]', 220);
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.2-no-meds-log");
+  await click('[data-jmode="calendar"]', 220);
+  await assertInvariants("5.2-no-meds-cal");
+
+  await click('.tab[data-tab="care"]', 220);
+  await dismissTourIfOpen(false);
+  await assertInvariants("5.2-no-meds-care");
+  const hasCareNoMeds = await evalJs(`!!document.querySelector("#careNoMedsCard")`);
+  await click("#printBtn", 260);
+  const noMedsPdfTxt = await evalJs(`document.querySelector("#pdfPreviewBody")?.textContent || ""`);
+  await click("#closePdfPreviewBtn", 150);
+
+  await click("[data-open-settings]", 200);
+  await assertInvariants("5.2-no-meds-settings");
+  const noMedsSettingsClean = await evalJs(`!document.querySelector("#setRemindRow") && !document.querySelector('[data-set-sub="silhouette"]')`);
+  await evalJs(`document.querySelector("#settingsBackBtn")?.click()`);
+  await wait(160);
+
+  // Add first medication later via #noMedsAddDrugRow on Today -> exits noMedsMode cleanly
+  await click('.tab[data-tab="today"]', 220);
+  await click("#noMedsAddDrugRow", 200);
+  await click('#drugModalFilterRow [data-drug-filter="bp"]', 150);
+  await evalJs(`(() => {
+    const pick = [...document.querySelectorAll("#drugModal [data-pick-drug]")].find((el) => /амлодипин|amlodipine/i.test(el.textContent));
+    if (pick) pick.click();
+  })()`);
+  await wait(240);
+  await assertInvariants("5.2-no-meds-after-add-drug");
+  const afterAddMed = await evalJs(`(() => {
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    return {
+      noMedsMode: !!s.noMedsMode,
+      activeLen: (s.activeDrugIdxs || []).length,
+      hasShotCard: !!document.querySelector("#todayShotCard")
+    };
+  })()`);
+
+  check(
+    "5.2: Metrics-Only skip (#obSkipMedsBtn) — persists across reload, all tabs + PDF clean, adding med exits noMedsMode",
+    hasSkipBtn && noMedsStep5Clean
+      && noMedsToday.noMedsMode && noMedsToday.activeLen === 0 && noMedsToday.hasMetricsHero && !noMedsToday.hasShotCard && noMedsToday.hasAddRow && noMedsToday.hasBpVal
+      && hasCareNoMeds && /Без медикаментозной терапии/i.test(noMedsPdfTxt) && noMedsSettingsClean
+      && !afterAddMed.noMedsMode && afterAddMed.activeLen === 1 && afterAddMed.hasShotCard,
+    JSON.stringify({ hasSkipBtn, noMedsStep5Clean, noMedsToday, hasCareNoMeds, noMedsPdfMatch: /Без медикаментозной терапии/i.test(noMedsPdfTxt), noMedsSettingsClean, afterAddMed })
+  );
+
   // Final global invariants summary
   check("4.3: Zero ERR_RUNTIME / horizontal overflow violations across all steps", invariantViolations.length === 0, JSON.stringify(invariantViolations));
   check("4.4: Zero uncaught pageerror / Runtime.exceptionThrown", pageErrors.length === 0, JSON.stringify(pageErrors));
