@@ -738,13 +738,15 @@ try {
   );
 
   // 2.2 Shift shot day by +3 days -> verify #shotShiftModal -> confirm shift
-  // Set scheduled shotDay (JS getDay: 0=Sun..6=Sat) to 3 days earlier than today and remove today's shot
+  // Set scheduled shotDay & shotDays (1=Mon..7=Sun) to 3 days earlier than today and remove today's shot
   const shiftResult = await evalJs(`(() => {
     const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
-    const todayDow = new Date().getDay(); // 0=Sun..6=Sat (matches state.shotDay)
-    const prevDow = (todayDow + 4) % 7; // today is +3 days after prevDow
+    const todayDow = new Date().getDay() || 7; // 1=Mon..7=Sun (matches state.shotDay)
+    const prevDow = ((todayDow - 1 + 4) % 7) + 1; // today is +3 days after prevDow
     const todayYmd = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     s.shotDay = prevDow;
+    s.shotDays = [prevDow];
+    if (s.shotsByDay) delete s.shotsByDay[todayDow];
     s.journal = (s.journal || []).filter((j) => !(j.kind === "shot" && !j.isPill && j.ymd === todayYmd));
     localStorage.setItem("steady.proto.v4", JSON.stringify(s));
     return { prevDow, todayDow };
@@ -752,7 +754,7 @@ try {
   await reloadPage();
   await dismissTourIfOpen(false);
   await click("#openShotModalBtn", 200);
-  await click("#shotBtn", 250);
+  await click("#shotBtn", 350);
   const shiftModalOpen = await evalJs(`!document.querySelector("#shotShiftModal")?.hidden`);
   await click("#confirmShotShiftBtn", 220);
   const sAfterShift = await readState();
@@ -1068,6 +1070,45 @@ try {
   await assertInvariants("3-care-custom-med");
   const customInCare = await evalJs(`(document.querySelector("#view")?.innerText || "").includes("Анаприлин")`);
   check("3.2f: Care tab live search «Анаприлин» → instant custom add prefills & renders cleanly", prefilledVal === "Анаприлин" && customInCare, JSON.stringify({ prefilledVal, customInCare }));
+
+  // 3.2g: Course Card B1 (stacked tags header + clean Manage Course row -> 5-action #activeMedActionSheet)
+  const b1Card = await evalJs(`(() => {
+    const title = document.querySelector(".care-b1-title")?.textContent?.trim() || "";
+    const statusPill = document.querySelector(".care-b1-status-pill")?.textContent?.trim() || "";
+    const modePill = document.querySelector(".care-b1-mode-pill")?.textContent?.trim() || "";
+    const manageRow = document.querySelector("#careManageCourseBtn");
+    const hasClutterBtns = !!(document.querySelector("#careSwitchDrugBtn") || document.querySelector("#finishCourseBtn") || document.querySelector("#refillBtn") || document.querySelector("#editSchemeBtn"));
+    return {
+      title, statusPill, modePill,
+      manageTitle: manageRow?.querySelector(".care-manage-title")?.textContent?.trim() || "",
+      manageSub: manageRow?.querySelector(".care-manage-sub")?.textContent?.trim() || "",
+      hasClutterBtns
+    };
+  })()`);
+  await click("#careManageCourseBtn", 200);
+  const amasB1 = await evalJs(`(() => {
+    const modal = document.querySelector("#activeMedActionSheet");
+    const actions = [...document.querySelectorAll("#amasActions [data-amas-action]")].map((b) => ({
+      action: b.dataset.amasAction,
+      destructive: b.classList.contains("is-destructive"),
+      text: b.textContent.trim()
+    }));
+    return { open: !!(modal && !modal.hidden), actions };
+  })()`);
+  // Tap refill action to verify it opens #refillModal cleanly, then close
+  await click('[data-amas-action="refill"]', 200);
+  const refillFromSheet = await evalJs(`!document.querySelector("#refillModal")?.hidden`);
+  await click("#closeRefillModal", 150);
+  const b1ActionKeys = (amasB1.actions || []).map((a) => a.action);
+  const b1FinishRed = !!(amasB1.actions || []).find((a) => a.action === "finish" && a.destructive);
+  check(
+    "3.2g: Course Card B1 — stacked header tags, clean footer row & 5-action #activeMedActionSheet",
+    !!b1Card.title && !!b1Card.statusPill && !!b1Card.modePill
+      && /Управление курсом/.test(b1Card.manageTitle) && /Схема · Пауза/.test(b1Card.manageSub)
+      && !b1Card.hasClutterBtns && amasB1.open && refillFromSheet && b1FinishRed
+      && ["edit", "refill", "switch_drug", "toggle_pause", "finish"].every((k) => b1ActionKeys.includes(k)),
+    JSON.stringify({ b1Card, amasB1, refillFromSheet })
+  );
 
   // 3.3 Doctor PDF: HTML Preview (Color & B/W, Steady icon, 0px overflow) + Real A4 PDF Blob
   await click("#printBtn", 350);
