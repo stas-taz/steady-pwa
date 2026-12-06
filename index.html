@@ -5106,6 +5106,33 @@
       border: 0.5px solid rgba(255, 255, 255, 0.10);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
+    /* ---- v111: Clean Iconless Manage Course Action Sheet (#activeMedActionSheet) ---- */
+    #activeMedActionSheet .ios-as-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; text-align: left;
+    }
+    #activeMedActionSheet .amas-head-ico {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+    #activeMedActionSheet .amas-head-text { min-width: 0; flex: 1; }
+    #activeMedActionSheet .ios-as-title {
+      font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.25;
+    }
+    #activeMedActionSheet .ios-as-sub {
+      font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.3;
+    }
+    #activeMedActionSheet .ios-as-btn {
+      justify-content: space-between; text-align: left;
+      padding: 14px 16px; min-height: 50px; gap: 12px;
+      font-size: 15.5px; font-weight: 500; color: var(--ink);
+    }
+    #activeMedActionSheet .ios-as-btn.is-destructive { color: var(--red); }
+    #activeMedActionSheet .amas-chev {
+      font-size: 17px; line-height: 1; color: var(--muted); opacity: 0.45; flex-shrink: 0;
+    }
+    #activeMedActionSheet .ios-as-btn.is-destructive .amas-chev {
+      color: var(--red); opacity: 0.55;
+    }
 
     /* ---- v89: Medical QA polish (Shot edit, Custom symptoms, Target ranges, Multi-meds visit, Journal tap) ---- */
     .shot-edit-bar {
@@ -6880,8 +6907,11 @@
     <div class="ios-as-wrap">
       <div class="ios-as-card">
         <div class="ios-as-head">
-          <div class="ios-as-title" id="amasTitle"></div>
-          <div class="ios-as-sub" id="amasSub"></div>
+          <div class="amas-head-ico" id="amasIcon" aria-hidden="true"></div>
+          <div class="amas-head-text">
+            <div class="ios-as-title" id="amasTitle"></div>
+            <div class="ios-as-sub" id="amasSub"></div>
+          </div>
         </div>
         <div class="ios-as-actions" id="amasActions"></div>
       </div>
@@ -19094,7 +19124,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v110";
+      const APP_VERSION = "v111";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -21506,29 +21536,33 @@
         activeMedSheetIdx = target;
         const isHero = target === state.drugIdx;
         const activeCount = getActiveDrugIdxs().length;
+        const iconEl = $("#amasIcon");
         const titleEl = $("#amasTitle");
         const subEl = $("#amasSub");
         const actionsEl = $("#amasActions");
         const cancelEl = $("#closeActiveMedActionSheet");
         const doseStr = drugDose(dr);
+        if (iconEl) iconEl.innerHTML = renderDrugGlassIcon(dr, 38);
         if (titleEl) titleEl.textContent = doseStr ? `${dr.name} · ${doseStr}` : dr.name;
         if (subEl) subEl.textContent = formatDrugQuickSchedule(dr);
         if (cancelEl) cancelEl.textContent = t("cancel");
         if (actionsEl) {
+          const mkRow = (action, label, destructive) =>
+            `<button class="ios-as-btn${destructive ? " is-destructive" : ""}" data-amas-action="${action}" type="button"><span>${escHtml(label)}</span><span class="amas-chev" aria-hidden="true">›</span></button>`;
           const btns = [];
           if (isHero) {
             const refillLbl = String(t("remind_prescription") || "").replace(/\s*›\s*$/, "").trim();
-            btns.push(`<button class="ios-as-btn" data-amas-action="edit" type="button">${escHtml(t("course_edit_scheme_btn"))}</button>`);
-            btns.push(`<button class="ios-as-btn" data-amas-action="refill" type="button">${escHtml(refillLbl)}</button>`);
-            btns.push(`<button class="ios-as-btn" data-amas-action="switch_drug" type="button">${escHtml(t("change_drug_btn"))}</button>`);
-            btns.push(`<button class="ios-as-btn" data-amas-action="toggle_pause" type="button">${escHtml(dr.isPaused ? t("med_resume_btn") : t("med_pause_btn"))}</button>`);
-            btns.push(`<button class="ios-as-btn is-destructive" data-amas-action="finish" type="button">${escHtml(t("course_finish_btn"))}</button>`);
+            btns.push(mkRow("edit", t("course_edit_scheme_btn"), false));
+            btns.push(mkRow("refill", refillLbl, false));
+            btns.push(mkRow("switch_drug", t("change_drug_btn"), false));
+            btns.push(mkRow("toggle_pause", dr.isPaused ? t("med_resume_btn") : t("med_pause_btn"), false));
+            btns.push(mkRow("finish", t("course_finish_btn"), true));
           } else {
-            btns.push(`<button class="ios-as-btn" data-amas-action="primary" type="button">${escHtml(t("care_make_primary"))}</button>`);
-            btns.push(`<button class="ios-as-btn" data-amas-action="edit" type="button">${escHtml(t("care_edit_dose_sched"))}</button>`);
-            btns.push(`<button class="ios-as-btn" data-amas-action="toggle_pause" type="button">${escHtml(dr.isPaused ? t("med_resume_btn") : t("med_pause_btn"))}</button>`);
+            btns.push(mkRow("primary", t("care_make_primary"), false));
+            btns.push(mkRow("edit", t("care_edit_dose_sched"), false));
+            btns.push(mkRow("toggle_pause", dr.isPaused ? t("med_resume_btn") : t("med_pause_btn"), false));
             if (activeCount >= 2) {
-              btns.push(`<button class="ios-as-btn is-destructive" data-amas-action="remove" type="button">${escHtml(t("care_remove_from_active"))}</button>`);
+              btns.push(mkRow("remove", t("care_remove_from_active"), true));
             }
           }
           actionsEl.innerHTML = btns.join("");

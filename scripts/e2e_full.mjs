@@ -1088,12 +1088,15 @@ try {
   await click("#careManageCourseBtn", 200);
   const amasB1 = await evalJs(`(() => {
     const modal = document.querySelector("#activeMedActionSheet");
+    const hasHeadIcon = !!document.querySelector("#amasIcon svg");
     const actions = [...document.querySelectorAll("#amasActions [data-amas-action]")].map((b) => ({
       action: b.dataset.amasAction,
       destructive: b.classList.contains("is-destructive"),
+      hasChev: !!b.querySelector(".amas-chev"),
+      hasLeftIcon: !!b.querySelector("svg, img"),
       text: b.textContent.trim()
     }));
-    return { open: !!(modal && !modal.hidden), actions };
+    return { open: !!(modal && !modal.hidden), hasHeadIcon, actions };
   })()`);
   // Tap refill action to verify it opens #refillModal cleanly, then close
   await click('[data-amas-action="refill"]', 200);
@@ -1101,11 +1104,12 @@ try {
   await click("#closeRefillModal", 150);
   const b1ActionKeys = (amasB1.actions || []).map((a) => a.action);
   const b1FinishRed = !!(amasB1.actions || []).find((a) => a.action === "finish" && a.destructive);
+  const b1RowsIconlessWithChev = (amasB1.actions || []).length === 5 && amasB1.actions.every((a) => a.hasChev && !a.hasLeftIcon);
   check(
-    "3.2g: Course Card B1 — stacked header tags, clean footer row & 5-action #activeMedActionSheet",
+    "3.2g: Course Card B1 — stacked header tags, clean footer row & iconless 5-action #activeMedActionSheet with header icon",
     !!b1Card.title && !!b1Card.statusPill && !!b1Card.modePill
       && /Управление курсом/.test(b1Card.manageTitle) && /Схема · Пауза/.test(b1Card.manageSub)
-      && !b1Card.hasClutterBtns && amasB1.open && refillFromSheet && b1FinishRed
+      && !b1Card.hasClutterBtns && amasB1.open && amasB1.hasHeadIcon && b1RowsIconlessWithChev && refillFromSheet && b1FinishRed
       && ["edit", "refill", "switch_drug", "toggle_pause", "finish"].every((k) => b1ActionKeys.includes(k)),
     JSON.stringify({ b1Card, amasB1, refillFromSheet })
   );
