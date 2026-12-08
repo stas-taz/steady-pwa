@@ -1114,6 +1114,64 @@ try {
     JSON.stringify({ b1Card, amasB1, refillFromSheet })
   );
 
+  // 3.2h: Titration step confirmation sheet (cancel preserves dose; confirm applies new dose & shows toast)
+  // Ensure an ongoing medication with titration steps (e.g. Ozempic) is primary
+  const ozRowIdx = await evalJs(`(() => {
+    if (document.querySelector("#titrationSteps [data-titration-step]:not(.is-now)")) return null;
+    const rows = [...document.querySelectorAll("[data-care-active-idx]")];
+    const oz = rows.find((r) => /ozempic|amlodipine/i.test(r.textContent));
+    return oz ? oz.dataset.careActiveIdx : null;
+  })()`);
+  if (ozRowIdx != null) {
+    await click(`[data-care-active-idx="${ozRowIdx}"]`, 180);
+    await click('[data-amas-action="primary"]', 220);
+  }
+  const titBefore = await evalJs(`(() => {
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    const targetBtn = document.querySelector('#titrationSteps [data-titration-step]:not(.is-now)');
+    return {
+      curDose: s.drugs?.[s.drugIdx]?.dose || "",
+      targetStep: targetBtn?.dataset?.titrationStep || "",
+      targetRaw: targetBtn?.dataset?.titrationRaw || "",
+      targetLabel: targetBtn?.dataset?.stepLabel || ""
+    };
+  })()`);
+  await click(`#titrationSteps [data-titration-step="${titBefore.targetStep}"]`, 200);
+  const titSheet = await evalJs(`(() => {
+    const m = document.querySelector("#newPenModal");
+    return {
+      open: !!(m && !m.hidden),
+      title: document.querySelector("#newPenModalTitle")?.textContent?.trim() || "",
+      desc: document.querySelector("#newPenModalBody .sheet-desc")?.textContent?.trim() || "",
+      hasConfirm: !!document.querySelector("#confirmTitrationBtn"),
+      hasCancel: !!document.querySelector("#cancelNewPenBtn")
+    };
+  })()`);
+  await click("#cancelNewPenBtn", 160);
+  const titAfterCancel = await evalJs(`(() => {
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    return { closed: !!document.querySelector("#newPenModal")?.hidden, dose: s.drugs?.[s.drugIdx]?.dose || "" };
+  })()`);
+  await click(`#titrationSteps [data-titration-step="${titBefore.targetStep}"]`, 200);
+  await click("#confirmTitrationBtn", 220);
+  const titAfterConfirm = await evalJs(`(() => {
+    const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    const toast = document.querySelector("#toast");
+    return {
+      closed: !!document.querySelector("#newPenModal")?.hidden,
+      dose: s.drugs?.[s.drugIdx]?.dose || "",
+      toastShown: !!(toast && toast.classList.contains("show"))
+    };
+  })()`);
+  check(
+    "3.2h: Titration step confirmation sheet — Cancel preserves dose, Confirm applies new dose & shows toast",
+    !!titBefore.targetRaw && titSheet.open && /Перейти на /.test(titSheet.title) && /история не изменится/i.test(titSheet.desc)
+      && titSheet.hasConfirm && titSheet.hasCancel
+      && titAfterCancel.closed && titAfterCancel.dose === titBefore.curDose
+      && titAfterConfirm.closed && titAfterConfirm.dose === titBefore.targetRaw && titAfterConfirm.toastShown,
+    JSON.stringify({ titBefore, titSheet, titAfterCancel, titAfterConfirm })
+  );
+
   // 3.3 Doctor PDF: HTML Preview (Color & B/W, Steady icon, 0px overflow) + Real A4 PDF Blob
   await click("#printBtn", 350);
   const pdfColorCheck = await evalJs(`(() => {
