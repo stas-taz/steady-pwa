@@ -180,7 +180,7 @@
     .text-link-btn:active { opacity: .6; }
     .pill-btn:active { opacity: .7; }
 
-    .view { flex: 1; padding: 16px 16px 104px; }
+    .view { flex: 1; padding: 16px 16px calc(108px + env(safe-area-inset-bottom, 0px)); }
     h1 { margin: 0 0 4px; font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
     .lead { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
 
@@ -977,23 +977,178 @@
     }
     .pen-refill-btn:active { opacity: .6; }
 
-    /* Tab bar */
+    /* ---- v113: Floating Frosted Glass Pill TabBar + Adaptive Soft Medical Glow (Hybrid B) ---- */
     .tabbar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      max-width: 430px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(10px + env(safe-area-inset-bottom, 0px));
-      background: var(--glass);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-top: 0.5px solid var(--sep);
+      --tab-idx: 0;
+      --tab-col: #007AFF;
+      --tab-fill: rgba(0, 122, 255, 0.13);
+      --tab-border: rgba(0, 122, 255, 0.24);
+      --tab-glow: 0 4px 16px rgba(0, 122, 255, 0.22);
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: min(calc(100vw - 24px), 406px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: stretch;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(190%) blur(24px);
+      -webkit-backdrop-filter: saturate(190%) blur(24px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+      isolation: isolate;
+    }
+    :root[data-theme="dark"] .tabbar {
+      --tab-col: #64B5FF;
+      --tab-fill: rgba(100, 181, 255, 0.18);
+      --tab-border: rgba(100, 181, 255, 0.34);
+      --tab-glow: 0 4px 18px rgba(100, 181, 255, 0.28);
+      background: rgba(28, 28, 30, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    }
+    .tabbar[data-active-tab="today"] {
+      --tab-idx: 0;
+      --tab-col: #007AFF;
+      --tab-fill: rgba(0, 122, 255, 0.13);
+      --tab-border: rgba(0, 122, 255, 0.24);
+      --tab-glow: 0 4px 16px rgba(0, 122, 255, 0.22);
+    }
+    .tabbar[data-active-tab="chart"] {
+      --tab-idx: 1;
+      --tab-col: #248F64;
+      --tab-fill: rgba(36, 143, 100, 0.13);
+      --tab-border: rgba(36, 143, 100, 0.25);
+      --tab-glow: 0 4px 16px rgba(36, 143, 100, 0.22);
+    }
+    .tabbar[data-active-tab="log"] {
+      --tab-idx: 2;
+      --tab-col: #6B56C9;
+      --tab-fill: rgba(107, 86, 201, 0.13);
+      --tab-border: rgba(107, 86, 201, 0.25);
+      --tab-glow: 0 4px 16px rgba(107, 86, 201, 0.22);
+    }
+    .tabbar[data-active-tab="care"] {
+      --tab-idx: 3;
+      --tab-col: #C27416;
+      --tab-fill: rgba(194, 116, 22, 0.13);
+      --tab-border: rgba(194, 116, 22, 0.25);
+      --tab-glow: 0 4px 16px rgba(194, 116, 22, 0.22);
+    }
+    :root[data-theme="dark"] .tabbar[data-active-tab="today"] {
+      --tab-col: #64B5FF;
+      --tab-fill: rgba(100, 181, 255, 0.18);
+      --tab-border: rgba(100, 181, 255, 0.34);
+      --tab-glow: 0 4px 18px rgba(100, 181, 255, 0.28);
+    }
+    :root[data-theme="dark"] .tabbar[data-active-tab="chart"] {
+      --tab-col: #63C296;
+      --tab-fill: rgba(99, 194, 150, 0.18);
+      --tab-border: rgba(99, 194, 150, 0.34);
+      --tab-glow: 0 4px 18px rgba(99, 194, 150, 0.28);
+    }
+    :root[data-theme="dark"] .tabbar[data-active-tab="log"] {
+      --tab-col: #B0A4F4;
+      --tab-fill: rgba(176, 164, 244, 0.18);
+      --tab-border: rgba(176, 164, 244, 0.34);
+      --tab-glow: 0 4px 18px rgba(176, 164, 244, 0.28);
+    }
+    :root[data-theme="dark"] .tabbar[data-active-tab="care"] {
+      --tab-col: #F0BE6E;
+      --tab-fill: rgba(240, 190, 110, 0.18);
+      --tab-border: rgba(240, 190, 110, 0.34);
+      --tab-glow: 0 4px 18px rgba(240, 190, 110, 0.28);
+    }
+    .tab-slider {
+      position: absolute;
+      top: 5px; bottom: 5px; left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 999px;
+      background: var(--tab-fill);
+      border: 1px solid var(--tab-border);
+      box-shadow: var(--tab-glow), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(calc(var(--tab-idx, 0) * 100%), 0, 0);
+      transition:
+        transform 310ms cubic-bezier(0.34, 1.32, 0.64, 1),
+        background-color 240ms ease,
+        border-color 240ms ease,
+        box-shadow 260ms ease;
+      will-change: transform;
+    }
+    :root[data-theme="dark"] .tab-slider {
+      box-shadow: var(--tab-glow), 0 1px 0 rgba(255, 255, 255, 0.14) inset;
     }
     .tab {
+      position: relative; z-index: 1;
       border: 0; background: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 4px 0; font: inherit; font-size: 10.5px; font-weight: 500; cursor: pointer;
+      border-radius: 999px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2.5px; padding: 7px 2px 6px; min-height: 50px;
+      font: inherit; font-size: 10.5px; font-weight: 500; line-height: 1.1;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: color 200ms ease, transform 130ms var(--ios-ease);
     }
-    .tab.is-active { color: var(--accent); font-weight: 600; }
+    .tab.is-active { color: var(--tab-col); font-weight: 600; }
+    .tab-ico {
+      width: 22px; height: 22px; display: block; flex-shrink: 0;
+      overflow: visible;
+      transform-origin: center;
+    }
+    .tab-ico .duotone-fill {
+      fill: currentColor;
+      opacity: 0;
+      transition: opacity 240ms ease;
+    }
+    .tab.is-active .tab-ico .duotone-fill { opacity: 0.18; }
+    :root[data-theme="dark"] .tab.is-active .tab-ico .duotone-fill { opacity: 0.22; }
+    .tab-ico .tab-wave-path { stroke-dasharray: 28; stroke-dashoffset: 0; }
+    .tab-ico .tab-trend-path { stroke-dasharray: 28; stroke-dashoffset: 0; }
+    .tab-ico .tab-trend-dot { transform-box: fill-box; transform-origin: center; }
+
+    @keyframes tabWaveDraw {
+      0% { stroke-dashoffset: 28; opacity: 0.4; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes tabTrendDraw {
+      0% { stroke-dashoffset: 28; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes tabDotPop {
+      0% { transform: scale(0.35); opacity: 0; }
+      65% { transform: scale(1.28); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes tabCalTilt {
+      0% { transform: rotate(0deg) scale(1); }
+      35% { transform: rotate(-7deg) scale(1.06); }
+      70% { transform: rotate(3.5deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes tabPillTurn {
+      0% { transform: rotate(0deg) scale(1); }
+      45% { transform: rotate(-16deg) scale(1.08); }
+      78% { transform: rotate(5deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .tab.is-anim .tab-wave-path { animation: tabWaveDraw 440ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tab.is-anim .tab-trend-path { animation: tabTrendDraw 440ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tab.is-anim .tab-trend-dot { animation: tabDotPop 380ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .tab.is-anim .tab-cal-svg { animation: tabCalTilt 440ms cubic-bezier(0.34, 1.32, 0.64, 1) both; }
+    .tab.is-anim .tab-pill-svg { animation: tabPillTurn 460ms cubic-bezier(0.34, 1.32, 0.64, 1) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-slider { transition: none !important; }
+      .tab.is-anim .tab-wave-path,
+      .tab.is-anim .tab-trend-path,
+      .tab.is-anim .tab-trend-dot,
+      .tab.is-anim .tab-cal-svg,
+      .tab.is-anim .tab-pill-svg { animation: none !important; }
+    }
 
     .modal-bg {
       position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45);
@@ -2473,7 +2628,6 @@
     /* PWA iOS standalone safe-area support */
     @supports (padding-top: env(safe-area-inset-top)) {
       .app { padding-top: env(safe-area-inset-top); }
-      .tabbar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
       .ob-shell, .set-shell { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
     }
     .preset-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
@@ -2538,7 +2692,7 @@
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.is-bottom {
       top: auto;
-      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(14px);
       width: min(calc(100vw - 28px), 398px);
       border-radius: 16px;
@@ -4813,6 +4967,9 @@
       :root.is-split-view .tabbar {
         display: none !important;
       }
+      :root.is-split-view .toast.is-bottom {
+        bottom: 24px;
+      }
       :root.is-split-view .view.is-split-view-main {
         padding: 0;
         height: 100%;
@@ -6747,21 +6904,44 @@
 
     <main class="view" id="view"></main>
 
-    <nav class="tabbar" aria-label="Навигация">
+    <nav class="tabbar" id="tabbar" data-active-tab="today" aria-label="Навигация">
+      <span class="tab-slider" id="tabSlider" aria-hidden="true"></span>
       <button class="tab is-active" data-tab="today" type="button">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <svg class="tab-ico tab-wave-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect class="duotone-fill" x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" stroke="none"/>
+          <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/>
+          <path class="tab-wave-path" d="M6.4 13.1h2.1l1.6-4.2 2.4 6.6 1.8-3.4h3.3"/>
+        </svg>
         <span id="tabLblToday">Сегодня</span>
       </button>
       <button class="tab" data-tab="chart" type="button">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        <svg class="tab-ico tab-trend-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="duotone-fill" d="M3.8 16.8 C7.2 16.5 9.2 11.4 12.1 12.1 C14.8 12.7 16.6 7.8 19.6 7.4 L19.6 18.8 L3.8 18.8 Z" stroke="none"/>
+          <path class="tab-trend-path" d="M3.8 16.8 C7.2 16.5 9.2 11.4 12.1 12.1 C14.8 12.7 16.6 7.8 19.6 7.4"/>
+          <circle class="tab-trend-dot" cx="19.6" cy="7.4" r="2.2" fill="currentColor" stroke="none"/>
+          <path d="M3.8 19.4h16.4" opacity="0.4"/>
+        </svg>
         <span id="tabLblChart">Динамика</span>
       </button>
       <button class="tab" data-tab="log" type="button">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <svg class="tab-ico tab-cal-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="duotone-fill" d="M4 9.2h16v8.2a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.4V9.2Z" stroke="none"/>
+          <rect x="3.5" y="4.8" width="17" height="15.4" rx="3.2"/>
+          <path d="M8 2.8v3.2M16 2.8v3.2M3.5 9.2h17"/>
+          <circle cx="8.2" cy="13.2" r="1.05" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="13.2" r="1.05" fill="currentColor" stroke="none"/>
+          <circle cx="15.8" cy="13.2" r="1.05" fill="currentColor" stroke="none"/>
+          <circle cx="8.2" cy="16.7" r="1.05" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="16.7" r="1.05" fill="currentColor" stroke="none"/>
+        </svg>
         <span id="tabLblLog">Журнал</span>
       </button>
       <button class="tab" data-tab="care" type="button">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <svg class="tab-ico tab-pill-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="duotone-fill" d="M8.5 8.5 L15.3 15.3 L10.4 20.1 A4.8 4.8 0 1 1 3.6 13.3 Z" stroke="none"/>
+          <path d="m10.4 20.1 9.7-9.7a4.8 4.8 0 1 0-6.8-6.8l-9.7 9.7a4.8 4.8 0 1 0 6.8 6.8Z"/>
+          <path d="m8.5 8.5 6.8 6.8"/>
+        </svg>
         <span id="tabLblCare">Курс</span>
       </button>
     </nav>
@@ -18075,7 +18255,7 @@
         }
 
         let rect = target.getBoundingClientRect();
-        if (!step.fixed && (rect.top < 16 || rect.bottom > vh - 108)) {
+        if (!step.fixed && (rect.top < 16 || rect.bottom > vh - 118)) {
           try { target.scrollIntoView({ block: "center", behavior: "instant" }); } catch (_) { target.scrollIntoView(); }
           rect = target.getBoundingClientRect();
         }
@@ -18090,7 +18270,7 @@
         hole.style.top = `${Math.round(hy)}px`;
         hole.style.width = `${Math.round(hw)}px`;
         hole.style.height = `${Math.round(hh)}px`;
-        hole.style.borderRadius = target.id === "todayQuickLogBtn" ? "18px" : "14px";
+        hole.style.borderRadius = target.classList.contains("tab") ? "26px" : (target.id === "todayQuickLogBtn" ? "18px" : "14px");
 
         const cardH = card.offsetHeight || 168;
         const gap = 14;
@@ -19137,7 +19317,7 @@
       };
       const LANG_LOCALES = { ru: "ru-RU", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR" };
 
-      const APP_VERSION = "v112";
+      const APP_VERSION = "v113";
       let devProPreviewVisible = false;
       let versionTapTimes = [];
 
@@ -22597,7 +22777,14 @@
           else view.innerHTML = renderCare();
         }
 
-        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === state.tab));
+        const TAB_ORDER = ["today", "chart", "log", "care"];
+        const activeTabName = TAB_ORDER.includes(state.tab) ? state.tab : "today";
+        const tabbarEl = $("#tabbar");
+        if (tabbarEl) {
+          tabbarEl.dataset.activeTab = activeTabName;
+          tabbarEl.style.setProperty("--tab-idx", String(TAB_ORDER.indexOf(activeTabName)));
+        }
+        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === activeTabName));
         localizeStatic();
         if (!$("#settingsScreen").hidden) renderSettings();
         if (!$("#proModal").hidden) renderProModal();
@@ -23157,7 +23344,14 @@
           const _changed = _nt !== state.tab;
           state.tab = _nt;
           render();
-          if (_changed) iosEnter($("#view"));
+          if (_changed) {
+            iosEnter($("#view"));
+            tab.classList.remove("is-anim");
+            void tab.offsetWidth;
+            tab.classList.add("is-anim");
+            clearTimeout(tab._animTimer);
+            tab._animTimer = setTimeout(() => tab.classList.remove("is-anim"), 540);
+          }
           maybeStartSectionTour(_nt, 360);
           return;
         }
