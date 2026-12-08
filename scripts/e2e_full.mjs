@@ -1033,16 +1033,41 @@ try {
   );
 
   // Doctor Visit (#openVisitSheetBtn -> #vsDateInput, #vsNoteInput -> #vsSaveBtn)
+  const visitEmptyCard = await evalJs(`(() => {
+    const card = document.querySelector("#openVisitSheetBtn");
+    const ico = card?.querySelector(".visit-ico-box");
+    const r = ico ? ico.getBoundingClientRect() : null;
+    return {
+      icoOk: !!(r && Math.round(r.width) === 40 && Math.round(r.height) === 40),
+      hasChev: !!card?.querySelector(".visit-summary-chev"),
+      hasOldCta: !!card?.querySelector(".visit-summary-cta"),
+      sub: card?.querySelector(".visit-summary-sub")?.textContent?.trim() || ""
+    };
+  })()`);
   await click("#openVisitSheetBtn", 220);
   const futureVisitDate = await evalJs(`new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)`);
   await setInput("#vsDateInput", futureVisitDate, "change", 100);
   await setInput("#vsNoteInput", "Сдать HbA1c и биохимию", "input", 100);
   await click("#vsSaveBtn", 220);
   const sAfterVisit = await readState();
+  const visitFilledCard = await evalJs(`(() => {
+    const card = document.querySelector("#openVisitSheetBtn");
+    return {
+      title: card?.querySelector(".visit-summary-title")?.textContent?.trim() || "",
+      badge: card?.querySelector(".visit-days-badge")?.textContent?.trim() || "",
+      sub: card?.querySelector(".visit-summary-sub")?.textContent?.trim() || "",
+      hasChev: !!card?.querySelector(".visit-summary-chev"),
+      hasOldCta: !!card?.querySelector(".visit-summary-cta")
+    };
+  })()`);
   check(
-    "3.2d: Doctor Visit saves date and note",
-    sAfterVisit?.nextVisitDate === futureVisitDate && /HbA1c/.test(sAfterVisit?.visitNote || ""),
-    JSON.stringify({ nextVisitDate: sAfterVisit?.nextVisitDate, visitNote: sAfterVisit?.visitNote })
+    "3.2d: Doctor Visit compact iOS card (40x40 violet icon, chevron only, short med-count summary) saves date and note",
+    sAfterVisit?.nextVisitDate === futureVisitDate && /HbA1c/.test(sAfterVisit?.visitNote || "")
+      && visitEmptyCard.icoOk && visitEmptyCard.hasChev && !visitEmptyCard.hasOldCta
+      && visitFilledCard.hasChev && !visitFilledCard.hasOldCta
+      && /Визит · /.test(visitFilledCard.title) && /Через 14 дн\./.test(visitFilledCard.badge)
+      && /препарат.*·.*HbA1c/i.test(visitFilledCard.sub) && !/Ozempic|Amlodipine/i.test(visitFilledCard.sub),
+    JSON.stringify({ nextVisitDate: sAfterVisit?.nextVisitDate, visitNote: sAfterVisit?.visitNote, visitEmptyCard, visitFilledCard })
   );
 
   // Course History -> Repeat
@@ -1621,7 +1646,7 @@ try {
   await click('.tab[data-tab="care"]', 220);
   await dismissTourIfOpen(false);
   await assertInvariants("5.2-no-meds-care");
-  const hasCareNoMeds = await evalJs(`!!document.querySelector("#careNoMedsCard")`);
+  const hasCareNoMeds = await evalJs(`!!document.querySelector("#careNoMedsCard") && /Запишите дату и вопросы к приёму/.test(document.querySelector("#openVisitSheetBtn .visit-summary-sub")?.textContent || "")`);
   await click("#printBtn", 260);
   const noMedsPdfTxt = await evalJs(`document.querySelector("#pdfPreviewBody")?.textContent || ""`);
   await click("#closePdfPreviewBtn", 150);
