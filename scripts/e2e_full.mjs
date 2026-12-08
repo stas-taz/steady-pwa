@@ -972,8 +972,9 @@ try {
   await dismissTourIfOpen(false);
   await assertInvariants("3-care-combo");
 
-  // Open 1st active med action sheet -> Edit dose/schedule -> verify NO double checkmarks
+  // Open 1st active med action sheet -> expand inline scheme editor -> Edit dose/schedule -> verify NO double checkmarks
   await click('[data-care-active-idx]', 200);
+  await click('[data-amas-toggle-scheme]', 160);
   await click('[data-amas-action="edit"]', 220);
   const doseChecks = await evalJs(`(() => {
     const activeItems = [...document.querySelectorAll("#drugModal .is-active, #drugModal .is-selected")];
@@ -1045,7 +1046,7 @@ try {
     };
   })()`);
   await click("#openVisitSheetBtn", 220);
-  const futureVisitDate = await evalJs(`new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)`);
+  const futureVisitDate = await evalJs(`new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 14 * 86400000).toISOString().slice(0, 10)`);
   await setInput("#vsDateInput", futureVisitDate, "change", 100);
   await setInput("#vsNoteInput", "Сдать HbA1c и биохимию", "input", 100);
   await click("#vsSaveBtn", 220);
@@ -1113,30 +1114,54 @@ try {
   await click("#careManageCourseBtn", 200);
   const amasB1 = await evalJs(`(() => {
     const modal = document.querySelector("#activeMedActionSheet");
-    const hasHeadIcon = !!document.querySelector("#amasIcon svg");
+    const hasHeadIcon = !!document.querySelector("#activeMedActionSheet .amas-header svg, #amasIcon");
+    const title = document.querySelector("#amasTitle")?.textContent?.trim() || "";
+    const statusPill = document.querySelector("#amasStatusPill")?.textContent?.trim() || "";
+    const hasCloseBtn = !!document.querySelector("#closeActiveMedActionSheet");
+    const hasSettingsGroup = !!document.querySelector("#amasSettingsGroup");
+    const hasStatusGroup = !!document.querySelector("#amasStatusGroup");
+    const icons32 = [...document.querySelectorAll("#amasActions .amas-ico")].every((el) => {
+      const r = el.getBoundingClientRect();
+      return Math.round(r.width) === 32 && Math.round(r.height) === 32;
+    });
+    const rows = [...document.querySelectorAll("#amasActions .amas-row")];
     const actions = [...document.querySelectorAll("#amasActions [data-amas-action]")].map((b) => ({
       action: b.dataset.amasAction,
       destructive: b.classList.contains("is-destructive"),
-      hasChev: !!b.querySelector(".amas-chev"),
-      hasLeftIcon: !!b.querySelector("svg, img"),
       text: b.textContent.trim()
     }));
-    return { open: !!(modal && !modal.hidden), hasHeadIcon, actions };
+    return {
+      open: !!(modal && !modal.hidden),
+      hasHeadIcon, title, statusPill, hasCloseBtn,
+      hasSettingsGroup, hasStatusGroup, icons32,
+      rowCount: rows.length,
+      inlineHiddenBefore: !!document.querySelector("#amasInlineEditor")?.hidden,
+      actions
+    };
   })()`);
+  // Expand inline editor inside top card & verify chevron rotates (aria-expanded="true")
+  await click('[data-amas-toggle-scheme]', 160);
+  const inlineAfterToggle = await evalJs(`({
+    expanded: document.querySelector('[data-amas-toggle-scheme]')?.getAttribute("aria-expanded") === "true",
+    visible: !document.querySelector("#amasInlineEditor")?.hidden
+  })`);
   // Tap refill action to verify it opens #refillModal cleanly, then close
   await click('[data-amas-action="refill"]', 200);
   const refillFromSheet = await evalJs(`!document.querySelector("#refillModal")?.hidden`);
   await click("#closeRefillModal", 150);
   const b1ActionKeys = (amasB1.actions || []).map((a) => a.action);
   const b1FinishRed = !!(amasB1.actions || []).find((a) => a.action === "finish" && a.destructive);
-  const b1RowsIconlessWithChev = (amasB1.actions || []).length === 5 && amasB1.actions.every((a) => a.hasChev && !a.hasLeftIcon);
   check(
-    "3.2g: Course Card B1 — stacked header tags, clean footer row & iconless 5-action #activeMedActionSheet with header icon",
+    "3.2g: Course Card B1 & Manage Course Sheet Variant 2B (no header icon, 2 iOS groups, 32x32 icons, inline scheme editor)",
     !!b1Card.title && !!b1Card.statusPill && !!b1Card.modePill
       && /Управление курсом/.test(b1Card.manageTitle) && /Схема · Пауза/.test(b1Card.manageSub)
-      && !b1Card.hasClutterBtns && amasB1.open && amasB1.hasHeadIcon && b1RowsIconlessWithChev && refillFromSheet && b1FinishRed
+      && !b1Card.hasClutterBtns && amasB1.open && !amasB1.hasHeadIcon
+      && /Управление курсом/.test(amasB1.title) && /Активен|На паузе/.test(amasB1.statusPill) && amasB1.hasCloseBtn
+      && amasB1.hasSettingsGroup && amasB1.hasStatusGroup && amasB1.icons32 && amasB1.rowCount === 5
+      && amasB1.inlineHiddenBefore && inlineAfterToggle.expanded && inlineAfterToggle.visible
+      && refillFromSheet && b1FinishRed
       && ["edit", "refill", "switch_drug", "toggle_pause", "finish"].every((k) => b1ActionKeys.includes(k)),
-    JSON.stringify({ b1Card, amasB1, refillFromSheet })
+    JSON.stringify({ b1Card, amasB1, inlineAfterToggle, refillFromSheet })
   );
 
   // 3.2h: Titration step confirmation sheet (cancel preserves dose; confirm applies new dose & shows toast)
