@@ -699,19 +699,63 @@ try {
   await click('.tab[data-tab="today"]', 220);
   await assertInvariants("2-today-3meds");
 
-  // 2.1 Shot check-off -> re-tap Edit site/dose (NO extra dose deduction)
+  // 2.1 Shot check-off (v116 Liquid Card A + Unified Dock Variant 3 morph) -> re-tap Edit site/dose (NO extra dose deduction)
   const beforeShot = await readState();
   const penBefore = beforeShot.penDosesLeft;
   const shotsBefore = (beforeShot.journal || []).filter((j) => j.kind === "shot" && !j.isPill).length;
 
+  const liquidBefore = await evalJs(`(() => {
+    const btn = document.querySelector("#openShotModalBtn");
+    return {
+      isLiquid: !!btn?.classList.contains("shot-liquid-card"),
+      isDone: !!btn?.classList.contains("is-done"),
+      hasDot: !!btn?.querySelector(".slc-pulse-dot"),
+      hasArrow: !!btn?.querySelector(".slc-arrow"),
+      hasOldZoneNote: !!document.querySelector(".today-shot-zone-note"),
+    };
+  })()`);
+
   await click("#openShotModalBtn", 200);
-  await click("#shotBtn", 250);
-  // If shotShiftModal opened immediately (because today != default shotDay), keep day for now to test shift explicitly next
+  const dockBefore = await evalJs(`(() => {
+    const dock = document.querySelector("#shotDock");
+    return {
+      hasDock: !!dock,
+      hasZoneVal: !!(document.querySelector("#shotDockZoneVal")?.textContent || "").trim(),
+      hasCta: !!document.querySelector("#shotBtn.shot-dock-cta"),
+    };
+  })()`);
+
+  await click("#shotBtn", 120);
+  const dockMorphed = await evalJs(`(() => {
+    const dock = document.querySelector("#shotDock");
+    return {
+      isMorphed: !!dock?.classList.contains("is-morphed"),
+      sparkCount: dock ? dock.querySelectorAll(".shot-spark").length : 0,
+      hasDoneTitle: !!(dock?.querySelector(".shot-dock-done-title")?.textContent || "").includes("·"),
+    };
+  })()`);
+
+  await wait(1050);
+  // If shotShiftModal opened after morph close (because today != default shotDay), keep day for now to test shift explicitly next
   await evalJs(`(() => {
     const m = document.querySelector("#shotShiftModal");
     if (m && !m.hidden) document.querySelector("#keepShotDayBtn")?.click();
   })()`);
   await wait(150);
+
+  const liquidAfter = await evalJs(`(() => {
+    const btn = document.querySelector("#openShotModalBtn");
+    const modalHidden = !!document.querySelector("#shotModal")?.hidden;
+    const title = btn?.querySelector(".slc-title")?.textContent?.trim() || "";
+    return {
+      modalHidden,
+      isLiquid: !!btn?.classList.contains("shot-liquid-card"),
+      isDone: !!btn?.classList.contains("is-done"),
+      hasChev: !!btn?.querySelector(".slc-chev"),
+      hasTimeTitle: /\\d{2}:\\d{2}/.test(title),
+      title,
+    };
+  })()`);
 
   const afterShot1 = await readState();
   const penAfter1 = afterShot1.penDosesLeft;
@@ -722,8 +766,8 @@ try {
   const sasOpen = await evalJs(`!document.querySelector("#shotActionSheet")?.hidden`);
   await click('[data-sas-action="edit"]', 200);
   await evalJs(`(() => {
-    const sites = [...document.querySelectorAll("#shotModal [data-site]")];
-    if (sites.length >= 2) sites[1].click();
+    const sites = [...document.querySelectorAll("#shotModal [data-pick-site]")];
+    if (sites.length >= 2) sites[1].dispatchEvent(new MouseEvent("click", { bubbles: true }));
   })()`);
   await wait(100);
   await click("#shotBtn", 220);
@@ -732,9 +776,13 @@ try {
   const shotsAfterEdit = (afterShotEdit.journal || []).filter((j) => j.kind === "shot" && !j.isPill).length;
 
   check(
-    "2.1: Shot check-off & re-tap Edit site/dose without extra dose deduction",
-    sasOpen && shotsAfter1 === shotsBefore + 1 && shotsAfterEdit === shotsAfter1 && penAfterEdit === penAfter1 && (penBefore == null || penAfter1 === penBefore - 1),
-    JSON.stringify({ sasOpen, penBefore, penAfter1, penAfterEdit, shotsBefore, shotsAfter1, shotsAfterEdit })
+    "2.1: Liquid Card A, Unified Dock morph (6 sparks) & re-tap Edit without extra dose deduction",
+    liquidBefore.isLiquid && !liquidBefore.isDone && liquidBefore.hasDot && liquidBefore.hasArrow && !liquidBefore.hasOldZoneNote
+      && dockBefore.hasDock && dockBefore.hasZoneVal && dockBefore.hasCta
+      && dockMorphed.isMorphed && dockMorphed.sparkCount === 6 && dockMorphed.hasDoneTitle
+      && liquidAfter.modalHidden && liquidAfter.isLiquid && liquidAfter.isDone && liquidAfter.hasChev && liquidAfter.hasTimeTitle
+      && sasOpen && shotsAfter1 === shotsBefore + 1 && shotsAfterEdit === shotsAfter1 && penAfterEdit === penAfter1 && (penBefore == null || penAfter1 === penBefore - 1),
+    JSON.stringify({ liquidBefore, dockBefore, dockMorphed, liquidAfter, sasOpen, penBefore, penAfter1, penAfterEdit, shotsBefore, shotsAfter1, shotsAfterEdit })
   );
 
   // 2.2 Shift shot day by +3 days -> verify #shotShiftModal -> confirm shift
@@ -754,7 +802,7 @@ try {
   await reloadPage();
   await dismissTourIfOpen(false);
   await click("#openShotModalBtn", 200);
-  await click("#shotBtn", 350);
+  await click("#shotBtn", 1200);
   const shiftModalOpen = await evalJs(`!document.querySelector("#shotShiftModal")?.hidden`);
   await click("#confirmShotShiftBtn", 220);
   const sAfterShift = await readState();
