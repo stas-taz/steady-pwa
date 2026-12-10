@@ -247,12 +247,13 @@ async function captureAll() {
         features: [{ name: "prefers-color-scheme", value: theme }]
       });
 
-      // Pre-seed language, theme, and Pro flag so applyDevDemoPreset generates localized data cleanly
+      // Pre-seed language, theme, themeMode, and Pro flag so applyDevDemoPreset generates localized data cleanly
       await client.eval(`(() => {
         localStorage.clear();
         localStorage.setItem("steady.proto.v4", JSON.stringify({
           lang: ${JSON.stringify(lang)},
           theme: ${JSON.stringify(theme)},
+          themeMode: ${JSON.stringify(theme)},
           isPro: true,
           onboarded: true
         }));
@@ -282,7 +283,7 @@ async function captureAll() {
           * { scrollbar-width: none !important; }
           #toast { display: none !important; opacity: 0 !important; }
           #proModal, #devDemoModal, #steadyErrorOverlay { display: none !important; }
-          \${isDuo ? ":root.is-split-view .split-layout { grid-template-columns: 1fr 1fr !important; } :root.is-split-view .split-pane-inner { padding: 14px 16px 24px !important; }" : ".tabbar { padding-bottom: 14px !important; }"}
+          \${isDuo ? ":root.is-split-view .split-layout { grid-template-columns: 1fr 1fr !important; } :root.is-split-view .split-pane-inner { padding: 14px 16px 24px !important; }" : ".tabbar { bottom: 18px !important; }"}
         \`;
 
         // Ensure modals/paywall are closed
@@ -309,9 +310,9 @@ async function captureAll() {
           if (calBtn) calBtn.click();
           await new Promise((r) => setTimeout(r, 80));
 
-          // If current month has <= 5 elapsed days (e.g. Dec 2), step back to the full prior month
+          // If current month has <= 14 elapsed days, step back to the full prior month
           // so the Rhythm Ribbon showcases a full 30-day connected streak & injection beacons.
-          if (new Date().getDate() <= 5) {
+          if (new Date().getDate() <= 14) {
             const prevBtn = document.querySelector('[data-cal-nav="-1"]');
             if (prevBtn) prevBtn.click();
             await new Promise((r) => setTimeout(r, 80));

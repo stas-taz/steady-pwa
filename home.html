@@ -20,26 +20,32 @@
   <style>
     :root {
       --bg: #FFFFFF;
-      --bg-alt: #F5F5F7;
+      --bg-alt: #F2F2F7;
       --surface: #FFFFFF;
-      --surface-2: #F5F5F7;
+      --surface-2: #F2F2F7;
       --surface-elev: rgba(255, 255, 255, 0.84);
       --ink: #1D1D1F;
       --muted: #6E6E73;
-      --accent: #0071E3;
-      --accent-hover: #0077ED;
-      --accent-soft: rgba(0, 113, 227, 0.10);
+      --accent: #007AFF;
+      --accent-hover: #006FE0;
+      --cta-bg: #007AFF;
+      --cta-hover: #006FE0;
+      --accent-soft: rgba(0, 122, 255, 0.12);
       --border: rgba(29, 29, 31, 0.09);
       --border-strong: rgba(29, 29, 31, 0.14);
-      --med-green: #28A968;
-      --med-green-soft: rgba(40, 169, 104, 0.15);
-      --med-green-deep: #1B824E;
+      --med-green: #58B58A;
+      --med-green-soft: rgba(88, 181, 138, 0.16);
+      --med-green-deep: #248F64;
       --med-violet: #7C6FD6;
       --med-violet-soft: rgba(124, 111, 214, 0.16);
       --med-amber: #E2A857;
       --med-amber-soft: rgba(226, 168, 87, 0.16);
-      --med-rose: #DC5A6C;
-      --med-rose-soft: rgba(220, 90, 108, 0.14);
+      --med-rose: #DC7A88;
+      --med-rose-soft: rgba(220, 122, 136, 0.16);
+      --seg-track-bg: rgba(118, 118, 128, 0.14);
+      --seg-track-border: rgba(60, 60, 67, 0.06);
+      --seg-pill-bg: #FFFFFF;
+      --seg-pill-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
       --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.07);
       --shadow-duo: 0 36px 80px -20px rgba(0, 0, 0, 0.22);
@@ -51,26 +57,32 @@
 
     :root[data-theme="dark"] {
       --bg: #000000;
-      --bg-alt: #111318;
-      --surface: #16181F;
-      --surface-2: #1E212B;
-      --surface-elev: rgba(17, 19, 24, 0.82);
+      --bg-alt: #0B0B0D;
+      --surface: #1C1C1E;
+      --surface-2: #2C2C2E;
+      --surface-elev: rgba(28, 28, 30, 0.82);
       --ink: #F5F5F7;
       --muted: #A1A1A6;
-      --accent: #0A84FF;
-      --accent-hover: #2997FF;
-      --accent-soft: rgba(10, 132, 255, 0.16);
+      --accent: #64B5FF;
+      --accent-hover: #82C5FF;
+      --cta-bg: #006FE0;
+      --cta-hover: #1480EE;
+      --accent-soft: rgba(100, 181, 255, 0.18);
       --border: rgba(255, 255, 255, 0.10);
       --border-strong: rgba(255, 255, 255, 0.17);
-      --med-green: #2EC478;
-      --med-green-soft: rgba(46, 196, 120, 0.21);
-      --med-green-deep: #6EE7A8;
+      --med-green: #63C296;
+      --med-green-soft: rgba(99, 194, 150, 0.20);
+      --med-green-deep: #63C296;
       --med-violet: #9B90EA;
       --med-violet-soft: rgba(155, 144, 234, 0.22);
       --med-amber: #E5B567;
       --med-amber-soft: rgba(229, 181, 103, 0.20);
-      --med-rose: #FF6B7E;
-      --med-rose-soft: rgba(255, 107, 126, 0.20);
+      --med-rose: #E38896;
+      --med-rose-soft: rgba(227, 136, 150, 0.20);
+      --seg-track-bg: #2C2C2E;
+      --seg-track-border: rgba(255, 255, 255, 0.08);
+      --seg-pill-bg: #3A3A3C;
+      --seg-pill-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
       --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
       --shadow-duo: 0 42px 96px -18px rgba(0, 0, 0, 0.72);
@@ -156,8 +168,8 @@
       display: inline-flex;
       padding: 2px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--seg-track-bg);
+      border: 1px solid var(--seg-track-border);
     }
     .lang-seg button {
       border: 0;
@@ -171,9 +183,9 @@
       transition: background 150ms ease, color 150ms ease;
     }
     .lang-seg button.is-active {
-      background: var(--surface);
+      background: var(--seg-pill-bg);
       color: var(--ink);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+      box-shadow: var(--seg-pill-shadow);
     }
     .theme-btn {
       width: 32px;
@@ -197,14 +209,14 @@
       height: 32px;
       padding: 0 14px;
       border-radius: 999px;
-      background: var(--accent);
+      background: var(--cta-bg);
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
       transition: background 150ms ease, transform 120ms ease;
     }
-    .nav-cta:hover { background: var(--accent-hover); }
+    .nav-cta:hover { background: var(--cta-hover); }
     .nav-cta:active { transform: scale(0.97); }
 
     /* ============ HERO ============ */
@@ -260,16 +272,16 @@
       height: 48px;
       padding: 0 24px;
       border-radius: 999px;
-      background: var(--accent);
+      background: var(--cta-bg);
       color: #FFFFFF;
       font-size: 15.5px;
       font-weight: 600;
       border: 0;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 113, 227, 0.26);
+      box-shadow: 0 8px 22px rgba(0, 122, 255, 0.26);
       transition: background 150ms ease, transform 140ms ease, box-shadow 150ms ease;
     }
-    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-primary:hover { background: var(--cta-hover); transform: translateY(-1px); }
     .btn-primary:active { transform: scale(0.98); }
     .btn-secondary {
       display: inline-flex;
@@ -1490,8 +1502,8 @@
       gap: 4px;
       padding: 4px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--seg-track-bg);
+      border: 1px solid var(--seg-track-border);
     }
     .scenario-seg button {
       border: 0;
@@ -1506,9 +1518,9 @@
       white-space: nowrap;
     }
     .scenario-seg button.is-active {
-      background: var(--surface);
+      background: var(--seg-pill-bg);
       color: var(--ink);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--seg-pill-shadow);
     }
 
     /* ============ SHARED SECTION STYLING ============ */
@@ -1738,7 +1750,7 @@
       left: 24px;
       padding: 4px 12px;
       border-radius: 999px;
-      background: var(--accent);
+      background: var(--cta-bg);
       color: #FFFFFF;
       font-size: 11.5px;
       font-weight: 700;
@@ -1791,10 +1803,11 @@
       transition: background 150ms ease, transform 120ms ease;
     }
     .price-card.is-popular .price-cta {
-      background: var(--accent);
+      background: var(--cta-bg);
       color: #FFFFFF;
       border-color: transparent;
     }
+    .price-card.is-popular .price-cta:hover { background: var(--cta-hover); }
     .price-cta:hover { transform: translateY(-1px); }
 
     /* ============ INSTALL IN 10 SECONDS (TABS) ============ */
@@ -1813,8 +1826,8 @@
       gap: 4px;
       padding: 4px;
       border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--seg-track-bg);
+      border: 1px solid var(--seg-track-border);
       margin-bottom: 24px;
     }
     .install-tabs button {
@@ -1829,9 +1842,9 @@
       transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
     .install-tabs button.is-active {
-      background: var(--surface);
+      background: var(--seg-pill-bg);
       color: var(--ink);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--seg-pill-shadow);
     }
     .install-steps {
       list-style: none;
@@ -2127,7 +2140,7 @@
                                 <div class="duo-crease-shadow-right" id="creaseRight"></div>
                                 <div class="duo-crease-glint" id="creaseGlint"></div>
                                 <div class="duo-shot-pane" id="duoRightContent">
-                                  <img id="duoRightImg" class="duo-shot-img is-right" src="assets/mockups/duo_glp_light_en.webp" alt="Steady Split View trends" width="1680" height="1240" decoding="async" />
+                                  <img id="duoRightImg" class="duo-shot-img is-right" src="assets/mockups/duo_glp_light_en.webp?v=118" alt="Steady Split View trends" width="1680" height="1240" decoding="async" />
                                 </div>
                               </div>
                             </div>
@@ -2151,7 +2164,7 @@
                                 <div class="oled">
                                   <div class="duo-crease-shadow-left" id="creaseLeft"></div>
                                   <div class="duo-shot-pane" id="duoLeftContent">
-                                    <img id="duoLeftImg" class="duo-shot-img is-left" src="assets/mockups/duo_glp_light_en.webp" alt="Steady Split View today" width="1680" height="1240" decoding="async" />
+                                    <img id="duoLeftImg" class="duo-shot-img is-left" src="assets/mockups/duo_glp_light_en.webp?v=118" alt="Steady Split View today" width="1680" height="1240" decoding="async" />
                                   </div>
                                 </div>
                               </div>
@@ -2183,7 +2196,7 @@
                                 <span>5G · 98%</span>
                               </div>
                               <div class="pro-shot-wrap" id="proScreenContent">
-                                <img id="proScreenImg" class="pro-shot-img" src="assets/mockups/pro_glp_light_en.webp" alt="Steady on iPhone Pro" width="780" height="1688" decoding="async" />
+                                <img id="proScreenImg" class="pro-shot-img" src="assets/mockups/pro_glp_light_en.webp?v=118" alt="Steady on iPhone Pro" width="780" height="1688" decoding="async" />
                               </div>
                               <div class="pro-home-bar" aria-hidden="true"></div>
                             </div>
@@ -2690,7 +2703,7 @@
       const SCENARIOS = {
         glp: {
           en: {
-            coverDate: "Wednesday, 2 Dec",
+            coverDate: "Thursday, 10 Dec",
             coverIco: "shot",
             coverTitle: "Ozempic · 1.0 mg",
             coverSub: "Weekly · + Amlodipine 5 mg",
@@ -2700,7 +2713,7 @@
             proAlt: "Steady on iPhone Pro — Ozempic and Amlodipine Today"
           },
           ru: {
-            coverDate: "Среда, 2 дек.",
+            coverDate: "Четверг, 10 дек.",
             coverIco: "shot",
             coverTitle: "Ozempic · 1.0 мг",
             coverSub: "1 раз/нед · + Amlodipine 5 мг",
@@ -2712,7 +2725,7 @@
         },
         bp: {
           en: {
-            coverDate: "Wednesday, 2 Dec",
+            coverDate: "Thursday, 10 Dec",
             coverIco: "pill_bp",
             coverTitle: "Losartan · 50 mg",
             coverSub: "Daily · 2×/day · BP & Pulse",
@@ -2722,7 +2735,7 @@
             proAlt: "Steady on iPhone Pro — Blood Pressure and Losartan"
           },
           ru: {
-            coverDate: "Среда, 2 дек.",
+            coverDate: "Четверг, 10 дек.",
             coverIco: "pill_bp",
             coverTitle: "Losartan · 50 мг",
             coverSub: "Ежедневно · 2×/день · Давление",
@@ -2734,7 +2747,7 @@
         },
         cal: {
           en: {
-            coverDate: "Wednesday, 2 Dec",
+            coverDate: "Thursday, 10 Dec",
             coverIco: "pill",
             coverTitle: "Rhythm Ribbon",
             coverSub: "Shots, daily pills & check-ins",
@@ -2744,7 +2757,7 @@
             proAlt: "Steady on iPhone Pro — Monthly Rhythm Ribbon Calendar"
           },
           ru: {
-            coverDate: "Среда, 2 дек.",
+            coverDate: "Четверг, 10 дек.",
             coverIco: "pill",
             coverTitle: "Лента ритма",
             coverSub: "Уколы, таблетки и замеры",
@@ -2757,8 +2770,9 @@
       };
 
       const preloadedMockups = new Set();
+      const MOCKUP_REV = "118";
       function mockupUrl(device, scKey, th, lg) {
-        return `assets/mockups/${device}_${scKey}_${th}_${lg}.webp`;
+        return `assets/mockups/${device}_${scKey}_${th}_${lg}.webp?v=${MOCKUP_REV}`;
       }
 
       function preloadLanguageMockups(activeLang) {
@@ -2905,7 +2919,8 @@
         animTarget = target;
         const start = angle;
         const delta = target - start;
-        if (Math.abs(delta) < 0.01) {
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reducedMotion || Math.abs(delta) < 0.01) {
           applyAngle(target);
           animRaf = null;
           return;
