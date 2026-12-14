@@ -535,6 +535,27 @@ try {
   await click("#obNextBtn", 220);
   await assertInvariants("1C-step3-sched");
 
+  // v119: Verify flexible Step 3 drug list, compact custom row (~50px), and "Мои" tab button without duplicate hero
+  const pickerUxBefore = await evalJs(`(() => {
+    const scrollEl = document.querySelector("#obCard .ob-scroll");
+    const heroBtn = document.querySelector("#obOpenCustomDrugBtn");
+    const heroH = heroBtn ? Math.round(heroBtn.getBoundingClientRect().height) : 0;
+    return { isFlex: !!scrollEl?.classList.contains("is-step3-flex"), heroH, heroVisible: !!heroBtn && !heroBtn.hidden };
+  })()`);
+  await click('#obDrugFilterRow [data-drug-filter="custom"]', 140);
+  const pickerUxMyEmpty = await evalJs(`(() => {
+    const heroBtn = document.querySelector("#obOpenCustomDrugBtn");
+    const myAdd = document.querySelector("#obDrugResults .cat-my-add-btn");
+    return { heroHidden: !heroBtn || !!heroBtn.hidden, hasMyAdd: !!myAdd, ov: Math.max(0, document.documentElement.scrollWidth - window.innerWidth) };
+  })()`);
+  await click('#obDrugFilterRow [data-drug-filter="all"]', 120);
+  check(
+    "1C-picker: Flexible Step 3 drug list, compact custom row & non-duplicated «Мои» tab add CTA",
+    pickerUxBefore.isFlex && pickerUxBefore.heroVisible && pickerUxBefore.heroH > 0 && pickerUxBefore.heroH <= 62
+      && pickerUxMyEmpty.heroHidden && pickerUxMyEmpty.hasMyAdd && pickerUxMyEmpty.ov === 0,
+    JSON.stringify({ pickerUxBefore, pickerUxMyEmpty })
+  );
+
   async function addCustomDrugFromOb({ isPill, name, dose, prn, courseDays, shotFreq }) {
     await click("#obOpenCustomDrugBtn", 220);
     await click(`[data-cpill="${isPill ? "1" : "0"}"]`, 150);
@@ -917,8 +938,29 @@ try {
   );
 
   // Journal Edit & Delete via #journalActionSheet
+  const todayV1Check = await evalJs(`(() => {
+    const card = document.querySelector("#todayLastLogCard");
+    if (!card) return { ok: false };
+    const metaPills = card.querySelectorAll(".today-v1-meta .j-status-pill").length;
+    const bpPulse = !!card.querySelector(".j-bp-pulse");
+    const oldInlineBadges = card.querySelectorAll(".today-bp-badge").length;
+    return { ok: metaPills >= 1 && bpPulse && oldInlineBadges === 0, metaPills, bpPulse, oldInlineBadges };
+  })()`);
+
   await click('.tab[data-tab="log"]', 250);
   await dismissTourIfOpen(false);
+  const journalV1Check = await evalJs(`(() => {
+    const v1Subs = document.querySelectorAll(".j-row .j-sub.is-v1 .j-status-pill").length;
+    const bpPulses = document.querySelectorAll(".j-row .j-title .j-bp-pulse").length;
+    const bpVals = document.querySelectorAll(".j-row .j-title .j-bp-val").length;
+    return { ok: v1Subs >= 1 && bpPulses >= 1 && bpVals >= 1, v1Subs, bpPulses, bpVals };
+  })()`);
+  check(
+    "2.6b: Today & Journal Variant 1 status pills on Line 2 + lightened BP pulse on Line 1",
+    todayV1Check.ok && journalV1Check.ok,
+    JSON.stringify({ todayV1Check, journalV1Check })
+  );
+
   const jCountBefore = await evalJs(`document.querySelectorAll(".j-row").length`);
   // Click a metric row to open #journalActionSheet -> Edit
   await evalJs(`(() => {
@@ -1528,16 +1570,21 @@ try {
   await click("#resetDemoBtn", 350);
   const resetState = await evalJs(`(() => {
     const s = JSON.parse(localStorage.getItem("steady.proto.v4") || "{}");
+    const openModals = [...document.querySelectorAll(".modal-bg, .pdf-sheet-modal")].filter((el) => !el.hidden).length;
     return {
       obVisible: !document.querySelector("#obScreen")?.hidden,
       themeMode: s.themeMode,
+      journalLen: (s.journal || []).length,
+      bpLen: (s.bpLogs || []).length,
+      weightsLen: (s.weightsKg || []).length,
+      openModals,
       lsKeys: Object.keys(localStorage).filter((k) => /steady/i.test(k))
     };
   })()`);
   await assertInvariants("4-after-reset");
   check(
-    "4.2: Full reset (#resetDemoBtn) returns cleanly to Onboarding Step 1 (themeMode='auto')",
-    resetState.obVisible && resetState.themeMode === "auto",
+    "4.2: Full reset (#resetDemoBtn) returns cleanly to Onboarding Step 1 (themeMode='auto', clean state)",
+    resetState.obVisible && resetState.themeMode === "auto" && resetState.journalLen === 0 && resetState.bpLen === 0 && resetState.weightsLen === 0 && resetState.openModals === 0,
     JSON.stringify(resetState)
   );
 
