@@ -1312,19 +1312,42 @@ try {
     JSON.stringify({ titBefore, titSheet, titAfterCancel, titAfterConfirm })
   );
 
-  // 3.3 Doctor PDF: HTML Preview (Color & B/W, Steady icon, 0px overflow) + Real A4 PDF Blob
+  // 3.3 Doctor PDF v2: Controls (30d/90d/All, A4/US Letter, Color/B/W, Page 2 toggle), Preview & Real Multi-page PDF Blob
   await click("#printBtn", 350);
   const pdfColorCheck = await evalJs(`(() => {
     const sheet = document.querySelector("#pdfLabSheet");
     const img = sheet?.querySelector("img.lab-brand-icon");
     const overflow = sheet ? Math.max(0, Math.round(sheet.scrollWidth - sheet.clientWidth)) : 999;
+    const hasControls = !!document.querySelector('[data-pdf-period="30"]')
+      && !!document.querySelector('[data-pdf-period="90"]')
+      && !!document.querySelector('[data-pdf-period="all"]')
+      && !!document.querySelector('[data-pdf-paper="a4"]')
+      && !!document.querySelector('[data-pdf-paper="letter"]')
+      && !!document.querySelector("#togglePdfPage2Btn");
     return {
       open: !document.querySelector("#pdfPreviewModal")?.hidden,
       hasSheet: !!sheet,
+      hasControls,
       iconLoaded: !!img && img.complete && img.naturalWidth > 0,
       overflow
     };
   })()`);
+
+  // Verify period switch (90d) and US Letter switch work cleanly with 0px overflow
+  await click('[data-pdf-period="90"]', 180);
+  await click('[data-pdf-paper="letter"]', 180);
+  const pdfV2SwitchCheck = await evalJs(`(() => {
+    const sheet = document.querySelector("#pdfLabSheet");
+    const txt = sheet?.innerText || "";
+    return {
+      is90Active: !!document.querySelector('[data-pdf-period="90"].is-active'),
+      isLetter: !!sheet?.classList.contains("is-letter") && /US Letter/.test(txt),
+      has90Text: /90/.test(txt),
+      overflow: sheet ? Math.max(0, Math.round(sheet.scrollWidth - sheet.clientWidth)) : 999
+    };
+  })()`);
+  await click('[data-pdf-period="30"]', 150);
+  await click('[data-pdf-paper="a4"]', 150);
 
   // Trigger real A4 PDF export (Color)
   await evalJs(`window.__capturedBlobs = []`);
@@ -1356,18 +1379,20 @@ try {
   await click("#closePdfBtn", 180);
 
   check(
-    "3.3: Doctor PDF Preview & real A4 PDF (Color & B/W, Steady icon, 0px overflow)",
+    "3.3: Doctor PDF v2 (Period/Paper/Style/Page 2 controls, Preview & real PDF, Steady icon, 0px overflow)",
     pdfColorCheck.open
       && pdfColorCheck.hasSheet
+      && pdfColorCheck.hasControls
       && pdfColorCheck.iconLoaded
       && pdfColorCheck.overflow === 0
+      && pdfV2SwitchCheck.is90Active && pdfV2SwitchCheck.isLetter && pdfV2SwitchCheck.has90Text && pdfV2SwitchCheck.overflow === 0
       && colorPdfBlobInfo?.head?.startsWith("%PDF-")
       && colorPdfBlobInfo?.size > 4000
       && pdfBwCheck.isBw
       && pdfBwCheck.overflow === 0
       && bwPdfBlobInfo?.head?.startsWith("%PDF-")
       && bwPdfBlobInfo?.size > 4000,
-    JSON.stringify({ pdfColorCheck, colorPdfBlobInfo, pdfBwCheck, bwPdfBlobInfo })
+    JSON.stringify({ pdfColorCheck, pdfV2SwitchCheck, colorPdfBlobInfo, pdfBwCheck, bwPdfBlobInfo })
   );
 
   // 3.4 Settings: Custom Time + Add Time (up to 4) + Delete ×, Reminder Help Sheet, ICS, Norms, JSON Backup/Safe Import
