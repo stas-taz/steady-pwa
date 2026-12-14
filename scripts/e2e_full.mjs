@@ -535,24 +535,29 @@ try {
   await click("#obNextBtn", 220);
   await assertInvariants("1C-step3-sched");
 
-  // v119: Verify flexible Step 3 drug list, compact custom row (~50px), and "Мои" tab button without duplicate hero
+  // v121: Verify flexible Step 3 drug list, grouped iOS sections, compact custom row (~50px), and non-dead-end "Мои" tab
   const pickerUxBefore = await evalJs(`(() => {
     const scrollEl = document.querySelector("#obCard .ob-scroll");
     const heroBtn = document.querySelector("#obOpenCustomDrugBtn");
     const heroH = heroBtn ? Math.round(heroBtn.getBoundingClientRect().height) : 0;
-    return { isFlex: !!scrollEl?.classList.contains("is-step3-flex"), heroH, heroVisible: !!heroBtn && !heroBtn.hidden };
+    const secHeads = document.querySelectorAll("#obDrugResults .ob-sec-head").length;
+    const secCards = document.querySelectorAll("#obDrugResults .ob-sec-card").length;
+    const radios = document.querySelectorAll("#obDrugResults .ob-radio-ind").length;
+    return { isFlex: !!scrollEl?.classList.contains("is-step3-flex"), heroH, heroVisible: !!heroBtn && !heroBtn.hidden, secHeads, secCards, radios };
   })()`);
   await click('#obDrugFilterRow [data-drug-filter="custom"]', 140);
   const pickerUxMyEmpty = await evalJs(`(() => {
     const heroBtn = document.querySelector("#obOpenCustomDrugBtn");
+    const myCard = document.querySelector("#obDrugResults .ob-my-empty-card");
     const myAdd = document.querySelector("#obDrugResults .cat-my-add-btn");
-    return { heroHidden: !heroBtn || !!heroBtn.hidden, hasMyAdd: !!myAdd, ov: Math.max(0, document.documentElement.scrollWidth - window.innerWidth) };
+    return { heroHidden: !heroBtn || !!heroBtn.hidden, hasMyCard: !!myCard, hasMyAdd: !!myAdd, ov: Math.max(0, document.documentElement.scrollWidth - window.innerWidth) };
   })()`);
   await click('#obDrugFilterRow [data-drug-filter="all"]', 120);
   check(
-    "1C-picker: Flexible Step 3 drug list, compact custom row & non-duplicated «Мои» tab add CTA",
+    "1C-picker: Flexible Step 3 iOS sections, compact custom row & non-dead-end «Мои» empty card",
     pickerUxBefore.isFlex && pickerUxBefore.heroVisible && pickerUxBefore.heroH > 0 && pickerUxBefore.heroH <= 62
-      && pickerUxMyEmpty.heroHidden && pickerUxMyEmpty.hasMyAdd && pickerUxMyEmpty.ov === 0,
+      && pickerUxBefore.secHeads >= 3 && pickerUxBefore.secCards >= 3 && pickerUxBefore.radios >= 10
+      && pickerUxMyEmpty.heroHidden && pickerUxMyEmpty.hasMyCard && pickerUxMyEmpty.hasMyAdd && pickerUxMyEmpty.ov === 0,
     JSON.stringify({ pickerUxBefore, pickerUxMyEmpty })
   );
 
@@ -582,6 +587,17 @@ try {
   await addCustomDrugFromOb({ isPill: true, name: "Витамин D3", dose: "2000", courseDays: 0 });
   await addCustomDrugFromOb({ isPill: false, name: "Пептид Тест", dose: "2.5", shotFreq: "7" });
   await addCustomDrugFromOb({ isPill: true, name: "Ибупрофен SOS", dose: "200", prn: true });
+
+  const myCounterAndOrder = await evalJs(`(() => {
+    const chipTxt = document.querySelector('#obDrugFilterRow [data-drug-filter="custom"]')?.textContent?.trim() || "";
+    const firstHead = document.querySelector("#obDrugResults .ob-sec-head")?.textContent?.trim() || "";
+    return { chipTxt, firstHead };
+  })()`);
+  check(
+    "1C-my-sec: «Мои (4)» chip counter & «Мои препараты» section pinned first in «Все»",
+    /\(4\)/.test(myCounterAndOrder.chipTxt) && /мои препараты/i.test(myCounterAndOrder.firstHead),
+    JSON.stringify(myCounterAndOrder)
+  );
 
   const s1cBefore = await readState();
   const customNames = (s1cBefore?.drugs || []).filter((d) => d.isCustom === true).map((d) => ({
@@ -634,22 +650,39 @@ try {
     }
   })()`);
   await wait(120);
+  // Verify smart goal ordering & "По вашей цели" badge in «Все» tab
+  const goalOrderCheck = await evalJs(`(() => {
+    const firstHead = document.querySelector("#obDrugResults .ob-sec-head");
+    const goalLbl = firstHead?.querySelector(".ob-sec-goal-lbl")?.textContent?.trim() || "";
+    return { firstText: firstHead?.textContent?.trim() || "", goalLbl };
+  })()`);
   // Verify multi-tag catalog: Ozempic appears in BOTH "Похудение" (weight) and "Диабет" (diabetes) + Metformin in "Диабет"
   await click('#obDrugFilterRow [data-drug-filter="weight"]', 120);
-  const ozInWeight = await evalJs(`!!document.querySelector('#obDrugResults [data-ob-drug-name="Ozempic"]')`);
+  const ozInWeight = await evalJs(`!!document.querySelector('#obDrugResults [data-ob-drug-name="Ozempic"]') && document.querySelectorAll('#obDrugResults .ob-sec-card').length === 1`);
   await click('#obDrugFilterRow [data-drug-filter="diabetes"]', 120);
   const ozAndMetInDiab = await evalJs(`!!document.querySelector('#obDrugResults [data-ob-drug-name="Ozempic"]') && !!document.querySelector('#obDrugResults [data-ob-drug-name="Metformin"]')`);
-  // Verify live search: typing "Анаприлин" shows "+ Добавить «Анаприлин»"
+  // Verify flat live search: typing "Ozempic" shows "Найдено (N)" and hides top custom row
+  await setInput("#obDrugSearchInp", "Ozempic", "input", 120);
+  const flatSearchHit = await evalJs(`(() => {
+    const head = document.querySelector("#obDrugResults .ob-sec-head")?.textContent?.trim() || "";
+    const heroHidden = !!document.querySelector("#obOpenCustomDrugBtn")?.hidden;
+    return { head, heroHidden, cards: document.querySelectorAll("#obDrugResults .ob-sec-card").length };
+  })()`);
+  // Verify live search 0 matches: typing "Анаприлин" shows #obSearchEmptyCard + "+ Добавить «Анаприлин»"
   await setInput("#obDrugSearchInp", "Анаприлин", "input", 120);
   const quickAddAna = await evalJs(`(() => {
+    const card = document.querySelector("#obSearchEmptyCard");
     const btn = document.querySelector('#obDrugResults [data-quick-add-custom]');
-    return { ok: !!btn && btn.dataset.quickAddCustom === "Анаприлин", txt: btn?.textContent?.trim() || "" };
+    return { hasCard: !!card, ok: !!btn && btn.dataset.quickAddCustom === "Анаприлин", txt: btn?.textContent?.trim() || "" };
   })()`);
   await click("#obDrugSearchClearBtn", 120);
+  const heroRestored = await evalJs(`!document.querySelector("#obOpenCustomDrugBtn")?.hidden`);
   check(
-    "1D-cat: Unified catalog multi-tags (Ozempic in Weight & Diabetes, Metformin in Diabetes) & live search «Анаприлин»",
-    ozInWeight && ozAndMetInDiab && quickAddAna.ok && /Добавить «Анаприлин»/.test(quickAddAna.txt),
-    JSON.stringify({ ozInWeight, ozAndMetInDiab, quickAddAna })
+    "1D-cat: Goal-ordered «Все» sections, multi-tag tabs, flat search & «Анаприлин» empty card",
+    /по вашей цели/i.test(goalOrderCheck.goalLbl) && ozInWeight && ozAndMetInDiab
+      && /найдено\s*\(/i.test(flatSearchHit.head) && flatSearchHit.heroHidden && flatSearchHit.cards === 1
+      && quickAddAna.hasCard && quickAddAna.ok && /Добавить «Анаприлин»/.test(quickAddAna.txt) && heroRestored,
+    JSON.stringify({ goalOrderCheck, ozInWeight, ozAndMetInDiab, flatSearchHit, quickAddAna, heroRestored })
   );
   // Switch tag filter to BP inside #obDrugFilterRow & pick Amlodipine
   await click('#obDrugFilterRow [data-drug-filter="bp"]', 150);
