@@ -17,6 +17,20 @@
   <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <script>
+    (function () {
+      try {
+        var qs = new URLSearchParams(location.search);
+        var q = qs.get("theme");
+        var saved = localStorage.getItem("steady.home.theme");
+        var auto = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+        var th = (q === "dark" || q === "light") ? q : ((saved === "dark" || saved === "light") ? saved : auto);
+        document.documentElement.setAttribute("data-theme", th);
+        var mt = document.getElementById("metaThemeColor");
+        if (mt) mt.setAttribute("content", th === "dark" ? "#000000" : "#FFFFFF");
+      } catch (_) {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #FFFFFF;
@@ -1497,14 +1511,19 @@
     }
     .scenario-seg {
       display: inline-flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
       gap: 4px;
       padding: 4px;
       border-radius: 999px;
       background: var(--seg-track-bg);
       border: 1px solid var(--seg-track-border);
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .scenario-seg::-webkit-scrollbar { display: none; }
     .scenario-seg button {
       border: 0;
       background: transparent;
@@ -1516,6 +1535,18 @@
       cursor: pointer;
       transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+      .scenario-seg {
+        gap: 2px;
+        padding: 3px;
+        justify-content: flex-start;
+      }
+      .scenario-seg button {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
     }
     .scenario-seg button.is-active {
       background: var(--seg-pill-bg);
@@ -2426,9 +2457,19 @@
         : ((savedLang === "ru" || savedLang === "en") ? savedLang : autoLang);
 
       const savedTheme = localStorage.getItem("steady.home.theme");
+      const autoTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
       let theme = (qs.get("theme") === "dark" || qs.get("theme") === "light")
         ? qs.get("theme")
-        : ((savedTheme === "dark" || savedTheme === "light") ? savedTheme : "light");
+        : ((savedTheme === "dark" || savedTheme === "light") ? savedTheme : autoTheme);
+      if (window.matchMedia) {
+        const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+        const onSysTheme = (ev) => {
+          if (qs.get("theme") || localStorage.getItem("steady.home.theme")) return;
+          theme = ev.matches ? "dark" : "light";
+          renderAll();
+        };
+        if (mqDark.addEventListener) mqDark.addEventListener("change", onSysTheme);
+      }
 
       let scenario = "glp";
       let installTab = "iphone";
